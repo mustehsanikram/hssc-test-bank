@@ -9,6 +9,8 @@ let session, view, currentChapter = 0;
 let clock, refresh, saveTimer, deadline;
 let answers = {}, pending = {}, saving, reportFilter = 'all';
 let locationMessage = '', sharingLocation = false;
+let signInRequired = false, unconfirmedAnswers = '';
+let selectedExaminerAttempt = '';
 
 async function api(path, method = 'GET', body) {
   const response = await fetch('/api/' + path, {
@@ -17,7 +19,9 @@ async function api(path, method = 'GET', body) {
   });
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));
-    throw new Error(problem.error || (response.status === 401 ? 'Please sign in again.' : 'The request failed. Please try again.'));
+    const error = new Error(problem.error || (response.status === 401 ? 'Please sign in again.' : 'The request failed. Please try again.'));
+    error.status = response.status;
+    throw error;
   }
   if (response.headers.get('content-type')?.includes('json')) return response.json();
 }
@@ -90,6 +94,14 @@ function login(role = 'student') {
 }
 
 function openAttempt(next) {
+  if (next.state === 'submitted' && view?.state === 'active') {
+    let number = 0;
+    unconfirmedAnswers = view.chapters.flatMap(chapter => chapter.questions.flatMap(question => {
+      number++;
+      return question.fields.filter(field => Object.hasOwn(pending, field.id)).map(field =>
+        `Q${number} · ${field.label}: ${pending[field.id].trim() || '(cleared)'}`);
+    })).join('\n');
+  }
   view = next;
   if (next.state === 'submitted') {
     clearInterval(clock);
@@ -98,6 +110,8 @@ function openAttempt(next) {
     return renderReport(next.report);
   }
   if (next.state === 'active') {
+    signInRequired = false;
+    unconfirmedAnswers = '';
     answers = next.answers || {};
     deadline = performance.now() + Math.max(0, Date.parse(next.deadline) - Date.parse(next.serverNow));
     renderChapter();
@@ -119,14 +133,35 @@ function openAttempt(next) {
       </ul>
       ${locationControl()}
       <p class="notice" id="notice" role="status"></p>
-      <button class="primary" id="start">Start test <span aria-hidden="true">→</span></button>
+      ${identityForm('Start test')}
     </section>`);
   bindLocationControl();
-  document.getElementById('start').onclick = async event => {
-    const button = event.currentTarget;
+  bindIdentityForm('start');
+}
+
+function identityForm(buttonLabel) {
+  return `<form id="student-identity" class="identity-form">
+    <label for="student-name">Student name</label>
+    <input id="student-name" name="studentName" type="text" maxlength="100" required autocomplete="off">
+    <label for="guardian-name">Father’s or guardian’s name</label>
+    <input id="guardian-name" name="guardianName" type="text" maxlength="100" required autocomplete="off">
+    <p class="privacy-note">Your examiner can see these names in the attempt record.</p>
+    <p id="identity-error" class="notice" role="status"></p>
+    <button class="primary" type="submit">${buttonLabel} <span aria-hidden="true">→</span></button>
+  </form>`;
+}
+
+function bindIdentityForm(route) {
+  document.getElementById('student-identity').onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('button');
+    if (route === 'retry' && !window.confirm('Start a different test now? The 90-minute timer will begin immediately.')) return;
     button.disabled = true;
-    try { openAttempt(await api('start', 'POST')); }
-    catch (error) { status(error.message); button.disabled = false; }
+    status('', 'identity-error');
+    const identity = Object.fromEntries(new FormData(form));
+    try { openAttempt(await api(route, 'POST', { ...identity, attemptId: view.attemptId })); }
+    catch (error) { status(error.message, 'identity-error'); button.disabled = false; }
   };
 }
 
@@ -153,6 +188,7 @@ function bindLocationControl() {
         navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000, maximumAge: 0 });
       });
       await api('location', 'POST', {
+        attemptId: view.attemptId,
         latitude: Math.round(coords.latitude * 100) / 100,
         longitude: Math.round(coords.longitude * 100) / 100,
         accuracy: coords.accuracy
@@ -195,6 +231,14 @@ function renderChapter(focus = true) {
         <div class="section-head"><p class="eyebrow">UNIT ${units[currentChapter]} · CHAPTER ${currentChapter + 1} OF ${view.chapters.length}</p>
         <h1>${esc(chapter.title)}</h1></div>
         <p class="notice" id="notice" role="status"></p>
+        <form id="restore-sign-in" class="panel question restore-sign-in" ${signInRequired ? '' : 'hidden'}>
+          <h2>Sign in again to save your answers</h2>
+          <p>Keep this tab open. Your current answers will stay here while you sign in.</p>
+          <label for="restore-code">Student access code</label>
+          <input id="restore-code" type="password" autocomplete="current-password" required>
+          <p id="restore-status" class="notice" role="status"></p>
+          <button type="submit" class="primary">Resume saving</button>
+        </form>
         <div class="questions">${chapter.questions.map((question, i) => questionCard(question, first + i + 1)).join('')}</div>
         <div class="pager">
           ${currentChapter > 0 ? `<button class="secondary" data-chapter="${currentChapter - 1}">← Previous chapter</button>` : ''}
@@ -210,11 +254,13 @@ function renderChapter(focus = true) {
     answers[field.dataset.answer] = field.value;
     pending[field.dataset.answer] = field.value;
     updateProgress();
+    if (signInRequired) return;
     status('Saving…', 'save-status');
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => flush().catch(() => {}), 180);
   }));
   document.getElementById('submit').onclick = submit;
+  document.getElementById('restore-sign-in').onsubmit = restoreSignIn;
   bindLocationControl();
   updateProgress();
   updateClock();
@@ -223,7 +269,7 @@ function renderChapter(focus = true) {
 function questionCard(question, number) {
   const points = question.fields.reduce((sum, field) => sum + field.marks, 0);
   return `<article class="panel question" aria-labelledby="question-${number}">
-    <div class="question-meta"><span>QUESTION ${String(number).padStart(2, '0')}</span><span>${points} ${points === 1 ? 'mark' : 'marks'}</span></div>
+    <div class="question-meta"><span>QUESTION ${String(number).padStart(2, '0')} · ${esc(question.difficulty)}</span><span>${points} ${points === 1 ? 'mark' : 'marks'}</span></div>
     <h2 id="question-${number}">${esc(question.prompt)}</h2>
     ${question.options ? `<div class="options" role="radiogroup" aria-labelledby="question-${number}">
       ${question.options.map((option, i) => `<label class="option">
@@ -250,30 +296,87 @@ async function flush() {
     return Object.keys(pending).length && view.state === 'active' ? flush() : undefined;
   }
   if (view.state !== 'active' || Object.keys(pending).length === 0) return;
+  if (signInRequired) return;
   const batch = pending;
   pending = {};
-  saving = api('answers', 'PUT', { values: batch }).then(next => {
-    if (next.state === 'submitted') openAttempt(next);
+  saving = api('answers', 'PUT', { attemptId: view.attemptId, values: batch }).then(next => {
+    if (next.state === 'submitted') {
+      pending = { ...batch, ...pending };
+      openAttempt(next);
+    }
   }).catch(error => {
     pending = { ...batch, ...pending };
-    status('Save failed. Retrying…', 'save-status');
-    if (view.state === 'active') saveTimer = setTimeout(() => flush().catch(() => {}), 1500);
+    if (!showSignInIfRequired(error)) {
+      if (error.status === 409) status(error.message, 'save-status');
+      else {
+        status('Save failed. Retrying…', 'save-status');
+        if (view.state === 'active') saveTimer = setTimeout(() => flush().catch(() => {}), 1500);
+      }
+    }
     throw error;
   }).finally(() => { saving = null; });
   await saving;
   if (!Object.keys(pending).length) status('Answers saved', 'save-status');
 }
 
+function showSignInIfRequired(error) {
+  if (error.status !== 401 && error.status !== 403) return false;
+  signInRequired = true;
+  clearTimeout(saveTimer);
+  document.getElementById('restore-sign-in').hidden = false;
+  status('Sign in again to resume saving.', 'save-status');
+  return true;
+}
+
+async function restoreSignIn(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  status('', 'restore-status');
+  try {
+    await api('login', 'POST', { role: 'student', code: document.getElementById('restore-code').value.trim() });
+  } catch (error) {
+    status(error.message, 'restore-status');
+    button.disabled = false;
+    return;
+  }
+  signInRequired = false;
+  form.reset();
+  form.hidden = true;
+  button.disabled = false;
+  status('', 'notice');
+  status(Object.keys(pending).length ? 'Saving…' : 'Signed in again.', 'save-status');
+  try {
+    const current = await api('attempt');
+    if (current.attemptId !== view.attemptId) {
+      status('A different attempt is open. This tab’s answers will stay here for you to copy.', 'save-status');
+    } else if (current.state === 'submitted') openAttempt(current);
+    else await flush().catch(() => {});
+  } catch (error) {
+    if (!showSignInIfRequired(error)) status(error.message, 'save-status');
+  }
+}
+
 async function submit() {
-  if (!window.confirm('Submit your test now? You will be able to review your answers after submission.')) return;
+  if (signInRequired) {
+    document.getElementById('restore-code').focus();
+    return;
+  }
+  const confirmBlank = !Object.values(answers).some(answer => answer.trim());
+  const message = confirmBlank
+    ? 'This tab shows no answers. If your answers are in another tab, cancel and return there. Submit a blank test anyway?'
+    : 'Submit your test now? You will be able to review your answers after submission.';
+  if (!window.confirm(message)) return;
   const button = document.getElementById('submit');
   disableAnswers(true);
   button.disabled = true;
   try {
     await flush();
-    if (view.state === 'active') openAttempt(await api('submit', 'POST'));
-  } catch {
-    status('Your latest answers could not be saved yet. Please try submitting again.');
+    if (view.state === 'active') openAttempt(await api('submit', 'POST', { confirmBlank, attemptId: view.attemptId }));
+  } catch (error) {
+    if (showSignInIfRequired(error)) document.getElementById('restore-code').focus();
+    else status(error.message || 'Your latest answers could not be saved yet. Please try submitting again.');
     if (performance.now() < deadline) { disableAnswers(false); button.disabled = false; }
   }
 }
@@ -301,27 +404,40 @@ async function tick() {
   status('Time is up. Retrieving your results…');
   try {
     const next = await api('attempt');
-    if (next.state === 'submitted') openAttempt(next);
+    if (next.attemptId !== view.attemptId) {
+      status('A different attempt is open. Copy your answers from this tab before closing it.');
+    } else if (next.state === 'submitted') openAttempt(next);
     else setTimeout(tick, 350);
-  } catch {
-    status('Time is up. Reconnecting to retrieve your results…');
-    setTimeout(tick, 2000);
+  } catch (error) {
+    if (showSignInIfRequired(error)) {
+      status('Time is up. Sign in again to retrieve your results.');
+    } else {
+      status('Time is up. Reconnecting to retrieve your results…');
+      setTimeout(tick, 2000);
+    }
   }
 }
 
 async function examiner() {
   try {
-    const data = await api('examiner');
+    const path = selectedExaminerAttempt ? 'examiner?attempt=' + encodeURIComponent(selectedExaminerAttempt) : 'examiner';
+    const data = await api(path);
     clearTimeout(refresh);
-    if (data.report) return renderReport(data.report, data.access);
+    if (data.report) return renderReport(data.report, data);
     const title = data.state === 'active' ? 'Test in progress' : 'Awaiting the student’s attempt';
     if (main.dataset.examinerState !== data.state) {
       main.dataset.examinerState = data.state;
       show(`<section class="panel start"><p class="eyebrow">EXAMINER DASHBOARD</p><h1>${title}</h1>
         <p>The report will appear here automatically when the test is submitted or time expires.</p>
-        <p id="notice" class="notice" role="status"></p></section><div id="exam-access"></div>`);
+        <p id="notice" class="notice" role="status"></p></section><div id="exam-attempts"></div><div id="exam-access"></div>`);
     }
-    document.getElementById('exam-access').innerHTML = accessCard(data.access);
+    const attempts = document.getElementById('exam-attempts');
+    if (attempts.dataset.count !== String(data.history.length)) {
+      attempts.dataset.count = String(data.history.length);
+      attempts.innerHTML = attemptPicker(data.history);
+      bindAttemptPicker();
+    }
+    document.getElementById('exam-access').innerHTML = accessCard(data.access, data.identity);
     status('');
     refresh = setTimeout(examiner, 4000);
   } catch (error) {
@@ -335,12 +451,35 @@ const submittedTime = new Intl.DateTimeFormat('en-PK', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Karachi'
 });
 
-function accessCard(access) {
+function attemptPicker(history) {
+  if (!history?.length) return '';
+  return `<label class="panel attempt-picker">Attempt
+    <select id="examiner-attempt">
+      <option value="">Current attempt</option>
+      ${[...history].reverse().map(entry => `<option value="${entry.number}" ${selectedExaminerAttempt === String(entry.number) ? 'selected' : ''}>Attempt ${entry.number} · ${esc(submittedTime.format(new Date(entry.submittedAt)))}</option>`).join('')}
+    </select>
+  </label>`;
+}
+
+function bindAttemptPicker() {
+  const picker = document.getElementById('examiner-attempt');
+  if (picker) picker.onchange = () => {
+    clearTimeout(refresh);
+    selectedExaminerAttempt = picker.value;
+    examiner();
+  };
+}
+
+function accessCard(access, identity) {
   const timestamp = at => esc(submittedTime.format(new Date(at))) + ' PKT';
   const connection = entry => entry ? `<code>${esc(entry.ip)}</code><small>${timestamp(entry.at)}</small>` : 'Unavailable';
   const location = access?.location;
   return `<section class="panel access-card">
     <h2>Student access</h2>
+    ${identity ? `<dl class="access-details identity-details">
+      <div><dt>Student name</dt><dd>${esc(identity.studentName)}</dd></div>
+      <div><dt>Father’s or guardian’s name</dt><dd>${esc(identity.guardianName)}</dd></div>
+    </dl>` : ''}
     ${access ? `<dl class="access-details">
       <div><dt>First recorded IP</dt><dd>${connection(access.first)}</dd></div>
       <div><dt>Most recent recorded IP</dt><dd>${connection(access.last)}</dd></div>
@@ -351,7 +490,7 @@ function accessCard(access) {
   </section>`;
 }
 
-function renderReport(report, access = null, focus = true) {
+function renderReport(report, examinerData = null, focus = true) {
   const examinerRole = session.role === 'examiner';
   const percentage = Math.round(report.score / report.totalMarks * 100);
   const submission = report.reason === 'time_expired' ? 'Time expired' : 'Submitted by student';
@@ -360,14 +499,24 @@ function renderReport(report, access = null, focus = true) {
       <div>
         <p class="eyebrow">${examinerRole ? 'EXAMINER DASHBOARD' : 'TEST COMPLETE'}</p>
         <h1>Mathematics test results</h1>
-        <p>${submission} · ${submittedTime.format(new Date(report.submittedAt))} PKT</p>
+        <p>Attempt ${report.number} · ${submission} · ${submittedTime.format(new Date(report.submittedAt))} PKT</p>
       </div>
       <div class="score"><strong>${report.score}<span> / ${report.totalMarks}</span></strong><span>${percentage}% overall</span></div>
     </section>
     <section class="outcomes" aria-label="Question outcomes">
       ${Object.entries(labels).map(([key, label]) => `<div class="panel outcome"><span class="badge ${key}">${label}</span><strong>${report[key]}</strong></div>`).join('')}
     </section>
-    ${examinerRole ? accessCard(access) : ''}
+    ${examinerRole ? attemptPicker(examinerData.history) + accessCard(examinerData.access, examinerData.identity) : ''}
+    ${!examinerRole && unconfirmedAnswers ? `<details class="panel question unconfirmed-answers">
+      <summary>Copy answers that were still waiting to be saved</summary>
+      <p>These entries are from this tab. Check the scored answers below before sharing this copy with the examiner.</p>
+      <textarea aria-label="Unconfirmed answers from this tab" rows="6" readonly>${esc(unconfirmedAnswers)}</textarea>
+    </details>` : ''}
+    ${!examinerRole ? `<details class="panel question retry-test">
+      <summary>Take another test</summary>
+      <p>A new paper will use the same five chapters and difficulty levels. This attempt stays in the examiner’s history.</p>
+      ${identityForm('Start new attempt')}
+    </details>` : ''}
     <div class="review-head">
       <div><h2>Answer review</h2><p>A question is incomplete if any part is blank. Each part keeps its own marks.</p></div>
       <label>Show questions <select id="filter">
@@ -386,9 +535,11 @@ function renderReport(report, access = null, focus = true) {
   const filter = document.getElementById('filter');
   filter.onchange = () => {
     reportFilter = filter.value;
-    renderReport(report, access, false);
+    renderReport(report, examinerData, false);
     document.getElementById('filter').focus({ preventScroll: true });
   };
+  if (examinerRole) bindAttemptPicker();
+  else bindIdentityForm('retry');
 }
 
 function reviewQuestion(question, examinerRole) {
@@ -420,4 +571,8 @@ boot().catch(error => show(`<section class="panel start"><h1>Unable to load the 
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && view?.state === 'active') flush().catch(() => {});
+});
+
+window.addEventListener('beforeunload', event => {
+  if (view?.state === 'active' && (saving || Object.keys(pending).length)) event.preventDefault();
 });

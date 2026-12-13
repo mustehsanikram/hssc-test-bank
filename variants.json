@@ -1,0 +1,527 @@
+[
+  {
+    "title": "Complex Numbers",
+    "questions": [
+      {
+        "prompt": "Find the modulus of 5 + 12i.",
+        "options": [
+          "7",
+          "13",
+          "17",
+          "169"
+        ],
+        "fields": [
+          {
+            "id": "alt1",
+            "label": "Answer",
+            "marks": 1,
+            "expected": "13",
+            "accept": [
+              "13"
+            ],
+            "en": "The modulus is √(5² + 12²) = √169 = 13.",
+            "ur": "قدر مطلق √(5² + 12²) = √169 = 13 ہے۔"
+          }
+        ]
+      },
+      {
+        "prompt": "Find the principal argument of −√3 − i in degrees, in the interval (−180°, 180°].",
+        "options": [
+          "−150°",
+          "−30°",
+          "30°",
+          "150°"
+        ],
+        "fields": [
+          {
+            "id": "alt2",
+            "label": "Answer",
+            "marks": 1,
+            "expected": "−150°",
+            "accept": [
+              "−150°"
+            ],
+            "en": "The reference angle is 30°. The point is in quadrant III, so its principal argument is −180° + 30° = −150°.",
+            "ur": "حوالہ زاویہ 30° ہے اور نقطہ تیسرے ربع میں ہے۔ اصل زاویہ −180° + 30° = −150° ہے۔"
+          }
+        ]
+      },
+      {
+        "prompt": "Express (7 + i) ÷ (2 + i) as a + bi.",
+        "options": null,
+        "fields": [
+          {
+            "id": "alt3a",
+            "label": "a, the real part",
+            "marks": 2,
+            "expected": "3",
+            "accept": [
+              "3"
+            ],
+            "en": "Multiply by (2 − i)/(2 − i). This gives (15 − 5i)/5 = 3 − i.",
+            "ur": "صورت اور مخرج کو 2 − i سے ضرب دینے پر (15 − 5i)/5 = 3 − i ملتا ہے۔"
+          },
+          {
+            "id": "alt3b",
+            "label": "b, the imaginary coefficient",
+            "marks": 2,
+            "expected": "−1",
+            "accept": [
+              "−1"
+            ],
+            "en": "The imaginary term is −5i/5 = −i, with coefficient −1.",
+            "ur": "خیالی حد −5i/5 = −i ہے۔ اس کا عددی سر −1 ہے۔"
+          }
+        ]
+      },
+      {
+        "prompt": "Solve z² + 4z + 13 = 0 by completing the square. Give the common real part and the positive imaginary coefficient.",
+        "options": null,
+        "fields": [
+          {
+            "id": "alt4a",
+            "label": "Common real part",
+            "marks": 2,
+            "expected": "−2",
+            "accept": [
+              "−2"
+            ],
+            "en": "Completing the square gives (z + 2)² = −9. Hence z = −2 ± 3i and the common real part is −2.",
+            "ur": "مربع مکمل کرنے پر (z + 2)² = −9 آتا ہے۔ دونوں حلوں کا حقیقی حصہ −2 ہے۔"
+          },
+          {
+            "id": "alt4b",
+            "label": "Positive imaginary coefficient",
+            "marks": 2,
+            "expected": "3",
+            "accept": [
+              "3"
+            ],
+            "en": "The root with positive imaginary part is −2 + 3i, so the requested coefficient is 3.",
+            "ur": "مثبت خیالی حصے والا حل −2 + 3i ہے، اس لیے مطلوب عددی سر 3 ہے۔"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Matrices and Determinants",
+    "questions": [
+      {
+        "prompt": "What is det([[2, 5], [3, 4]])?",
+        "options": [
+          "−7",
+          "7",
+          "8",
+          "23"
+        ],
+        "fields": [
+          {
+            "id": "alt5",
+            "label": "Answer",
+            "marks": 1,
+            "expected": "−7",
+            "accept": [
+              "−7"
+            ],
+            "en": "The determinant is 2 × 4 − 5 × 3 = −7.",
+            "ur": "محدد 2 × 4 − 5 × 3 = −7 ہے۔"
+          }
+        ]
+      },
+      {
+        "prompt": "Find k so that [[k, −2], [3, 4]] has no inverse.",
+        "options": [
+          "−3",
+          "−3/2",
+          "3/2",
+          "3"
+        ],
+        "fields": [
+          {
+            "id": "alt6",
+            "label": "Answer",
+            "marks": 1,
+            "expected": "−3/2",
+            "accept": [
+              "−3/2"
+            ],
+            "en": "Set the determinant 4k − (−2 × 3) = 4k + 6 equal to zero. This gives k = −3/2.",
+            "ur": "معکوس کے نہ ہونے پر محدد صفر ہے۔ 4k + 6 = 0 سے k = −3/2 ملتا ہے۔"
+          }
+        ]
+      },
+      {
+        "prompt": "Let A = [[2, −1], [4, 3]] and B = [[−1, 5], [2, 0]]. Find the indicated entries of AB.",
+        "options": null,
+        "fields": [
+          {
+            "id": "alt7a",
+            "label": "Top-right entry (row 1, column 2)",
+            "marks": 2,
+            "expected": "10",
+            "accept": [
+              "10"
+            ],
+            "en": "Use row 1 of A and column 2 of B: 2 × 5 + (−1) × 0 = 10.",
+            "ur": "A کی پہلی قطار اور B کے دوسرے کالم سے 2 × 5 + (−1) × 0 = 10 ملتا ہے۔"
+          },
+          {
+            "id": "alt7b",
+            "label": "Bottom-left entry (row 2, column 1)",
+            "marks": 2,
+            "expected": "2",
+            "accept": [
+              "2"
+            ],
+            "en": "Use row 2 of A and column 1 of B: 4 × (−1) + 3 × 2 = 2.",
+            "ur": "A کی دوسری قطار اور B کے پہلے کالم سے 4 × (−1) + 3 × 2 = 2 ملتا ہے۔"
+          }
+        ]
+      },
+      {
+        "prompt": "Use Cramer’s rule to solve 3x + 2y = 7 and 2x − y = 0.",
+        "options": null,
+        "fields": [
+          {
+            "id": "alt8a",
+            "label": "x",
+            "marks": 2,
+            "expected": "1",
+            "accept": [
+              "1"
+            ],
+            "en": "The coefficient determinant is −7. Replacing the first column with (7, 0) gives −7, so x = 1.",
+            "ur": "اصل محدد −7 ہے۔ پہلے کالم کو (7, 0) سے بدلنے پر محدد −7 ہے، اس لیے x = 1۔"
+          },
+          {
+            "id": "alt8b",
+            "label": "y",
+            "marks": 2,
+            "expected": "2",
+            "accept": [
+              "2"
+            ],
+            "en": "Replacing the second column with (7, 0) gives −14, so y = (−14)/(−7) = 2.",
+            "ur": "دوسرے کالم کو (7, 0) سے بدلنے پر محدد −14 ہے۔ اسے −7 سے تقسیم کرنے پر y = 2 ملتا ہے۔"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Division of Polynomials",
+    "questions": [
+      {
+        "prompt": "Find the remainder when 2x³ + 3x² − 4x + 1 is divided by x + 1.",
+        "options": [
+          "−6",
+          "2",
+          "6",
+          "10"
+        ],
+        "fields": [
+          {
+            "id": "alt9",
+            "label": "Answer",
+            "marks": 1,
+            "expected": "6",
+            "accept": [
+              "6"
+            ],
+            "en": "Substitute x = −1: −2 + 3 + 4 + 1 = 6.",
+            "ur": "قضیۂ باقی ماندہ کے مطابق x = −1 رکھیں: −2 + 3 + 4 + 1 = 6۔"
+          }
+        ]
+      },
+      {
+        "prompt": "If x − 2 divides x² + kx − 8 exactly, find k.",
+        "options": [
+          "−4",
+          "−2",
+          "2",
+          "4"
+        ],
+        "fields": [
+          {
+            "id": "alt10",
+            "label": "Answer",
+            "marks": 1,
+            "expected": "2",
+            "accept": [
+              "2"
+            ],
+            "en": "The factor theorem gives 4 + 2k − 8 = 0, so k = 2.",
+            "ur": "قضیۂ عامل سے 4 + 2k − 8 = 0 ملتا ہے۔ اس لیے k = 2 ہے۔"
+          }
+        ]
+      },
+      {
+        "prompt": "Divide x³ − 4x + 3 by x + 1. Find the constant term of the quotient and the remainder.",
+        "options": null,
+        "fields": [
+          {
+            "id": "alt11a",
+            "label": "Constant term of the quotient",
+            "marks": 2,
+            "expected": "−3",
+            "accept": [
+              "−3"
+            ],
+            "en": "Write the missing x² term with coefficient zero. Long division gives x² − x − 3, whose constant term is −3.",
+            "ur": "غائب x² کا عددی سر صفر لکھیں۔ طویل تقسیم سے خارج قسمت x² − x − 3 ہے، جس کی مستقل حد −3 ہے۔"
+          },
+          {
+            "id": "alt11b",
+            "label": "Remainder",
+            "marks": 2,
+            "expected": "6",
+            "accept": [
+              "6"
+            ],
+            "en": "Evaluate the dividend at −1: (−1)³ − 4(−1) + 3 = 6.",
+            "ur": "مقسوم میں x = −1 رکھنے سے (−1)³ − 4(−1) + 3 = 6 ملتا ہے۔"
+          }
+        ]
+      },
+      {
+        "prompt": "For P(x) = x³ − 4x² + x + 6, verify that x − 2 is a factor and find the two other zeros.",
+        "options": null,
+        "fields": [
+          {
+            "id": "alt12a",
+            "label": "Smaller of the other zeros",
+            "marks": 2,
+            "expected": "−1",
+            "accept": [
+              "−1"
+            ],
+            "en": "P(2) = 8 − 16 + 2 + 6 = 0. Division by x − 2 gives x² − 2x − 3 = (x + 1)(x − 3). The smaller zero is −1.",
+            "ur": "P(2) صفر ہے۔ x − 2 سے تقسیم کے بعد (x + 1)(x − 3) ملتا ہے۔ چھوٹی جڑ −1 ہے۔"
+          },
+          {
+            "id": "alt12b",
+            "label": "Larger of the other zeros",
+            "marks": 2,
+            "expected": "3",
+            "accept": [
+              "3"
+            ],
+            "en": "The factor x − 3 is zero at x = 3, the larger of the two remaining zeros.",
+            "ur": "عامل x − 3 کو صفر کے برابر رکھنے سے بڑی جڑ x = 3 ملتی ہے۔"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Permutation and Combination",
+    "questions": [
+      {
+        "prompt": "A group of 9 students elects a chair and a secretary. How many choices are possible if one student cannot hold both roles?",
+        "options": [
+          "36",
+          "64",
+          "72",
+          "81"
+        ],
+        "fields": [
+          {
+            "id": "alt13",
+            "label": "Answer",
+            "marks": 1,
+            "expected": "72",
+            "accept": [
+              "72"
+            ],
+            "en": "Choose the chair in 9 ways and the secretary in 8 remaining ways: 9 × 8 = 72.",
+            "ur": "صدر کے لیے 9 اور سیکریٹری کے لیے باقی 8 انتخاب ہیں۔ کل 9 × 8 = 72 ہیں۔"
+          }
+        ]
+      },
+      {
+        "prompt": "A three-person committee is chosen from seven students. One specified student must be included. How many committees are possible?",
+        "options": [
+          "12",
+          "15",
+          "21",
+          "30"
+        ],
+        "fields": [
+          {
+            "id": "alt14",
+            "label": "Answer",
+            "marks": 1,
+            "expected": "15",
+            "accept": [
+              "15"
+            ],
+            "en": "The specified student takes one place. Choose the remaining two from six: ⁶C₂ = 15.",
+            "ur": "مقررہ طالب علم ایک جگہ لے گا۔ باقی چھ میں سے دو منتخب کرنے کے ⁶C₂ = 15 طریقے ہیں۔"
+          }
+        ]
+      },
+      {
+        "prompt": "Six distinct books A, B, C, D, E and F are arranged in a row. Count the arrangements under each condition.",
+        "options": null,
+        "fields": [
+          {
+            "id": "alt15a",
+            "label": "A and B are adjacent",
+            "marks": 2,
+            "expected": "240",
+            "accept": [
+              "240"
+            ],
+            "en": "Treat A and B as one block. Arrange five objects in 5! ways and the two books within the block in 2 ways: 240.",
+            "ur": "A اور B کو ایک اکائی سمجھیں۔ پانچ اکائیوں کی 5! اور اس اکائی کے اندر 2 ترتیبیں ہیں، یعنی 240۔"
+          },
+          {
+            "id": "alt15b",
+            "label": "A and B are not adjacent",
+            "marks": 2,
+            "expected": "480",
+            "accept": [
+              "480"
+            ],
+            "en": "There are 6! = 720 arrangements. Subtract the 240 adjacent arrangements to get 480.",
+            "ur": "کل 6! = 720 ترتیبیں ہیں۔ ساتھ والی 240 ترتیبیں نکالنے سے 480 رہتی ہیں۔"
+          }
+        ]
+      },
+      {
+        "prompt": "A team of 5 is chosen from 6 girls and 5 boys. Count the selections under each condition.",
+        "options": null,
+        "fields": [
+          {
+            "id": "alt16a",
+            "label": "Exactly 3 girls",
+            "marks": 2,
+            "expected": "200",
+            "accept": [
+              "200"
+            ],
+            "en": "Choose 3 girls and 2 boys: ⁶C₃ × ⁵C₂ = 20 × 10 = 200.",
+            "ur": "چھ لڑکیوں میں سے 3 اور پانچ لڑکوں میں سے 2 منتخب کریں: ⁶C₃ × ⁵C₂ = 200۔"
+          },
+          {
+            "id": "alt16b",
+            "label": "At most 1 boy",
+            "marks": 2,
+            "expected": "81",
+            "accept": [
+              "81"
+            ],
+            "en": "Add the teams with no boys and with one boy: ⁶C₅ + ⁵C₁ × ⁶C₄ = 6 + 75 = 81.",
+            "ur": "صفر لڑکے والی اور ایک لڑکے والی ٹیموں کے طریقے جمع کریں: 6 + 75 = 81۔"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Fundamental Laws of Trigonometry",
+    "questions": [
+      {
+        "prompt": "Which expression equals sin(α + β)?",
+        "options": [
+          "sin α cos β + cos α sin β",
+          "sin α cos β − cos α sin β",
+          "cos α cos β − sin α sin β",
+          "cos α cos β + sin α sin β"
+        ],
+        "fields": [
+          {
+            "id": "alt17",
+            "label": "Answer",
+            "marks": 1,
+            "expected": "sin α cos β + cos α sin β",
+            "accept": [
+              "sin α cos β + cos α sin β"
+            ],
+            "en": "The sine sum identity adds the two products sin α cos β and cos α sin β.",
+            "ur": "سائن کے جمع والے قاعدے میں sin α cos β اور cos α sin β کو جمع کیا جاتا ہے۔"
+          }
+        ]
+      },
+      {
+        "prompt": "Find tan 15° using 15° = 45° − 30°.",
+        "options": [
+          "2 + √3",
+          "2 − √3",
+          "√3 − 1",
+          "1/√3"
+        ],
+        "fields": [
+          {
+            "id": "alt18",
+            "label": "Answer",
+            "marks": 1,
+            "expected": "2 − √3",
+            "accept": [
+              "2 − √3"
+            ],
+            "en": "The tangent difference formula gives (1 − 1/√3)/(1 + 1/√3) = (√3 − 1)/(√3 + 1) = 2 − √3.",
+            "ur": "ٹینجنٹ کے فرق کے قاعدے سے (√3 − 1)/(√3 + 1) ملتا ہے۔ مخرج کو ناطق بنانے سے 2 − √3 آتا ہے۔"
+          }
+        ]
+      },
+      {
+        "prompt": "θ is acute and tan θ = 5/12. Use the double-angle identities and give exact fractions.",
+        "options": null,
+        "fields": [
+          {
+            "id": "alt19a",
+            "label": "sin 2θ",
+            "marks": 2,
+            "expected": "120/169",
+            "accept": [
+              "120/169"
+            ],
+            "en": "A 5–12–13 triangle gives sin θ = 5/13 and cos θ = 12/13. So sin 2θ = 2 × 5 × 12 / 169 = 120/169.",
+            "ur": "5، 12، 13 والے مثلث سے sin θ = 5/13 اور cos θ = 12/13 ہیں۔ لہٰذا sin 2θ = 120/169 ہے۔"
+          },
+          {
+            "id": "alt19b",
+            "label": "cos 2θ",
+            "marks": 2,
+            "expected": "119/169",
+            "accept": [
+              "119/169"
+            ],
+            "en": "Subtract the squared ratios: cos 2θ = (12² − 5²)/13² = 119/169.",
+            "ur": "نسبتوں کے مربع منہا کریں: cos 2θ = (12² − 5²)/13² = 119/169۔"
+          }
+        ]
+      },
+      {
+        "prompt": "Angles α and β are acute, with sin α = 5/13 and cos β = 4/5. Use the compound-angle identities and give exact fractions.",
+        "options": null,
+        "fields": [
+          {
+            "id": "alt20a",
+            "label": "sin(α − β)",
+            "marks": 2,
+            "expected": "−16/65",
+            "accept": [
+              "−16/65"
+            ],
+            "en": "The missing ratios are cos α = 12/13 and sin β = 3/5. The sine difference is (5 × 4 − 12 × 3)/65 = −16/65.",
+            "ur": "cos α = 12/13 اور sin β = 3/5 ہیں۔ سائن کے فرق کا قاعدہ (5 × 4 − 12 × 3)/65 = −16/65 دیتا ہے۔"
+          },
+          {
+            "id": "alt20b",
+            "label": "cos(α + β)",
+            "marks": 2,
+            "expected": "33/65",
+            "accept": [
+              "33/65"
+            ],
+            "en": "The cosine sum is cos α cos β − sin α sin β = (12 × 4 − 5 × 3)/65 = 33/65.",
+            "ur": "کوسائن کے جمع والے قاعدے میں دونوں ضربوں کا فرق لیں: (12 × 4 − 5 × 3)/65 = 33/65۔"
+          }
+        ]
+      }
+    ]
+  }
+]

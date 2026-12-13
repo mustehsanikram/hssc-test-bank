@@ -18,7 +18,7 @@ The app is a single service. A plain HTML, CSS and JavaScript frontend and a JSO
 flowchart LR
     Student["Student browser"] -->|"Sign in, save answers, submit"| Server["Web server and JSON API"]
     Examiner["Examiner browser"] -->|"Sign in and poll for results"| Server
-    Server -->|"Read questions and grade answers"| Exam["exam.json"]
+    Server -->|"Select questions and grade answers"| Exam["exam.json and variants.json"]
     Server -->|"Read and write records"| Volume["Persistent storage"]
     Volume --- Attempt["attempt.json"]
     Volume --- Access["student-access.json"]
@@ -26,7 +26,7 @@ flowchart LR
 
 The student and examiner sign in with separate access codes and receive signed session cookies. The browser displays the countdown and saves answers as the student works. The server controls the deadline and scoring, finalizes the attempt on submission or timeout, and then releases the bilingual answer review. The examiner dashboard polls for the report. Only the examiner can see the saved IP addresses and any optional location the student shares.
 
-Each installation supports one saved attempt. Supporting multiple students or attempts on the same instance would require separate attempt records and per-student access.
+Each installation has one active attempt at a time. The server saves the selected paper with the attempt so the questions and grading remain stable after a refresh or restart. Starting another attempt archives the preceding report. The student code is intended for one student on an installation.
 
 ## Project structure
 
@@ -34,6 +34,7 @@ Each installation supports one saved attempt. Supporting multiple students or at
 | --- | --- |
 | `server.mjs` | Access codes, timed attempts, answer saving, scoring and examiner access |
 | `exam.json` | Questions, answer key, marking rules, and worked explanations in English and Urdu |
+| `variants.json` | Alternative questions for the same chapter and difficulty slots |
 | `wwwroot/` | Student, review, and examiner pages served to the browser |
 | `scripts/railway-bundle.mjs` | Generates single-file source for a Railway Function |
 
@@ -56,7 +57,9 @@ Give the student their access code. Keep the examiner code private and select **
 
 ## Taking and marking the test
 
-- The timer starts when the student selects **Start test**. The server saves answers while the test is open and finalizes the attempt at the original deadline, even if the browser has closed. If the server stops, it applies that deadline when it starts again.
+- Before each attempt, the student enters their name and their father’s or guardian’s name. The names appear in the examiner’s record.
+- Each chapter has four questions ordered Easy, Moderate, Challenging and Toughest. A retake draws a new paper and changes at least one question in each chapter. The student starts the next paper from their results page.
+- The timer starts when the student starts the test. The server saves answers while the test is open and finalizes the attempt at the original deadline, even if the browser has closed. If saving stops because the session has expired, the student can sign in again in the same tab to keep their pending answers.
 - Each chapter carries 10 marks. There are two one-mark multiple-choice questions and two four-mark written questions per chapter. Written questions award two marks for each correct part. Calculations can be done on paper. The app marks the requested final values.
 - The student can see their response, correct answer, marks, and worked explanations in English and Urdu after submitting or reaching the deadline. A question with a blank part is counted as incomplete. Correct parts still earn their marks.
 - The examiner dashboard receives the report automatically after completion. It shows marks by chapter and question, the status and marks of each part, submitted responses, and the worked answers. It refreshes while waiting for the attempt to finish.
@@ -64,7 +67,7 @@ Give the student their access code. Keep the examiner code private and select **
 
 ## Storage and configuration
 
-The app stores one attempt in `App_Data/attempt.json` and its access details in `App_Data/student-access.json`. The data directory is excluded from Git and also holds locally generated access codes and the session signing key. Keep this directory private. Keep `exam.json` with any backup so the original answer key remains available.
+The app stores the current attempt and its archived reports in `App_Data/attempt.json` and current access details in `App_Data/student-access.json`. The data directory is excluded from Git and also holds locally generated access codes and the session signing key. Keep this directory private. Keep both question files with backups so older assessments can still be interpreted.
 
 For access from separate devices, run one hosted instance behind HTTPS with persistent storage. Configure the bind address with `MATH_HOST`, the port with `PORT`, and the storage path with `MATH_DATA_DIR` when needed. Set `MATH_SECURE_COOKIES=1` and separate strong values for `MATH_STUDENT_CODE` and `MATH_EXAMINER_CODE`.
 
