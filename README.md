@@ -71,6 +71,12 @@ The app stores verification records and hashed student codes in `App_Data/studen
 
 For access from separate devices, run one hosted instance behind HTTPS with persistent storage. Configure the bind address with `MATH_HOST`, the port with `PORT`, and the storage path with `MATH_DATA_DIR` when needed. Set `MATH_SECURE_COOKIES=1` and a strong value for `MATH_EXAMINER_CODE`.
 
+## Temporary mobile sign-in
+
+Set `MATH_ALLOW_PHONE_ACCESS=1` in the service variables to let students select their country and use their own mobile number to sign in. The server normalizes local and international formats to the same account. The examiner sees only the country and final four digits of the mobile number in the account selector. Location and name entry are still required to start an attempt.
+
+This mode uses the number itself as the credential. Set the variable to `0` after verified delivery is available. The examiner retains access to attempts recorded under mobile sign-in.
+
 ## Code delivery
 
 Configure `RESEND_API_KEY` and `MATH_FROM_EMAIL` for a sender on a verified Resend domain. Email verification is required for both delivery methods. Without those settings, student registration is unavailable.

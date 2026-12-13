@@ -62,7 +62,7 @@ function sessionFrom(request) {
   if (role === 'student' && parts.length === 4) {
     const account = studentAccounts.get(idOrSignature);
     return account && sameSecret(proof, signature(parts.slice(0, 3).join('.'), account.accessHash))
-      ? { role, studentId: account.id } : null;
+      ? { role, studentId: account.id, phoneStudent: Boolean(account.phoneLast4), country: account.country } : null;
   }
   if (parts.length !== 3) return null;
   const secret = role === 'examiner' ? examinerCode : role === 'student' ? legacyCode : null;
@@ -303,24 +303,26 @@ function json(response, value, status = 200) {
 }
 
 async function login(request, response) {
-  const credentials = await body(request);
+  const { role, code, method, country } = await body(request) || {};
+  const phoneSignIn = role === 'student' && method === 'phone';
   const address = clientIp(request) ?? request.socket.remoteAddress;
+  const throttleKey = address + (phoneSignIn ? ':mobile' : ':code');
   const now = Date.now();
   for (const [key, timestamps] of loginFailures) {
     if (now - timestamps.at(-1) >= 60_000) loginFailures.delete(key);
   }
-  const recent = (loginFailures.get(address) || []).filter(timestamp => now - timestamp < 60_000);
+  const recent = (loginFailures.get(throttleKey) || []).filter(timestamp => now - timestamp < 60_000);
   if (recent.length >= 10) return json(response, { error: 'Too many sign-in attempts. Please wait a minute.' }, 429);
-  const { role, code } = credentials || {};
-  const legacy = typeof code === 'string' && legacyCode && sameSecret(code, legacyCode) &&
+  const legacy = !phoneSignIn && typeof code === 'string' && legacyCode && sameSecret(code, legacyCode) &&
     Boolean(readAttempts(studentStore(legacyStudentId)).current);
-  const account = role === 'student' && typeof code === 'string' ? studentAccounts.authenticate(code) : null;
+  const account = phoneSignIn ? studentAccounts.authenticatePhone(code, country) :
+    role === 'student' && typeof code === 'string' ? studentAccounts.authenticate(code) : null;
   const secret = role === 'examiner' ? examinerCode : role === 'student' ? account?.accessHash ?? (legacy ? legacyCode : null) : null;
   if (!secret || typeof code !== 'string' || (role === 'examiner' && !sameSecret(code, secret))) {
-    loginFailures.set(address, [...recent, now]);
-    return json(response, { error: 'The access code is incorrect.' }, 401);
+    loginFailures.set(throttleKey, [...recent, now]);
+    return json(response, { error: phoneSignIn ? 'Mobile number sign-in failed. Check the number and country.' : 'The access code is incorrect.' }, 401);
   }
-  loginFailures.delete(address);
+  loginFailures.delete(throttleKey);
   if (role === 'student') {
     const store = studentStore(account?.id ?? legacyStudentId);
     recordAccess(store, request, changeAttempt(store));
@@ -350,6 +352,7 @@ const server = createServer(async (request, response) => {
     const role = auth?.role ?? null;
     if (route === 'GET /api/session') {
       return json(response, { role, legacyStudent: auth?.studentId === legacyStudentId,
+        mobileSignInCountry: auth?.phoneStudent ? auth.country : undefined,
         registration: studentAccounts.publicOptions, durationMinutes, totalMarks, questionCount: questions.length,
         chapters: exam.map(chapter => chapter.title) });
     }

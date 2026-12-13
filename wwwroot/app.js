@@ -55,7 +55,14 @@ async function boot() {
   login();
 }
 
-function login(role = 'student') {
+function countryOptions(selected = 'PK') {
+  return session.registration.countries.map(([iso, name, prefix]) =>
+    `<option value="${esc(iso)}" ${iso === selected ? 'selected' : ''}>${esc(name)}${prefix ? ` (+${esc(prefix)})` : ''}</option>`).join('');
+}
+
+function login(role = 'student', method) {
+  const canUseMobile = role === 'student' && session.registration.phoneAccess;
+  const usingMobile = canUseMobile && (method === 'phone' || (!method && !session.registration.enabled));
   show(`
     <section class="landing">
       <div class="welcome">
@@ -73,8 +80,15 @@ function login(role = 'student') {
         <h2>${role === 'student' ? 'Student access' : 'Examiner access'}</h2>
         <p>${role === 'student' ? 'Sign in to start, resume or review your test.' : 'Sign in to view the submission and marks.'}</p>
         <form id="login">
-          <label for="code">Access code</label>
-          <input id="code" name="code" type="password" autocomplete="current-password" required>
+          ${canUseMobile ? `<label for="sign-in-method">Sign in with</label>
+          <select id="sign-in-method">
+            <option value="phone" ${usingMobile ? 'selected' : ''}>Mobile number</option>
+            <option value="code" ${usingMobile ? '' : 'selected'}>Access code</option>
+          </select>` : ''}
+          ${usingMobile ? `<label for="sign-in-country">Country</label>
+          <select id="sign-in-country" required>${countryOptions()}</select>` : ''}
+          <label for="code">${usingMobile ? 'Mobile number' : 'Access code'}</label>
+          <input id="code" name="code" ${usingMobile ? 'type="tel" autocomplete="tel" maxlength="40"' : 'type="password" autocomplete="current-password"'} required>
           ${role === 'student' ? '<p class="privacy-note">You must share your approximate location to take and submit the test. The examiner can see your location and IP address.</p>' : ''}
           <p class="notice" id="notice" role="status"></p>
           <button class="primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
@@ -83,19 +97,23 @@ function login(role = 'student') {
       </div>
     </section>`);
   main.querySelectorAll('[data-role]').forEach(button => button.onclick = () => login(button.dataset.role));
+  if (canUseMobile) document.getElementById('sign-in-method').onchange = event => login(role, event.currentTarget.value);
   bindRegistrationButton();
   document.getElementById('login').onsubmit = async event => {
     event.preventDefault();
     const button = event.currentTarget.querySelector('[type="submit"]');
     button.disabled = true;
     try {
-      await api('login', 'POST', { role, code: document.getElementById('code').value.trim() });
+      const code = document.getElementById('code').value.trim();
+      const mobile = usingMobile ? { method: 'phone', country: document.getElementById('sign-in-country').value } : {};
+      await api('login', 'POST', { role, code, ...mobile });
       await boot();
     } catch (error) { status(error.message); button.disabled = false; }
   };
 }
 
 function registrationButton() {
+  if (!session.registration.enabled && session.registration.phoneAccess) return '';
   return session.registration.enabled
     ? '<button type="button" class="secondary register-button" data-register>Get a student access code</button>'
     : '<p class="privacy-note">New student registration is unavailable. Contact the examiner.</p>';
@@ -115,7 +133,7 @@ function registerStudent() {
       <input id="registration-email" name="email" type="email" autocomplete="email" maxlength="254" required>
       <label for="registration-country">Country</label>
       <select id="registration-country" name="country" required>
-        ${options.countries.map(([iso, name, prefix]) => `<option value="${esc(iso)}">${esc(name)}${prefix ? ` (+${esc(prefix)})` : ''}</option>`).join('')}
+        ${countryOptions()}
       </select>
       <label for="registration-channel">Send the access code by</label>
       <select id="registration-channel" name="channel">
@@ -194,6 +212,9 @@ function verifyStudentEmail(registrationId, email) {
 }
 
 function legacyRegistration() {
+  if (session.registration.phoneAccess && !session.registration.enabled) {
+    return '<p>Sign out and sign in with your mobile number to start another attempt.</p>';
+  }
   return `<p>Get a personal student access code to start another attempt.</p>${registrationButton()}`;
 }
 
@@ -366,8 +387,8 @@ function renderChapter(focus = true) {
         <form id="restore-sign-in" class="panel question restore-sign-in" ${signInRequired ? '' : 'hidden'}>
           <h2>Sign in again to save your answers</h2>
           <p>Keep this tab open. Your current answers will stay here while you sign in.</p>
-          <label for="restore-code">Student access code</label>
-          <input id="restore-code" type="password" autocomplete="current-password" required>
+          <label for="restore-code">${session.mobileSignInCountry ? 'Mobile number' : 'Student access code'}</label>
+          <input id="restore-code" ${session.mobileSignInCountry ? 'type="tel" autocomplete="tel" maxlength="40"' : 'type="password" autocomplete="current-password"'} required>
           <p id="restore-status" class="notice" role="status"></p>
           <button type="submit" class="primary">Resume saving</button>
         </form>
@@ -467,7 +488,9 @@ async function restoreSignIn(event) {
   button.disabled = true;
   status('', 'restore-status');
   try {
-    await api('login', 'POST', { role: 'student', code: document.getElementById('restore-code').value.trim() });
+    const code = document.getElementById('restore-code').value.trim();
+    const mobile = session.mobileSignInCountry ? { method: 'phone', country: session.mobileSignInCountry } : {};
+    await api('login', 'POST', { role: 'student', code, ...mobile });
   } catch (error) {
     status(error.message, 'restore-status');
     button.disabled = false;
@@ -482,7 +505,10 @@ async function restoreSignIn(event) {
   try {
     const current = await api('attempt');
     if (current.attemptId !== view.attemptId) {
-      status('A different attempt is open. This tab’s answers will stay here for you to copy.', 'save-status');
+      signInRequired = true;
+      form.hidden = false;
+      status('Sign in with the mobile number or access code you used to start this attempt.', 'restore-status');
+      status('Your answers are still in this tab.', 'save-status');
     } else if (isFinished(current.state)) openAttempt(current);
     else await flush().catch(() => {});
   } catch (error) {
@@ -604,9 +630,11 @@ const submittedTime = new Intl.DateTimeFormat('en-PK', {
 
 function studentPicker(data) {
   if (!data.students.length) return '';
+  const studentLabel = student => student.email ?? (student.phoneLast4
+    ? `Mobile ending ${student.phoneLast4} (${student.country})` : 'Previous single-student records');
   return `<label class="panel attempt-picker">Student
     <select id="examiner-student">
-      ${data.students.map(student => `<option value="${esc(student.id)}" ${data.selectedStudentId === student.id ? 'selected' : ''}>${esc(student.email ?? 'Previous single-student records')}</option>`).join('')}
+      ${data.students.map(student => `<option value="${esc(student.id)}" ${data.selectedStudentId === student.id ? 'selected' : ''}>${esc(studentLabel(student))}</option>`).join('')}
     </select>
   </label>`;
 }
