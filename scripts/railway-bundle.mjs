@@ -1,20 +1,24 @@
 import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 const exam = JSON.parse(read('exam.json'));
 const variants = JSON.parse(read('variants.json'));
 const assets = Object.fromEntries(['index.html', 'styles.css', 'app.js'].map(file => [file, read('wwwroot/' + file)]));
+const payload = gzipSync(JSON.stringify({ exam, variants, assets })).toString('base64');
 const source = read('server.mjs');
-const examLoader = "JSON.parse(readFileSync(join(root, 'exam.json'), 'utf8'))";
-const variantsLoader = "JSON.parse(readFileSync(join(root, 'variants.json'), 'utf8'))";
-const assetLoader = "readFileSync(join(root, 'wwwroot', file))";
-if (!source.includes(examLoader) || !source.includes(variantsLoader) || !source.includes(assetLoader)) {
-  throw new Error('The Railway bundle could not find the exam and static asset loaders.');
+const replacements = new Map([
+  ["import { createStudentAccounts } from './student-accounts.mjs';", read('student-accounts.mjs')],
+  ["JSON.parse(readFileSync(join(root, 'exam.json'), 'utf8'))", 'bundled.exam'],
+  ["JSON.parse(readFileSync(join(root, 'variants.json'), 'utf8'))", 'bundled.variants'],
+  ["readFileSync(join(root, 'wwwroot', file))", 'bundled.assets[file]']
+]);
+let code = source;
+for (const [loader, embedded] of replacements) {
+  if (!code.includes(loader)) throw new Error('The Railway bundle could not find a source loader.');
+  code = code.replace(loader, () => embedded);
 }
-const code = source
-  .replace(examLoader, () => JSON.stringify(exam))
-  .replace(variantsLoader, () => JSON.stringify(variants))
-  .replace(assetLoader, () => `(${JSON.stringify(assets)})[file]`);
+code = `import { gunzipSync } from 'node:zlib';\nconst bundled = JSON.parse(gunzipSync(Buffer.from('${payload}', 'base64')).toString('utf8'));\n` + code;
 if (Buffer.byteLength(code) > 96_000) throw new Error('The bundle exceeds the Railway Function source limit.');
 process.stdout.write(code);

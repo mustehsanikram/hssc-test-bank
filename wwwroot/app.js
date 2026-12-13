@@ -10,7 +10,7 @@ let clock, refresh, saveTimer, deadline;
 let answers = {}, pending = {}, saving, reportFilter = 'all';
 let locationMessage = '', sharingLocation = false;
 let signInRequired = false, unconfirmedAnswers = '';
-let selectedExaminerAttempt = '';
+let selectedExaminerAttempt = '', selectedExaminerStudent = '', examinerRequest = 0;
 
 async function api(path, method = 'GET', body) {
   const response = await fetch('/api/' + path, {
@@ -79,9 +79,11 @@ function login(role = 'student') {
           <p class="notice" id="notice" role="status"></p>
           <button class="primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
         </form>
+        ${role === 'student' ? registrationButton() : ''}
       </div>
     </section>`);
   main.querySelectorAll('[data-role]').forEach(button => button.onclick = () => login(button.dataset.role));
+  bindRegistrationButton();
   document.getElementById('login').onsubmit = async event => {
     event.preventDefault();
     const button = event.currentTarget.querySelector('[type="submit"]');
@@ -91,6 +93,108 @@ function login(role = 'student') {
       await boot();
     } catch (error) { status(error.message); button.disabled = false; }
   };
+}
+
+function registrationButton() {
+  return session.registration.enabled
+    ? '<button type="button" class="secondary register-button" data-register>Get a student access code</button>'
+    : '<p class="privacy-note">New student registration is unavailable. Contact the examiner.</p>';
+}
+
+function bindRegistrationButton() {
+  main.querySelectorAll('[data-register]').forEach(button => { button.onclick = registerStudent; });
+}
+
+function registerStudent() {
+  const options = session.registration;
+  show(`<section class="panel start">
+    <h1>Get a student access code</h1>
+    <p>Verify your email first. Your personal access code will then be sent by the method you choose.</p>
+    <form id="student-registration" class="identity-form">
+      <label for="registration-email">Email address</label>
+      <input id="registration-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      <label for="registration-country">Country</label>
+      <select id="registration-country" name="country" required>
+        ${options.countries.map(([iso, name, prefix]) => `<option value="${esc(iso)}">${esc(name)}${prefix ? ` (+${esc(prefix)})` : ''}</option>`).join('')}
+      </select>
+      <label for="registration-channel">Send the access code by</label>
+      <select id="registration-channel" name="channel">
+        <option value="email">Email</option>
+        ${options.whatsapp ? '<option value="whatsapp">WhatsApp</option>' : ''}
+      </select>
+      <div id="registration-phone-group" hidden>
+        <label for="registration-phone">WhatsApp number</label>
+        <input id="registration-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+        <p id="registration-phone-note" class="privacy-note"></p>
+      </div>
+      <p id="registration-status" class="notice" role="status"></p>
+      <button class="primary" type="submit">Send verification code</button>
+      <button class="secondary" type="button" id="back-to-login">Back to sign-in</button>
+    </form>
+  </section>`);
+  const form = document.getElementById('student-registration');
+  const phone = document.getElementById('registration-phone');
+  function updatePhone() {
+    const required = form.elements.channel.value === 'whatsapp';
+    const prefix = options.countries.find(([iso]) => iso === form.elements.country.value)[2];
+    phone.required = required;
+    document.getElementById('registration-phone-group').hidden = !required;
+    status(prefix ? `Enter the local number or the full number starting with +${prefix}.` :
+      'Enter the full number starting with + and your country calling code.', 'registration-phone-note');
+  }
+  form.elements.channel.onchange = updatePhone;
+  form.elements.country.onchange = updatePhone;
+  updatePhone();
+  document.getElementById('back-to-login').onclick = () => login();
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const button = form.querySelector('[type=submit]');
+    button.disabled = true;
+    status('', 'registration-status');
+    const input = Object.fromEntries(new FormData(form));
+    try {
+      const result = await api('register', 'POST', input);
+      verifyStudentEmail(result.registrationId, input.email);
+    } catch (error) {
+      status(error.message, 'registration-status');
+      button.disabled = false;
+    }
+  };
+}
+
+function verifyStudentEmail(registrationId, email) {
+  show(`<section class="panel start">
+    <h1>Verify your email</h1>
+    <p>Enter the six-digit verification code sent to <strong>${esc(email)}</strong>.</p>
+    <form id="verify-student" class="identity-form">
+      <label for="email-code">Email verification code</label>
+      <input id="email-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <p id="verification-status" class="notice" role="status"></p>
+      <button class="primary" type="submit">Verify and send access code</button>
+      <button class="secondary" type="button" data-register>Request a new code</button>
+    </form>
+  </section>`);
+  bindRegistrationButton();
+  document.getElementById('verify-student').onsubmit = async event => {
+    event.preventDefault();
+    const button = event.currentTarget.querySelector('[type=submit]');
+    button.disabled = true;
+    status('', 'verification-status');
+    try {
+      const result = await api('verify-email', 'POST', { registrationId, code: document.getElementById('email-code').value.trim() });
+      const destination = result.channel === 'whatsapp' ? 'WhatsApp' : 'email';
+      show(`<section class="panel start"><h1>Email verified</h1><p>Your student access code was sent by ${destination}.</p>
+        <button class="primary register-button" type="button" id="use-access-code">Go to student sign-in</button></section>`);
+      document.getElementById('use-access-code').onclick = () => login();
+    } catch (error) {
+      status(error.message, 'verification-status');
+      button.disabled = false;
+    }
+  };
+}
+
+function legacyRegistration() {
+  return `<p>Get a personal student access code to start another attempt.</p>${registrationButton()}`;
 }
 
 function isFinished(state) {
@@ -116,9 +220,10 @@ function openAttempt(next) {
       <h1>Attempt closed without submission</h1>
       <p>Time expired before your location was shared. Allow location access to start a new test.</p>
       ${unconfirmedCopy()}
-      ${identityForm('Start new attempt')}
+      ${session.legacyStudent ? legacyRegistration() : identityForm('Start new attempt')}
     </section>`);
-    bindIdentityForm('retry');
+    if (session.legacyStudent) bindRegistrationButton();
+    else bindIdentityForm('retry');
     return;
   }
   if (next.state === 'active') {
@@ -451,9 +556,13 @@ async function tick() {
 }
 
 async function examiner() {
+  const requestId = ++examinerRequest;
   try {
-    const path = selectedExaminerAttempt ? 'examiner?attempt=' + encodeURIComponent(selectedExaminerAttempt) : 'examiner';
-    const data = await api(path);
+    const params = new URLSearchParams();
+    if (selectedExaminerStudent) params.set('student', selectedExaminerStudent);
+    if (selectedExaminerAttempt) params.set('attempt', selectedExaminerAttempt);
+    const data = await api('examiner?' + params);
+    if (requestId !== examinerRequest) return;
     clearTimeout(refresh);
     if (data.report) return renderReport(data.report, data);
     const closed = data.state === 'closed';
@@ -462,11 +571,19 @@ async function examiner() {
       main.dataset.examinerState = data.state;
       show(`<section class="panel start"><p class="eyebrow">EXAMINER DASHBOARD</p><h1>${title}</h1>
         <p>${closed ? 'Time expired before location was shared.' : 'The report will appear here automatically when the test is submitted or time expires.'}</p>
-        <p id="notice" class="notice" role="status"></p></section><div id="exam-attempts"></div><div id="exam-access"></div>`);
+        <p id="notice" class="notice" role="status"></p></section><div id="exam-students"></div><div id="exam-attempts"></div><div id="exam-access"></div>`);
+    }
+    const students = document.getElementById('exam-students');
+    const studentKey = JSON.stringify([data.selectedStudentId, data.students]);
+    if (students.dataset.key !== studentKey) {
+      students.dataset.key = studentKey;
+      students.innerHTML = studentPicker(data);
+      bindStudentPicker();
     }
     const attempts = document.getElementById('exam-attempts');
-    if (attempts.dataset.count !== String(data.history.length)) {
-      attempts.dataset.count = String(data.history.length);
+    const attemptKey = JSON.stringify([data.selectedStudentId, data.history]);
+    if (attempts.dataset.key !== attemptKey) {
+      attempts.dataset.key = attemptKey;
       attempts.innerHTML = attemptPicker(data.history);
       bindAttemptPicker();
     }
@@ -474,6 +591,7 @@ async function examiner() {
     status('');
     refresh = setTimeout(examiner, 4000);
   } catch (error) {
+    if (requestId !== examinerRequest) return;
     main.dataset.examinerState = '';
     show(`<section class="panel start"><h1>Examiner dashboard</h1><p role="status">${esc(error.message)}</p></section>`);
     refresh = setTimeout(examiner, 4000);
@@ -483,6 +601,26 @@ async function examiner() {
 const submittedTime = new Intl.DateTimeFormat('en-PK', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Karachi'
 });
+
+function studentPicker(data) {
+  if (!data.students.length) return '';
+  return `<label class="panel attempt-picker">Student
+    <select id="examiner-student">
+      ${data.students.map(student => `<option value="${esc(student.id)}" ${data.selectedStudentId === student.id ? 'selected' : ''}>${esc(student.email ?? 'Previous single-student records')}</option>`).join('')}
+    </select>
+  </label>`;
+}
+
+function bindStudentPicker() {
+  const picker = document.getElementById('examiner-student');
+  if (!picker) return;
+  picker.onchange = () => {
+    clearTimeout(refresh);
+    selectedExaminerStudent = picker.value;
+    selectedExaminerAttempt = '';
+    examiner();
+  };
+}
 
 function attemptPicker(history) {
   if (!history?.length) return '';
@@ -548,12 +686,12 @@ function renderReport(report, examinerData = null, focus = true) {
     <section class="outcomes" aria-label="Question outcomes">
       ${Object.entries(labels).map(([key, label]) => `<div class="panel outcome"><span class="badge ${key}">${label}</span><strong>${report[key]}</strong></div>`).join('')}
     </section>
-    ${examinerRole ? attemptPicker(examinerData.history) + accessCard(examinerData.access, examinerData.identity) : ''}
+    ${examinerRole ? studentPicker(examinerData) + attemptPicker(examinerData.history) + accessCard(examinerData.access, examinerData.identity) : ''}
     ${!examinerRole ? unconfirmedCopy() : ''}
     ${!examinerRole ? `<details class="panel question retry-test">
       <summary>Take another test</summary>
       <p>A new paper will use the same five chapters and difficulty levels. This attempt stays in the examiner’s history.</p>
-      ${identityForm('Start new attempt')}
+      ${session.legacyStudent ? legacyRegistration() : identityForm('Start new attempt')}
     </details>` : ''}
     <div class="review-head">
       <div><h2>Answer review</h2><p>A question is incomplete if any part is blank. Each part keeps its own marks.</p></div>
@@ -576,7 +714,10 @@ function renderReport(report, examinerData = null, focus = true) {
     renderReport(report, examinerData, false);
     document.getElementById('filter').focus({ preventScroll: true });
   };
-  if (examinerRole) bindAttemptPicker();
+  if (examinerRole) {
+    bindStudentPicker();
+    bindAttemptPicker();
+  } else if (session.legacyStudent) bindRegistrationButton();
   else bindIdentityForm('retry');
 }
 

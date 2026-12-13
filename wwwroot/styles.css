@@ -81,6 +81,7 @@ input[type="text"], input[type="password"], select {
 .identity-form { margin-top: 12px; }
 .identity-form label { display: block; margin-top: 10px; }
 .identity-form button { margin-top: 12px; }
+.register-button { margin-top: 12px; }
 .retry-test, .attempt-picker { margin-top: 16px; }
 .retry-test p { margin-top: 8px; }
 .attempt-picker { display: block; padding: 12px 16px; }
