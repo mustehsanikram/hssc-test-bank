@@ -10,9 +10,25 @@ This project hosts a browser-based Grade 11 Mathematics assessment for HSSC Part
 | 06 | Permutation and Combination | 10 |
 | 08 | Fundamental Laws of Trigonometry | 10 |
 
-## Project structure
+## Architecture
 
-The app uses a Node.js server and a plain HTML, CSS and JavaScript frontend. Local setup requires no package installation or external database.
+The app is a single service. A plain HTML, CSS and JavaScript frontend and a JSON API share the same server. The server runs on Node.js locally and on Bun as a Railway Function. Local setup requires no package installation or external database.
+
+```mermaid
+flowchart LR
+    Student["Student browser"] -->|"Sign in, save answers, submit"| Server["Web server and JSON API"]
+    Examiner["Examiner browser"] -->|"Sign in and poll for results"| Server
+    Server -->|"Read questions and grade answers"| Exam["exam.json"]
+    Server -->|"Read and write records"| Volume["Persistent storage"]
+    Volume --- Attempt["attempt.json"]
+    Volume --- Access["student-access.json"]
+```
+
+The student and examiner sign in with separate access codes and receive signed session cookies. The browser displays the countdown and saves answers as the student works. The server controls the deadline and scoring, finalizes the attempt on submission or timeout, and then releases the bilingual answer review. The examiner dashboard polls for the report. Only the examiner can see the saved IP addresses and any optional location the student shares.
+
+Each installation supports one saved attempt. Supporting multiple students or attempts on the same instance would require separate attempt records and per-student access.
+
+## Project structure
 
 | Path | Purpose |
 | --- | --- |
@@ -20,8 +36,6 @@ The app uses a Node.js server and a plain HTML, CSS and JavaScript frontend. Loc
 | `exam.json` | Questions, answer key, marking rules, and worked explanations in English and Urdu |
 | `wwwroot/` | Student, review, and examiner pages served to the browser |
 | `scripts/railway-bundle.mjs` | Generates single-file source for a Railway Function |
-
-The server keeps the answer key until an attempt is finalized. Each installation serves one saved attempt and uses role-based access codes for the student and examiner.
 
 ## Start the test server on this computer
 
