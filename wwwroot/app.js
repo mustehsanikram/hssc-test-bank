@@ -1,0 +1,423 @@
+const main = document.querySelector('#main');
+const header = document.querySelector('#header-actions');
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const units = ['01', '02', '05', '06', '08'];
+const labels = { correct: 'Correct', wrong: 'Wrong', incomplete: 'Incomplete' };
+const scores = { correct: 'درست', wrong: 'غلط', incomplete: 'نامکمل' };
+let session, view, currentChapter = 0;
+let clock, refresh, saveTimer, deadline;
+let answers = {}, pending = {}, saving, reportFilter = 'all';
+let locationMessage = '', sharingLocation = false;
+
+async function api(path, method = 'GET', body) {
+  const response = await fetch('/api/' + path, {
+    method, cache: 'no-store', keepalive: path === 'answers',
+    ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  });
+  if (!response.ok) {
+    const problem = await response.json().catch(() => ({}));
+    throw new Error(problem.error || (response.status === 401 ? 'Please sign in again.' : 'The request failed. Please try again.'));
+  }
+  if (response.headers.get('content-type')?.includes('json')) return response.json();
+}
+
+function show(html, focus = true) {
+  main.innerHTML = html;
+  main.setAttribute('aria-busy', 'false');
+  if (focus) main.focus();
+}
+
+function status(message, id = 'notice') {
+  const target = document.getElementById(id);
+  if (target) target.textContent = message;
+}
+
+async function boot() {
+  session = await api('session');
+  header.innerHTML = session.role ? '<button class="quiet" id="logout">Sign out</button>' : '';
+  document.getElementById('logout')?.addEventListener('click', async () => {
+    try {
+      if (session.role === 'student' && view?.state === 'active') {
+        if (!window.confirm('Sign out? The test timer will continue running.')) return;
+        await flush();
+      }
+      await api('logout', 'POST');
+      window.location.reload();
+    } catch (error) { status(error.message); }
+  });
+  if (session.role === 'examiner') return examiner();
+  if (session.role === 'student') return openAttempt(await api('attempt'));
+  login();
+}
+
+function login(role = 'student') {
+  show(`
+    <section class="landing">
+      <div class="welcome">
+        <p class="eyebrow">GRADE 11 · ICS MATHEMATICS</p>
+        <h1>Grade 11<br>Mathematics Test</h1>
+        <p class="intro">Five chapters from the National Book Foundation Grade 11 textbook.</p>
+        <div class="facts"><span><b>${session.durationMinutes}</b> minutes</span><span><b>${session.totalMarks}</b> marks</span><span><b>${session.questionCount}</b> questions</span></div>
+        <ol class="unit-list">${session.chapters.map((name, i) => `<li><span>Unit ${units[i]}</span>${esc(name)}</li>`).join('')}</ol>
+      </div>
+      <div class="panel sign-in">
+        <div class="switch" aria-label="Choose sign-in role">
+          <button data-role="student" aria-pressed="${role === 'student'}">Student</button>
+          <button data-role="examiner" aria-pressed="${role === 'examiner'}">Examiner</button>
+        </div>
+        <h2>${role === 'student' ? 'Student access' : 'Examiner access'}</h2>
+        <p>${role === 'student' ? 'Sign in to start, resume or review your test.' : 'Sign in to view the submission and marks.'}</p>
+        <form id="login">
+          <label for="code">Access code</label>
+          <input id="code" name="code" type="password" autocomplete="current-password" required>
+          ${role === 'student' ? '<p class="privacy-note">The examiner can see the IP address used to access the test and any approximate location you choose to share.</p>' : ''}
+          <p class="notice" id="notice" role="status"></p>
+          <button class="primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+    </section>`);
+  main.querySelectorAll('[data-role]').forEach(button => button.onclick = () => login(button.dataset.role));
+  document.getElementById('login').onsubmit = async event => {
+    event.preventDefault();
+    const button = event.currentTarget.querySelector('[type="submit"]');
+    button.disabled = true;
+    try {
+      await api('login', 'POST', { role, code: document.getElementById('code').value.trim() });
+      await boot();
+    } catch (error) { status(error.message); button.disabled = false; }
+  };
+}
+
+function openAttempt(next) {
+  view = next;
+  if (next.state === 'submitted') {
+    clearInterval(clock);
+    clearTimeout(saveTimer);
+    pending = {};
+    return renderReport(next.report);
+  }
+  if (next.state === 'active') {
+    answers = next.answers || {};
+    deadline = performance.now() + Math.max(0, Date.parse(next.deadline) - Date.parse(next.serverNow));
+    renderChapter();
+    clearInterval(clock);
+    clock = setInterval(tick, 250);
+    tick();
+    return;
+  }
+  show(`
+    <section class="panel start">
+      <p class="eyebrow">STUDENT</p>
+      <h1>Before you begin</h1>
+      <div class="facts"><span><b>90</b> minutes</span><span><b>${session.totalMarks}</b> marks</span><span><b>${session.questionCount}</b> questions</span></div>
+      <ul class="instructions">
+        <li>The timer starts when you select Start test. It keeps running if you leave or refresh the page.</li>
+        <li>Choose one option for multiple-choice questions. For written questions, work on paper and enter the requested final values.</li>
+        <li>Each written part is marked separately. Enter exact values where requested.</li>
+        <li>Answers save as you go. On submission, you can review the worked answers in English and Urdu.</li>
+      </ul>
+      ${locationControl()}
+      <p class="notice" id="notice" role="status"></p>
+      <button class="primary" id="start">Start test <span aria-hidden="true">→</span></button>
+    </section>`);
+  bindLocationControl();
+  document.getElementById('start').onclick = async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try { openAttempt(await api('start', 'POST')); }
+    catch (error) { status(error.message); button.disabled = false; }
+  };
+}
+
+function locationControl() {
+  return `<div class="location-control">
+    <button type="button" class="secondary" id="share-location" ${sharingLocation ? 'disabled' : ''} aria-describedby="location-note">Share approximate location</button>
+    <p id="location-note">Optional. Your examiner can see the location you share.</p>
+    <p id="location-status" role="status">${esc(locationMessage)}</p>
+  </div>`;
+}
+
+function bindLocationControl() {
+  document.getElementById('share-location').onclick = async event => {
+    if (!navigator.geolocation || !window.isSecureContext) {
+      status('Location sharing is unavailable in this browser.', 'location-status');
+      return;
+    }
+    event.currentTarget.disabled = true;
+    sharingLocation = true;
+    locationMessage = 'Waiting for your browser…';
+    status(locationMessage, 'location-status');
+    try {
+      const { coords } = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000, maximumAge: 0 });
+      });
+      await api('location', 'POST', {
+        latitude: Math.round(coords.latitude * 100) / 100,
+        longitude: Math.round(coords.longitude * 100) / 100,
+        accuracy: coords.accuracy
+      });
+      locationMessage = 'Approximate location shared with the examiner.';
+    } catch (error) {
+      locationMessage = error.code === 1 ? 'Location permission was declined.' :
+        (error instanceof Error ? error.message : 'Your browser could not determine a location.');
+    } finally {
+      sharingLocation = false;
+      status(locationMessage, 'location-status');
+      const button = document.getElementById('share-location');
+      if (button) button.disabled = false;
+    }
+  };
+}
+
+function stateFor(question) {
+  const count = question.fields.filter(field => answers[field.id]?.trim()).length;
+  return count === 0 ? 'unanswered' : count === question.fields.length ? 'answered' : 'partial';
+}
+
+function renderChapter(focus = true) {
+  const chapter = view.chapters[currentChapter];
+  const first = view.chapters.slice(0, currentChapter).reduce((sum, item) => sum + item.questions.length, 0);
+  show(`
+    <div class="exam-grid">
+      <aside class="panel sidebar" aria-label="Test controls">
+        <div class="timer-box"><span>TIME LEFT</span><strong id="time" role="timer">—</strong></div>
+        <p class="progress" id="progress"></p>
+        <nav aria-label="Chapters">${view.chapters.map((item, i) => `
+          <button class="chapter-link" data-chapter="${i}" ${i === currentChapter ? 'aria-current="step"' : ''}>
+            <span>Unit ${units[i]}</span>${esc(item.title)}
+          </button>`).join('')}</nav>
+        <button class="primary submit" id="submit">Submit test</button>
+        <p id="save-status" class="save-status" role="status">${Object.keys(pending).length || saving ? 'Saving…' : 'Answers saved'}</p>
+        ${locationControl()}
+      </aside>
+      <section>
+        <div class="section-head"><p class="eyebrow">UNIT ${units[currentChapter]} · CHAPTER ${currentChapter + 1} OF ${view.chapters.length}</p>
+        <h1>${esc(chapter.title)}</h1></div>
+        <p class="notice" id="notice" role="status"></p>
+        <div class="questions">${chapter.questions.map((question, i) => questionCard(question, first + i + 1)).join('')}</div>
+        <div class="pager">
+          ${currentChapter > 0 ? `<button class="secondary" data-chapter="${currentChapter - 1}">← Previous chapter</button>` : ''}
+          ${currentChapter < view.chapters.length - 1 ? `<button class="primary" data-chapter="${currentChapter + 1}">Next chapter →</button>` : ''}
+        </div>
+      </section>
+    </div>`, focus);
+  main.querySelectorAll('[data-chapter]').forEach(button => button.onclick = () => {
+    currentChapter = Number(button.dataset.chapter); renderChapter(); window.scrollTo(0, 0);
+  });
+  main.querySelectorAll('[data-answer]').forEach(input => input.addEventListener('input', event => {
+    const field = event.currentTarget;
+    answers[field.dataset.answer] = field.value;
+    pending[field.dataset.answer] = field.value;
+    updateProgress();
+    status('Saving…', 'save-status');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => flush().catch(() => {}), 180);
+  }));
+  document.getElementById('submit').onclick = submit;
+  bindLocationControl();
+  updateProgress();
+  updateClock();
+}
+
+function questionCard(question, number) {
+  const points = question.fields.reduce((sum, field) => sum + field.marks, 0);
+  return `<article class="panel question" aria-labelledby="question-${number}">
+    <div class="question-meta"><span>QUESTION ${String(number).padStart(2, '0')}</span><span>${points} ${points === 1 ? 'mark' : 'marks'}</span></div>
+    <h2 id="question-${number}">${esc(question.prompt)}</h2>
+    ${question.options ? `<div class="options" role="radiogroup" aria-labelledby="question-${number}">
+      ${question.options.map((option, i) => `<label class="option">
+        <input type="radio" data-answer="${question.fields[0].id}" name="${question.fields[0].id}" value="${esc(option)}" ${answers[question.fields[0].id] === option ? 'checked' : ''}>
+        <span class="letter" aria-hidden="true">${'ABCD'[i]}</span><span>${esc(option)}</span>
+      </label>`).join('')}</div>` : `<div class="answer-parts">
+      ${question.fields.map(field => `<label>${esc(field.label)}
+        <input type="text" data-answer="${field.id}" value="${esc(answers[field.id])}" maxlength="200" autocomplete="off" spellcheck="false">
+      </label>`).join('')}</div>`}
+  </article>`;
+}
+
+function updateProgress() {
+  const questions = view.chapters.flatMap(chapter => chapter.questions);
+  const complete = questions.filter(question => stateFor(question) === 'answered').length;
+  const partial = questions.filter(question => stateFor(question) === 'partial').length;
+  status(`${complete} of ${questions.length} answered${partial ? ` · ${partial} partial` : ''}`, 'progress');
+}
+
+async function flush() {
+  clearTimeout(saveTimer);
+  if (saving) {
+    await saving;
+    return Object.keys(pending).length && view.state === 'active' ? flush() : undefined;
+  }
+  if (view.state !== 'active' || Object.keys(pending).length === 0) return;
+  const batch = pending;
+  pending = {};
+  saving = api('answers', 'PUT', { values: batch }).then(next => {
+    if (next.state === 'submitted') openAttempt(next);
+  }).catch(error => {
+    pending = { ...batch, ...pending };
+    status('Save failed. Retrying…', 'save-status');
+    if (view.state === 'active') saveTimer = setTimeout(() => flush().catch(() => {}), 1500);
+    throw error;
+  }).finally(() => { saving = null; });
+  await saving;
+  if (!Object.keys(pending).length) status('Answers saved', 'save-status');
+}
+
+async function submit() {
+  if (!window.confirm('Submit your test now? You will be able to review your answers after submission.')) return;
+  const button = document.getElementById('submit');
+  disableAnswers(true);
+  button.disabled = true;
+  try {
+    await flush();
+    if (view.state === 'active') openAttempt(await api('submit', 'POST'));
+  } catch {
+    status('Your latest answers could not be saved yet. Please try submitting again.');
+    if (performance.now() < deadline) { disableAnswers(false); button.disabled = false; }
+  }
+}
+
+function disableAnswers(disabled) {
+  main.querySelectorAll('[data-answer]').forEach(input => { input.disabled = disabled; });
+}
+
+function updateClock() {
+  const seconds = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+  const time = document.getElementById('time');
+  if (time) {
+    const formatted = [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, '0')).join(':');
+    if (time.textContent !== formatted) time.textContent = formatted;
+    time.classList.toggle('urgent', seconds <= 300);
+  }
+  return seconds;
+}
+
+async function tick() {
+  if (updateClock() > 0 || view.state !== 'active') return;
+  clearInterval(clock);
+  disableAnswers(true);
+  document.getElementById('submit').disabled = true;
+  status('Time is up. Retrieving your results…');
+  try {
+    const next = await api('attempt');
+    if (next.state === 'submitted') openAttempt(next);
+    else setTimeout(tick, 350);
+  } catch {
+    status('Time is up. Reconnecting to retrieve your results…');
+    setTimeout(tick, 2000);
+  }
+}
+
+async function examiner() {
+  try {
+    const data = await api('examiner');
+    clearTimeout(refresh);
+    if (data.report) return renderReport(data.report, data.access);
+    const title = data.state === 'active' ? 'Test in progress' : 'Awaiting the student’s attempt';
+    if (main.dataset.examinerState !== data.state) {
+      main.dataset.examinerState = data.state;
+      show(`<section class="panel start"><p class="eyebrow">EXAMINER DASHBOARD</p><h1>${title}</h1>
+        <p>The report will appear here automatically when the test is submitted or time expires.</p>
+        <p id="notice" class="notice" role="status"></p></section><div id="exam-access"></div>`);
+    }
+    document.getElementById('exam-access').innerHTML = accessCard(data.access);
+    status('');
+    refresh = setTimeout(examiner, 4000);
+  } catch (error) {
+    main.dataset.examinerState = '';
+    show(`<section class="panel start"><h1>Examiner dashboard</h1><p role="status">${esc(error.message)}</p></section>`);
+    refresh = setTimeout(examiner, 4000);
+  }
+}
+
+const submittedTime = new Intl.DateTimeFormat('en-PK', {
+  dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Karachi'
+});
+
+function accessCard(access) {
+  const timestamp = at => esc(submittedTime.format(new Date(at))) + ' PKT';
+  const connection = entry => entry ? `<code>${esc(entry.ip)}</code><small>${timestamp(entry.at)}</small>` : 'Unavailable';
+  const location = access?.location;
+  return `<section class="panel access-card">
+    <h2>Student access</h2>
+    ${access ? `<dl class="access-details">
+      <div><dt>First recorded IP</dt><dd>${connection(access.first)}</dd></div>
+      <div><dt>Most recent recorded IP</dt><dd>${connection(access.last)}</dd></div>
+      <div><dt>Last shared location</dt><dd>${location
+        ? `${esc(location.latitude.toFixed(2))}°, ${esc(location.longitude.toFixed(2))}°<small>Estimated radius ${esc(location.radiusKm)} km · ${timestamp(location.at)}</small>`
+        : 'Location not shared'}</dd></div>
+    </dl>` : '<p>No student access recorded yet.</p>'}
+  </section>`;
+}
+
+function renderReport(report, access = null, focus = true) {
+  const examinerRole = session.role === 'examiner';
+  const percentage = Math.round(report.score / report.totalMarks * 100);
+  const submission = report.reason === 'time_expired' ? 'Time expired' : 'Submitted by student';
+  show(`
+    <section class="report-head">
+      <div>
+        <p class="eyebrow">${examinerRole ? 'EXAMINER DASHBOARD' : 'TEST COMPLETE'}</p>
+        <h1>Mathematics test results</h1>
+        <p>${submission} · ${submittedTime.format(new Date(report.submittedAt))} PKT</p>
+      </div>
+      <div class="score"><strong>${report.score}<span> / ${report.totalMarks}</span></strong><span>${percentage}% overall</span></div>
+    </section>
+    <section class="outcomes" aria-label="Question outcomes">
+      ${Object.entries(labels).map(([key, label]) => `<div class="panel outcome"><span class="badge ${key}">${label}</span><strong>${report[key]}</strong></div>`).join('')}
+    </section>
+    ${examinerRole ? accessCard(access) : ''}
+    <div class="review-head">
+      <div><h2>Answer review</h2><p>A question is incomplete if any part is blank. Each part keeps its own marks.</p></div>
+      <label>Show questions <select id="filter">
+        ${[['all', 'All questions'], ...Object.entries(labels)].map(([value, label]) => `<option value="${value}" ${reportFilter === value ? 'selected' : ''}>${label}</option>`).join('')}
+      </select></label>
+    </div>
+    ${report.chapters.map((chapter, i) => {
+      const visible = chapter.questions.filter(question => reportFilter === 'all' || question.status === reportFilter);
+      const earned = chapter.questions.reduce((sum, question) => sum + question.earned, 0);
+      const marks = chapter.questions.reduce((sum, question) => sum + question.marks, 0);
+      return `<section class="review-chapter">
+        <div class="chapter-heading"><h3><small>UNIT ${units[i]}</small>${esc(chapter.title)}</h3><strong>${earned} / ${marks}</strong></div>
+        ${visible.length ? visible.map(question => reviewQuestion(question, examinerRole)).join('') : '<p class="empty">No questions match this filter in this chapter.</p>'}
+      </section>`;
+    }).join('')}`);
+  const filter = document.getElementById('filter');
+  filter.onchange = () => {
+    reportFilter = filter.value;
+    renderReport(report, access, false);
+    document.getElementById('filter').focus({ preventScroll: true });
+  };
+}
+
+function reviewQuestion(question, examinerRole) {
+  return `<details class="panel review-question">
+    <summary><span class="question-number">Q${question.number}</span><span class="review-prompt">${esc(question.prompt)}</span>
+      <span class="badge ${question.status}">${labels[question.status]}</span><strong>${question.earned}/${question.marks}</strong>
+    </summary>
+    ${question.options ? `<p class="review-options">Options · ${question.options.map(esc).join(' · ')}</p>` : ''}
+    ${question.parts.map(part => {
+      const feedback = {
+        correct: ['This answer earns full marks for the part.', 'اس حصے کے پورے نمبر ملے۔'],
+        wrong: ['The entered value differs from the worked answer.', 'درج کیا گیا جواب حل سے مختلف ہے۔'],
+        incomplete: ['No answer was entered for this part. Use the steps below to complete it.', 'اس حصے کا جواب درج نہیں ہوا۔ اسے مکمل کرنے کے لیے نیچے دیا گیا حل دیکھیں۔']
+      }[part.status];
+      return `<div class="review-part">
+        <div class="part-head"><h4>${esc(part.label)}</h4><span class="badge ${part.status}">${labels[part.status]} · <span lang="ur">${scores[part.status]}</span></span><strong>${part.earned}/${part.marks}</strong></div>
+        <dl class="given"><div><dt>${examinerRole ? 'Student answer' : 'Your answer'}</dt><dd>${part.given ? esc(part.given) : 'Blank'}</dd></div>
+          <div><dt>Correct answer</dt><dd>${esc(part.expected)}</dd></div></dl>
+        <div class="explanations">
+          <div><strong>English</strong><p>${feedback[0]} ${esc(part.en)}</p></div>
+          <div lang="ur" dir="rtl"><strong>اردو</strong><p>${feedback[1]} ${esc(part.ur)}</p></div>
+        </div>
+      </div>`;
+    }).join('')}
+  </details>`;
+}
+
+boot().catch(error => show(`<section class="panel start"><h1>Unable to load the test</h1><p>${esc(error.message)}</p></section>`));
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && view?.state === 'active') flush().catch(() => {});
+});
