@@ -57,13 +57,13 @@ Give the student their access code. Keep the examiner code private and select **
 
 ## Taking and marking the test
 
-- Before each attempt, the student enters their name and their father’s or guardian’s name. The names appear in the examiner’s record.
+- Before each attempt, the student enters their name and their father’s or guardian’s name and allows the browser to share their approximate location. The timer starts only after the server saves that location.
 - Each chapter has four questions ordered Easy, Moderate, Challenging and Toughest. A retake draws a new paper and changes at least one question in each chapter. The student starts the next paper from their results page.
 - The timer starts when the student starts the test. The server saves answers while the test is open and finalizes the attempt at the original deadline, even if the browser has closed. If saving stops because the session has expired, the student can sign in again in the same tab to keep their pending answers.
 - Each chapter carries 10 marks. There are two one-mark multiple-choice questions and two four-mark written questions per chapter. Written questions award two marks for each correct part. Calculations can be done on paper. The app marks the requested final values.
 - The student can see their response, correct answer, marks, and worked explanations in English and Urdu after submitting or reaching the deadline. A question with a blank part is counted as incomplete. Correct parts still earn their marks.
 - The examiner dashboard receives the report automatically after completion. It shows marks by chapter and question, the status and marks of each part, submitted responses, and the worked answers. It refreshes while waiting for the attempt to finish.
-- The examiner dashboard shows the first and most recent recorded IP addresses for authenticated student access up to submission. The student can optionally share a browser location. The app rounds the coordinates to two decimal places and shows the estimated accuracy alongside the time shared. The student can take the test with location sharing disabled.
+- The examiner dashboard shows the student and guardian names, the first and most recent recorded IP addresses, and the shared location. The app rounds the coordinates to two decimal places. Submission requires a saved location. An older in-progress attempt can share location from the test page. If its deadline passes first, it closes without a scored submission.
 
 ## Storage and configuration
 
