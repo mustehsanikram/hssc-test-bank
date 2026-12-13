@@ -18,6 +18,7 @@ export function createStudentAccounts({ data, signingKey, readRecord, writeRecor
   const waVersion = process.env.WHATSAPP_GRAPH_VERSION;
   const waLanguage = process.env.WHATSAPP_TEMPLATE_LANGUAGE || 'en_US';
   const enabled = Boolean(emailKey && from);
+  const phoneAccess = process.env.MATH_ALLOW_PHONE_ACCESS === '1';
   const whatsapp = Boolean(enabled && waToken && /^\d+$/.test(waNumber) && waTemplate && /^v\d+\.\d+$/.test(waVersion));
   const inProgress = new Set();
   const issuing = new Set();
@@ -172,11 +173,28 @@ export function createStudentAccounts({ data, signingKey, readRecord, writeRecor
     }
   }
 
+  function authenticatePhone(code, country) {
+    if (!phoneAccess) return null;
+    const region = countries.find(([iso]) => iso === country);
+    const phone = region && normalizePhone(code, region[2]);
+    if (!phone || (country === 'PK' && !/^\+923\d{9}$/.test(phone))) return null;
+    const key = digest('student-phone-account', phone);
+    const state = read();
+    if (state.accounts[key]) return state.accounts[key];
+    const account = {
+      id: accountUuid(), country, phoneLast4: phone.slice(-4),
+      accessHash: digest('student-phone-sign-in', phone)
+    };
+    state.accounts[key] = account;
+    save(state);
+    return account;
+  }
+
   return {
-    begin, verify,
-    publicOptions: { enabled, whatsapp, countries },
-    list: () => Object.values(read().accounts).map(({ id, email, country }) => ({ id, email, country })),
-    get: id => Object.values(read().accounts).find(account => account.id === id),
+    begin, verify, authenticatePhone,
+    publicOptions: { enabled, whatsapp, phoneAccess, countries },
+    list: () => Object.values(read().accounts).map(({ id, email, country, phoneLast4 }) => ({ id, email, country, phoneLast4 })),
+    get: id => Object.values(read().accounts).find(account => account.id === id && (!account.phoneLast4 || phoneAccess)),
     authenticate: code => {
       if (!/^\d{12}$/.test(code)) return null;
       const candidate = codeHash(code);

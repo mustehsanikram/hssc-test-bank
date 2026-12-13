@@ -49,6 +49,7 @@ p, li { line-height: 1.55; }
 .sign-in h2 { margin: 26px 0 8px; }
 .sign-in p { color: var(--muted); }
 .sign-in form { margin-top: 26px; }
+.sign-in form select { margin-bottom: 12px; }
 .sign-in form .primary { width: 100%; justify-content: space-between; }
 .switch { display: grid; grid-template-columns: 1fr 1fr; background: #ede8e1; border-radius: 12px; padding: 4px; gap: 4px; }
 .switch button, .quiet { border: 0; background: transparent; border-radius: 9px; color: var(--muted); padding: 10px; font-weight: 650; }
