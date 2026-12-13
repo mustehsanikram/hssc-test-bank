@@ -75,7 +75,7 @@ function login(role = 'student') {
         <form id="login">
           <label for="code">Access code</label>
           <input id="code" name="code" type="password" autocomplete="current-password" required>
-          ${role === 'student' ? '<p class="privacy-note">The examiner can see the IP address used to access the test and any approximate location you choose to share.</p>' : ''}
+          ${role === 'student' ? '<p class="privacy-note">You must share your approximate location to take and submit the test. The examiner can see your location and IP address.</p>' : ''}
           <p class="notice" id="notice" role="status"></p>
           <button class="primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
         </form>
@@ -93,8 +93,12 @@ function login(role = 'student') {
   };
 }
 
+function isFinished(state) {
+  return state === 'submitted' || state === 'closed';
+}
+
 function openAttempt(next) {
-  if (next.state === 'submitted' && view?.state === 'active') {
+  if (isFinished(next.state) && view?.state === 'active') {
     let number = 0;
     unconfirmedAnswers = view.chapters.flatMap(chapter => chapter.questions.flatMap(question => {
       number++;
@@ -103,11 +107,19 @@ function openAttempt(next) {
     })).join('\n');
   }
   view = next;
-  if (next.state === 'submitted') {
+  if (isFinished(next.state)) {
     clearInterval(clock);
     clearTimeout(saveTimer);
     pending = {};
-    return renderReport(next.report);
+    if (next.state === 'submitted') return renderReport(next.report);
+    show(`<section class="panel start">
+      <h1>Attempt closed without submission</h1>
+      <p>Time expired before your location was shared. Allow location access to start a new test.</p>
+      ${unconfirmedCopy()}
+      ${identityForm('Start new attempt')}
+    </section>`);
+    bindIdentityForm('retry');
+    return;
   }
   if (next.state === 'active') {
     signInRequired = false;
@@ -126,16 +138,14 @@ function openAttempt(next) {
       <h1>Before you begin</h1>
       <div class="facts"><span><b>90</b> minutes</span><span><b>${session.totalMarks}</b> marks</span><span><b>${session.questionCount}</b> questions</span></div>
       <ul class="instructions">
-        <li>The timer starts when you select Start test. It keeps running if you leave or refresh the page.</li>
+        <li>The timer starts after you share your location and start the test. It keeps running if you leave or refresh the page.</li>
         <li>Choose one option for multiple-choice questions. For written questions, work on paper and enter the requested final values.</li>
         <li>Each written part is marked separately. Enter exact values where requested.</li>
         <li>Answers save as you go. On submission, you can review the worked answers in English and Urdu.</li>
       </ul>
-      ${locationControl()}
       <p class="notice" id="notice" role="status"></p>
       ${identityForm('Start test')}
     </section>`);
-  bindLocationControl();
   bindIdentityForm('start');
 }
 
@@ -145,7 +155,7 @@ function identityForm(buttonLabel) {
     <input id="student-name" name="studentName" type="text" maxlength="100" required autocomplete="off">
     <label for="guardian-name">Father’s or guardian’s name</label>
     <input id="guardian-name" name="guardianName" type="text" maxlength="100" required autocomplete="off">
-    <p class="privacy-note">Your examiner can see these names in the attempt record.</p>
+    <p class="privacy-note">Your examiner can see these names and your approximate location. Your browser will ask for location access if needed.</p>
     <p id="identity-error" class="notice" role="status"></p>
     <button class="primary" type="submit">${buttonLabel} <span aria-hidden="true">→</span></button>
   </form>`;
@@ -160,43 +170,60 @@ function bindIdentityForm(route) {
     button.disabled = true;
     status('', 'identity-error');
     const identity = Object.fromEntries(new FormData(form));
-    try { openAttempt(await api(route, 'POST', { ...identity, attemptId: view.attemptId })); }
-    catch (error) { status(error.message, 'identity-error'); button.disabled = false; }
+    try {
+      status('Waiting for your browser to share your location…', 'identity-error');
+      const location = await readBrowserLocation();
+      openAttempt(await api(route, 'POST', { ...identity, attemptId: view.attemptId, location }));
+    } catch (error) {
+      status(locationError(error), 'identity-error');
+      button.disabled = false;
+    }
   };
+}
+
+async function readBrowserLocation() {
+  if (!navigator.geolocation || !window.isSecureContext) {
+    throw new Error('Open the HTTPS test link in a browser that supports location sharing.');
+  }
+  const { coords } = await new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000, maximumAge: 0 });
+  });
+  return {
+    latitude: Math.round(coords.latitude * 100) / 100,
+    longitude: Math.round(coords.longitude * 100) / 100,
+    accuracy: coords.accuracy
+  };
+}
+
+function locationError(error) {
+  if (error.code === 1) return 'Allow location access for this site in your browser settings, then try again.';
+  return error instanceof Error ? error.message : 'Your browser could not determine a location. Check that location services are on, then try again.';
 }
 
 function locationControl() {
   return `<div class="location-control">
     <button type="button" class="secondary" id="share-location" ${sharingLocation ? 'disabled' : ''} aria-describedby="location-note">Share approximate location</button>
-    <p id="location-note">Optional. Your examiner can see the location you share.</p>
+    <p id="location-note">Location is required before you can submit. Your examiner can see the approximate location.</p>
     <p id="location-status" role="status">${esc(locationMessage)}</p>
   </div>`;
 }
 
 function bindLocationControl() {
-  document.getElementById('share-location').onclick = async event => {
-    if (!navigator.geolocation || !window.isSecureContext) {
-      status('Location sharing is unavailable in this browser.', 'location-status');
-      return;
-    }
+  const control = document.getElementById('share-location');
+  if (!control) return;
+  control.onclick = async event => {
     event.currentTarget.disabled = true;
     sharingLocation = true;
     locationMessage = 'Waiting for your browser…';
     status(locationMessage, 'location-status');
     try {
-      const { coords } = await new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000, maximumAge: 0 });
-      });
-      await api('location', 'POST', {
-        attemptId: view.attemptId,
-        latitude: Math.round(coords.latitude * 100) / 100,
-        longitude: Math.round(coords.longitude * 100) / 100,
-        accuracy: coords.accuracy
-      });
+      const location = await readBrowserLocation();
+      await api('location', 'POST', { attemptId: view.attemptId, ...location });
+      view.locationShared = true;
+      status('', 'notice');
       locationMessage = 'Approximate location shared with the examiner.';
     } catch (error) {
-      locationMessage = error.code === 1 ? 'Location permission was declined.' :
-        (error instanceof Error ? error.message : 'Your browser could not determine a location.');
+      locationMessage = locationError(error);
     } finally {
       sharingLocation = false;
       status(locationMessage, 'location-status');
@@ -225,7 +252,7 @@ function renderChapter(focus = true) {
           </button>`).join('')}</nav>
         <button class="primary submit" id="submit">Submit test</button>
         <p id="save-status" class="save-status" role="status">${Object.keys(pending).length || saving ? 'Saving…' : 'Answers saved'}</p>
-        ${locationControl()}
+        ${view.locationShared ? '' : locationControl()}
       </aside>
       <section>
         <div class="section-head"><p class="eyebrow">UNIT ${units[currentChapter]} · CHAPTER ${currentChapter + 1} OF ${view.chapters.length}</p>
@@ -300,7 +327,7 @@ async function flush() {
   const batch = pending;
   pending = {};
   saving = api('answers', 'PUT', { attemptId: view.attemptId, values: batch }).then(next => {
-    if (next.state === 'submitted') {
+    if (isFinished(next.state)) {
       pending = { ...batch, ...pending };
       openAttempt(next);
     }
@@ -351,7 +378,7 @@ async function restoreSignIn(event) {
     const current = await api('attempt');
     if (current.attemptId !== view.attemptId) {
       status('A different attempt is open. This tab’s answers will stay here for you to copy.', 'save-status');
-    } else if (current.state === 'submitted') openAttempt(current);
+    } else if (isFinished(current.state)) openAttempt(current);
     else await flush().catch(() => {});
   } catch (error) {
     if (!showSignInIfRequired(error)) status(error.message, 'save-status');
@@ -361,6 +388,11 @@ async function restoreSignIn(event) {
 async function submit() {
   if (signInRequired) {
     document.getElementById('restore-code').focus();
+    return;
+  }
+  if (!view.locationShared) {
+    status('Share your approximate location before submitting.');
+    document.getElementById('share-location')?.focus();
     return;
   }
   const confirmBlank = !Object.values(answers).some(answer => answer.trim());
@@ -406,7 +438,7 @@ async function tick() {
     const next = await api('attempt');
     if (next.attemptId !== view.attemptId) {
       status('A different attempt is open. Copy your answers from this tab before closing it.');
-    } else if (next.state === 'submitted') openAttempt(next);
+    } else if (isFinished(next.state)) openAttempt(next);
     else setTimeout(tick, 350);
   } catch (error) {
     if (showSignInIfRequired(error)) {
@@ -424,11 +456,12 @@ async function examiner() {
     const data = await api(path);
     clearTimeout(refresh);
     if (data.report) return renderReport(data.report, data);
-    const title = data.state === 'active' ? 'Test in progress' : 'Awaiting the student’s attempt';
-    if (main.dataset.examinerState !== data.state) {
+    const closed = data.state === 'closed';
+    const title = closed ? 'Attempt closed without submission' : data.state === 'active' ? 'Test in progress' : 'Awaiting the student’s attempt';
+    if (!document.getElementById('exam-attempts') || main.dataset.examinerState !== data.state) {
       main.dataset.examinerState = data.state;
       show(`<section class="panel start"><p class="eyebrow">EXAMINER DASHBOARD</p><h1>${title}</h1>
-        <p>The report will appear here automatically when the test is submitted or time expires.</p>
+        <p>${closed ? 'Time expired before location was shared.' : 'The report will appear here automatically when the test is submitted or time expires.'}</p>
         <p id="notice" class="notice" role="status"></p></section><div id="exam-attempts"></div><div id="exam-access"></div>`);
     }
     const attempts = document.getElementById('exam-attempts');
@@ -456,7 +489,7 @@ function attemptPicker(history) {
   return `<label class="panel attempt-picker">Attempt
     <select id="examiner-attempt">
       <option value="">Current attempt</option>
-      ${[...history].reverse().map(entry => `<option value="${entry.number}" ${selectedExaminerAttempt === String(entry.number) ? 'selected' : ''}>Attempt ${entry.number} · ${esc(submittedTime.format(new Date(entry.submittedAt)))}</option>`).join('')}
+      ${[...history].reverse().map(entry => `<option value="${entry.number}" ${selectedExaminerAttempt === String(entry.number) ? 'selected' : ''}>Attempt ${entry.number} · ${esc(submittedTime.format(new Date(entry.endedAt)))}</option>`).join('')}
     </select>
   </label>`;
 }
@@ -490,6 +523,15 @@ function accessCard(access, identity) {
   </section>`;
 }
 
+function unconfirmedCopy() {
+  if (!unconfirmedAnswers) return '';
+  return `<details class="panel question unconfirmed-answers">
+    <summary>Copy answers that were still waiting to be saved</summary>
+    <p>These entries are from this tab. You can keep a copy for the examiner.</p>
+    <textarea aria-label="Unconfirmed answers from this tab" rows="6" readonly>${esc(unconfirmedAnswers)}</textarea>
+  </details>`;
+}
+
 function renderReport(report, examinerData = null, focus = true) {
   const examinerRole = session.role === 'examiner';
   const percentage = Math.round(report.score / report.totalMarks * 100);
@@ -507,11 +549,7 @@ function renderReport(report, examinerData = null, focus = true) {
       ${Object.entries(labels).map(([key, label]) => `<div class="panel outcome"><span class="badge ${key}">${label}</span><strong>${report[key]}</strong></div>`).join('')}
     </section>
     ${examinerRole ? attemptPicker(examinerData.history) + accessCard(examinerData.access, examinerData.identity) : ''}
-    ${!examinerRole && unconfirmedAnswers ? `<details class="panel question unconfirmed-answers">
-      <summary>Copy answers that were still waiting to be saved</summary>
-      <p>These entries are from this tab. Check the scored answers below before sharing this copy with the examiner.</p>
-      <textarea aria-label="Unconfirmed answers from this tab" rows="6" readonly>${esc(unconfirmedAnswers)}</textarea>
-    </details>` : ''}
+    ${!examinerRole ? unconfirmedCopy() : ''}
     ${!examinerRole ? `<details class="panel question retry-test">
       <summary>Take another test</summary>
       <p>A new paper will use the same five chapters and difficulty levels. This attempt stays in the examiner’s history.</p>
