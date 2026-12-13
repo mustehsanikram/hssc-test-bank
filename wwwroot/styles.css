@@ -74,6 +74,17 @@ input[type="text"], input[type="password"], select {
 .location-control p { color: var(--muted); margin: 5px 0 0; font-size: .82rem; }
 .location-control .secondary { min-height: 36px; font-size: .87rem; padding: 7px 10px; }
 #location-status:empty { display: none; }
+.restore-sign-in, .unconfirmed-answers { margin-bottom: 16px; }
+.restore-sign-in p, .unconfirmed-answers p { margin-block: 8px; }
+.restore-sign-in button { margin-top: 10px; }
+.unconfirmed-answers textarea { width: 100%; font: inherit; }
+.identity-form { margin-top: 12px; }
+.identity-form label { display: block; margin-top: 10px; }
+.identity-form button { margin-top: 12px; }
+.retry-test, .attempt-picker { margin-top: 16px; }
+.retry-test p { margin-top: 8px; }
+.attempt-picker { display: block; padding: 12px 16px; }
+.identity-details { margin-bottom: 10px; }
 .start { max-width: 720px; margin-inline: auto; padding: clamp(23px, 5vw, 48px); }
 .start h1 { font-size: clamp(2.15rem, 5vw, 3.9rem); margin-bottom: 18px; }
 .instructions { padding-left: 20px; margin: 17px 0 25px; }

@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { isIP } from 'node:net';
@@ -10,10 +10,11 @@ const data = resolve(process.env.MATH_DATA_DIR || process.env.RAILWAY_VOLUME_MOU
 const attemptFile = join(data, 'attempt.json');
 const accessFile = join(data, 'student-access.json');
 const exam = JSON.parse(readFileSync(join(root, 'exam.json'), 'utf8'));
+const variants = JSON.parse(readFileSync(join(root, 'variants.json'), 'utf8'));
 const questions = exam.flatMap(chapter => chapter.questions);
-const fields = new Map(questions.flatMap(question => question.fields.map(field => [field.id, field])));
-const totalMarks = [...fields.values()].reduce((sum, field) => sum + field.marks, 0);
+const totalMarks = questions.flatMap(question => question.fields).reduce((sum, field) => sum + field.marks, 0);
 const durationMinutes = 90;
+const difficulties = ['Easy', 'Moderate', 'Challenging', 'Toughest'];
 const sessionCookie = 'hssc-maths-session';
 const secureCookie = process.env.MATH_SECURE_COOKIES === '1' ? '; Secure' : '';
 const assets = {
@@ -75,15 +76,28 @@ function writeRecord(path, record) {
   renameSync(temp, path);
 }
 
+function readAttempts() {
+  const saved = readRecord(attemptFile);
+  return saved && Object.hasOwn(saved, 'current') ? saved : { current: saved, history: [] };
+}
+
+function accessFor(attempt) {
+  const access = readRecord(accessFile);
+  const matches = (access?.attemptId ?? null) === (attempt?.id ?? null);
+  const firstAttempt = !access?.attemptId && attempt?.number === 1;
+  return matches || firstAttempt ? access : null;
+}
+
 function observeAccess(request, attempt, location) {
   if (attempt?.submittedAt) return false;
-  const previous = readRecord(accessFile);
+  const previous = accessFor(attempt);
   const ip = clientIp(request);
   const now = Date.now();
   const at = new Date(now).toISOString();
   if (!location && (!ip || (ip === previous?.last?.ip && now - Date.parse(previous.last.at) < 30_000))) return true;
   const entry = ip ? { ip, at } : undefined;
   writeRecord(accessFile, {
+    attemptId: attempt?.id ?? null,
     first: previous?.first ?? entry,
     last: entry ?? previous?.last,
     location: location ? { ...location, at } : previous?.location
@@ -96,17 +110,47 @@ function recordAccess(request, attempt) {
   catch (error) { console.error('Could not save student access data.', error.code || error.name); }
 }
 
-function changeAttempt(update = attempt => attempt) {
-  const saved = readRecord(attemptFile);
+function changeAttempt(update = attempt => attempt, archivePrevious = false) {
+  const records = readAttempts();
+  const saved = records.current;
   const now = Date.now();
   const expired = saved && !saved.submittedAt && now >= Date.parse(saved.deadline);
   const current = expired ? { ...saved, submittedAt: saved.deadline, reason: 'time_expired' } : saved;
   const attempt = update(current, new Date(now));
   if (attempt !== saved) {
-    writeRecord(attemptFile, attempt);
+    const history = archivePrevious && current?.submittedAt && attempt.id !== current.id
+      ? [...records.history, { attempt: current, access: accessFor(current) }] : records.history;
+    writeRecord(attemptFile, { current: attempt, history });
     scheduleDeadline(attempt);
   }
   return attempt;
+}
+
+function readIdentity(input) {
+  const cleanName = value => typeof value === 'string' && value.length <= 100 ? value.trim().normalize('NFC') : '';
+  const studentName = cleanName(input.studentName);
+  const guardianName = cleanName(input.guardianName);
+  const validName = name => /\p{L}/u.test(name) && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(name);
+  return validName(studentName) && validName(guardianName) ? { studentName, guardianName } : null;
+}
+
+function newAttempt(now, identity, previous) {
+  const priorPaper = previous ? previous.paper ?? exam : null;
+  const paper = exam.map(({ title, questions }, chapterIndex) => {
+    const alternatives = variants[chapterIndex].questions;
+    const selected = questions.map((question, slot) => randomInt(2) ? alternatives[slot] : question);
+    if (priorPaper && selected.every((question, slot) =>
+      question.fields[0].id === priorPaper[chapterIndex].questions[slot].fields[0].id)) {
+      const slot = randomInt(selected.length);
+      selected[slot] = selected[slot] === questions[slot] ? alternatives[slot] : questions[slot];
+    }
+    return { title, questions: selected };
+  });
+  return {
+    id: randomUUID(), number: previous ? (previous.number ?? 1) + 1 : 1,
+    startedAt: now.toISOString(), deadline: new Date(now.getTime() + durationMinutes * 60_000).toISOString(),
+    identity, paper, answers: {}
+  };
 }
 
 function scheduleDeadline(attempt) {
@@ -132,13 +176,14 @@ function attemptState(attempt) {
 function studentView(attempt) {
   return {
     state: attemptState(attempt),
+    attemptId: attempt?.id ?? null,
     serverNow: new Date(),
     deadline: attempt?.deadline,
     answers: attempt && !attempt.submittedAt ? attempt.answers : undefined,
-    chapters: attempt && !attempt.submittedAt ? exam.map(({ title, questions }) => ({
+    chapters: attempt && !attempt.submittedAt ? (attempt.paper ?? exam).map(({ title, questions }) => ({
       title,
-      questions: questions.map(({ prompt, options, fields }) => ({
-        prompt, options, fields: fields.map(({ id, label, marks }) => ({ id, label, marks }))
+      questions: questions.map(({ prompt, options, fields }, slot) => ({
+        prompt, options, difficulty: difficulties[slot], fields: fields.map(({ id, label, marks }) => ({ id, label, marks }))
       }))
     })) : undefined,
     report: attempt?.submittedAt ? report(attempt) : undefined
@@ -170,9 +215,9 @@ function equivalent(given, expected) {
 
 function report(attempt) {
   let number = 0;
-  const chapters = exam.map(({ title, questions }) => ({
+  const chapters = (attempt.paper ?? exam).map(({ title, questions }) => ({
     title,
-    questions: questions.map(({ prompt, options, fields }) => {
+    questions: questions.map(({ prompt, options, fields }, slot) => {
       const parts = fields.map(({ id, label, expected, accept, marks, en, ur }) => {
         const given = attempt.answers[id] ?? '';
         const status = !given ? 'incomplete' : accept.some(answer => equivalent(given, answer)) ? 'correct' : 'wrong';
@@ -181,7 +226,7 @@ function report(attempt) {
       const status = parts.some(part => part.status === 'incomplete') ? 'incomplete' :
         parts.every(part => part.status === 'correct') ? 'correct' : 'wrong';
       return {
-        number: ++number, prompt, options, status, parts,
+        number: ++number, prompt, options, status, parts, difficulty: difficulties[slot],
         marks: parts.reduce((sum, part) => sum + part.marks, 0),
         earned: parts.reduce((sum, part) => sum + part.earned, 0)
       };
@@ -189,7 +234,7 @@ function report(attempt) {
   }));
   const scored = chapters.flatMap(chapter => chapter.questions);
   return {
-    startedAt: attempt.startedAt, submittedAt: attempt.submittedAt, reason: attempt.reason,
+    number: attempt.number ?? 1, startedAt: attempt.startedAt, submittedAt: attempt.submittedAt, reason: attempt.reason,
     score: scored.reduce((sum, question) => sum + question.earned, 0), totalMarks,
     correct: scored.filter(question => question.status === 'correct').length,
     wrong: scored.filter(question => question.status === 'wrong').length,
@@ -265,18 +310,28 @@ const server = createServer(async (request, response) => {
     if (route === 'GET /api/examiner') {
       if (role !== 'examiner') return json(response, {}, role ? 403 : 401);
       const attempt = changeAttempt();
+      const { history } = readAttempts();
+      const selection = new URL(request.url, 'http://localhost').searchParams.get('attempt');
+      const archived = selection && history.find(entry => String(entry.attempt.number ?? 1) === selection);
+      const selected = archived ? archived.attempt : attempt;
       return json(response, {
-        state: attemptState(attempt), startedAt: attempt?.startedAt, access: readRecord(accessFile),
-        report: attempt?.submittedAt ? report(attempt) : null
+        state: attemptState(selected), startedAt: selected?.startedAt,
+        access: archived ? archived.access : accessFor(attempt), identity: selected?.identity ?? null,
+        history: history.map(entry => ({ number: entry.attempt.number ?? 1, submittedAt: entry.attempt.submittedAt })),
+        report: selected?.submittedAt ? report(selected) : null
       });
     }
-    if (!['GET /api/attempt', 'POST /api/start', 'PUT /api/answers', 'POST /api/submit', 'POST /api/location'].includes(route)) {
+    if (!['GET /api/attempt', 'POST /api/start', 'POST /api/retry', 'PUT /api/answers', 'POST /api/submit', 'POST /api/location'].includes(route)) {
       return json(response, { error: 'Page not found.' }, 404);
     }
     if (role !== 'student') return json(response, {}, role ? 403 : 401);
 
     if (route === 'POST /api/location') {
-      const { latitude, longitude, accuracy } = await body(request) || {};
+      const { latitude, longitude, accuracy, attemptId } = await body(request) || {};
+      const current = changeAttempt();
+      if ((attemptId ?? null) !== (current?.id ?? null)) {
+        return json(response, { error: 'This tab belongs to another attempt.' }, 409);
+      }
       if (![latitude, longitude, accuracy].every(Number.isFinite) ||
         Math.abs(latitude) > 90 || Math.abs(longitude) > 180 || accuracy < 0 || accuracy > 20_000_000) {
         return json(response, { error: 'The browser did not provide a usable location.' }, 400);
@@ -286,24 +341,35 @@ const server = createServer(async (request, response) => {
         longitude: Math.round(longitude * 100) / 100,
         radiusKm: Math.ceil((accuracy + 800) / 1000)
       };
-      if (!observeAccess(request, changeAttempt(), location)) {
+      if (!observeAccess(request, current, location)) {
         return json(response, { error: 'Location sharing has closed for this attempt.' }, 409);
       }
       return json(response, { shared: true });
     }
-    if (route === 'POST /api/start') {
-      const attempt = changeAttempt((attempt, now) => attempt ?? {
-        startedAt: now.toISOString(),
-        deadline: new Date(now.getTime() + durationMinutes * 60_000).toISOString(),
-        answers: {}
-      });
+    if (route === 'POST /api/start' || route === 'POST /api/retry') {
+      const input = await body(request) || {};
+      const current = changeAttempt();
+      const retry = route === 'POST /api/retry';
+      if (current && (!retry || !current.submittedAt)) return json(response, studentView(current));
+      if (retry && (!current || (input.attemptId ?? null) !== (current.id ?? null))) {
+        return json(response, { error: 'The current attempt changed. Reload the page before starting again.' }, 409);
+      }
+      const identity = readIdentity(input);
+      if (!identity) return json(response, { error: 'Enter the student’s name and their father’s or guardian’s name.' }, 400);
+      const attempt = changeAttempt((previous, now) => newAttempt(now, identity, previous), retry);
       recordAccess(request, attempt);
       return json(response, studentView(attempt));
     }
     if (route === 'PUT /api/answers') {
-      const { values } = await body(request) || {};
+      const { values, attemptId } = await body(request) || {};
+      const current = changeAttempt();
+      if ((attemptId ?? null) !== (current?.id ?? null)) {
+        return json(response, { error: 'These answers belong to another attempt. Return to that tab before making changes.' }, 409);
+      }
+      const validFields = new Set((current?.paper ?? exam).flatMap(chapter =>
+        chapter.questions.flatMap(question => question.fields.map(field => field.id))));
       if (!values || typeof values !== 'object' || Array.isArray(values) || Object.entries(values).some(
-        ([id, value]) => !fields.has(id) || typeof value !== 'string' || value.length > 200
+        ([id, value]) => !validFields.has(id) || typeof value !== 'string' || value.length > 200
       )) return json(response, { error: 'One or more answers are invalid.' }, 400);
       const attempt = changeAttempt(attempt => {
         if (!attempt || attempt.submittedAt) return attempt;
@@ -318,11 +384,25 @@ const server = createServer(async (request, response) => {
       return json(response, studentView(attempt));
     }
     if (route === 'POST /api/submit') {
-      return json(response, studentView(changeAttempt((attempt, now) => {
+      const { confirmBlank, attemptId } = await body(request) || {};
+      const current = changeAttempt();
+      if ((attemptId ?? null) !== (current?.id ?? null)) {
+        return json(response, { error: 'This tab belongs to another attempt. Switch to the current test tab.' }, 409);
+      }
+      let blankNeedsConfirmation = false;
+      const attempt = changeAttempt((attempt, now) => {
         if (!attempt || attempt.submittedAt) return attempt;
+        if (!Object.keys(attempt.answers).length && confirmBlank !== true) {
+          blankNeedsConfirmation = true;
+          return attempt;
+        }
         recordAccess(request, attempt);
         return { ...attempt, submittedAt: now.toISOString(), reason: 'submitted' };
-      })));
+      });
+      if (blankNeedsConfirmation) return json(response, {
+        error: 'No answers have been saved. Return to the tab where you answered the questions before submitting.'
+      }, 409);
+      return json(response, studentView(attempt));
     }
     const attempt = changeAttempt();
     recordAccess(request, attempt);
