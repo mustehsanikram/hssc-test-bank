@@ -26,13 +26,14 @@ flowchart LR
 
 The student and examiner sign in with separate access codes and receive signed session cookies. The browser displays the countdown and saves answers as the student works. The server controls the deadline and scoring, finalizes the attempt on submission or timeout, and then releases the bilingual answer review. The examiner dashboard polls for the report. Only the examiner can see the saved IP addresses and any optional location the student shares.
 
-Each installation has one active attempt at a time. The server saves the selected paper with the attempt so the questions and grading remain stable after a refresh or restart. Starting another attempt archives the preceding report. The student code is intended for one student on an installation.
+Each verified student account has one active attempt at a time. The server saves the selected paper with the attempt so the questions and grading remain stable after a refresh or restart. Starting another attempt archives that student's preceding report. The examiner can select a student and view that student's attempt history.
 
 ## Project structure
 
 | Path | Purpose |
 | --- | --- |
-| `server.mjs` | Access codes, timed attempts, answer saving, scoring and examiner access |
+| `server.mjs` | Sessions, timed attempts, answer saving, scoring and examiner access |
+| `student-accounts.mjs` | Email verification, unique access codes and provider delivery |
 | `exam.json` | Questions, answer key, marking rules, and worked explanations in English and Urdu |
 | `variants.json` | Alternative questions for the same chapter and difficulty slots |
 | `wwwroot/` | Student, review, and examiner pages served to the browser |
@@ -46,14 +47,13 @@ Requires Node.js 22 or later. From this folder in PowerShell, run:
 node server.mjs
 ```
 
-Open the [local test](http://localhost:5074) while the server is running. The first launch generates access codes. Read them from a second PowerShell window in this folder:
+Open the [local test](http://localhost:5074) while the server is running. The first launch generates an examiner access code. Read it from a second PowerShell window in this folder:
 
 ```powershell
-Get-Content .\App_Data\student-code.txt
 Get-Content .\App_Data\examiner-code.txt
 ```
 
-Give the student their access code. Keep the examiner code private and select **Examiner** on the sign-in screen to view the report. Use separate browser profiles or a private window if both roles need to sign in on the same computer at the same time.
+Keep the examiner code private and select **Examiner** on the sign-in screen to view reports. Students choose **Get a student access code**, enter an email address and select their country and delivery method. The app sends a six-digit verification code by email. After verification, it sends a unique student access code by email or WhatsApp. Entering a verified email again lets that student replace a lost code while keeping their attempts.
 
 ## Taking and marking the test
 
@@ -67,10 +67,16 @@ Give the student their access code. Keep the examiner code private and select **
 
 ## Storage and configuration
 
-The app stores the current attempt and its archived reports in `App_Data/attempt.json` and current access details in `App_Data/student-access.json`. The data directory is excluded from Git and also holds locally generated access codes and the session signing key. Keep this directory private. Keep both question files with backups so older assessments can still be interpreted.
+The app stores verification records and hashed student codes in `App_Data/student-accounts.json`, and individual attempts and access records under `App_Data/students/`. Earlier single-student results remain viewable in the examiner dashboard. The former shared student code can open an existing record. New attempts require a verified student account. Keep the whole data directory private and back it up with both question files.
 
-For access from separate devices, run one hosted instance behind HTTPS with persistent storage. Configure the bind address with `MATH_HOST`, the port with `PORT`, and the storage path with `MATH_DATA_DIR` when needed. Set `MATH_SECURE_COOKIES=1` and separate strong values for `MATH_STUDENT_CODE` and `MATH_EXAMINER_CODE`.
+For access from separate devices, run one hosted instance behind HTTPS with persistent storage. Configure the bind address with `MATH_HOST`, the port with `PORT`, and the storage path with `MATH_DATA_DIR` when needed. Set `MATH_SECURE_COOKIES=1` and a strong value for `MATH_EXAMINER_CODE`.
+
+## Code delivery
+
+Configure `RESEND_API_KEY` and `MATH_FROM_EMAIL` for a sender on a verified Resend domain. Email verification is required for both delivery methods. Without those settings, student registration is unavailable.
+
+To offer WhatsApp delivery, configure `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_GRAPH_VERSION` (for example, `v27.0`), `WHATSAPP_TEMPLATE_NAME`, and `WHATSAPP_TEMPLATE_LANGUAGE` if the template uses a language other than `en_US`. Use an approved WhatsApp authentication template with a copy-code button. Students can still choose email when WhatsApp is disabled. Store provider credentials as Railway service variables.
 
 ## Railway
 
-Run `node scripts/railway-bundle.mjs` to generate the single-file source for a Railway Function. Configure one Bun instance, an attached volume, `MATH_HOST=0.0.0.0`, and `MATH_SECURE_COOKIES=1`. The server automatically uses Railway's volume mount as its data directory. Configure the access codes in the service's **Variables** tab.
+Run `node scripts/railway-bundle.mjs` to generate the single-file source for a Railway Function. Configure one Bun instance, an attached volume, `MATH_HOST=0.0.0.0`, and `MATH_SECURE_COOKIES=1`. The server automatically uses Railway's volume mount as its data directory. Configure the examiner access code and delivery providers in the service's **Variables** tab.
