@@ -57,6 +57,8 @@ Keep the examiner code private and select **Examiner** on the sign-in screen to 
 
 ## Taking and marking the test
 
+After signing in, students choose Mathematics or English to see the units or syllabus, the available paper and its time limit and marks. Mathematics offers randomized practice and the dated college paper when configured. English offers the send-up practice paper when configured. Students can make the same subject choice when starting another attempt from their results.
+
 - Before each attempt, the student enters their name and their father’s or guardian’s name and allows the browser to share their approximate location. The timer starts only after the server saves that location.
 - Each chapter has four questions ordered Easy, Moderate, Challenging and Toughest. A retake draws a new paper and changes at least one question in each chapter. The student starts the next paper from their results page.
 - The timer starts when the student starts the test. The server saves answers while the test is open and finalizes the attempt at the original deadline, even if the browser has closed. If saving stops because the session has expired, the student can sign in again in the same tab to keep their pending answers.

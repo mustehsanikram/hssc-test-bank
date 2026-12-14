@@ -42,9 +42,6 @@ p, li { line-height: 1.55; }
 .intro { color: #e7dce7; padding-top: 20px; }
 .facts { display: flex; flex-wrap: wrap; gap: 12px 25px; margin-block: 24px; font-size: .95rem; }
 .facts b { font: 500 1.65rem Georgia, serif; margin-right: 3px; }
-.unit-list { display: grid; gap: 0; padding: 0; margin: 12px 0 0; list-style: none; }
-.unit-list li { display: grid; grid-template-columns: 70px 1fr; gap: 9px; align-items: baseline; border-top: 1px solid #ffffff30; padding: 9px 0; }
-.unit-list li span { font-size: .77rem; color: var(--gold); }
 .sign-in { padding: 32px; }
 .sign-in h2 { margin: 26px 0 8px; }
 .sign-in p { color: var(--muted); }
@@ -82,6 +79,16 @@ input[type="text"], input[type="password"], select {
 .identity-form { margin-top: 12px; }
 .identity-form label { display: block; margin-top: 10px; }
 .identity-form button { margin-top: 12px; }
+.subject-picker, .attempt-identity { border: 0; margin: 0; min-inline-size: 0; padding: 0; }
+.subject-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.subject-picker legend, .attempt-identity legend { color: var(--plum); font-weight: 750; padding: 0; }
+.identity-form .subject-picker label { display: flex; margin: 6px 0 0; padding-inline: 12px; }
+.syllabus-details { background: #f5f2eb; border-radius: 10px; margin-block: 18px; padding: 16px; }
+.syllabus-details .facts { gap: 8px 18px; margin-block: 10px 15px; }
+.syllabus-topics { margin: 8px 0 13px; }
+.syllabus-topics div { border-top: 1px solid var(--line); padding: 7px 0; }
+.syllabus-topics dt { color: var(--teal); font-size: .86rem; font-weight: 750; }
+.syllabus-topics dd { margin: 2px 0 0; line-height: 1.45; }
 .register-button { margin-top: 12px; }
 .retry-test, .attempt-picker { margin-top: 16px; }
 .retry-test p { margin-top: 8px; }
@@ -89,8 +96,6 @@ input[type="text"], input[type="password"], select {
 .identity-details { margin-bottom: 10px; }
 .start { max-width: 720px; margin-inline: auto; padding: clamp(23px, 5vw, 48px); }
 .start h1 { font-size: clamp(2.15rem, 5vw, 3.9rem); margin-bottom: 18px; }
-.instructions { padding-left: 20px; margin: 17px 0 25px; }
-.instructions li { margin-bottom: 9px; }
 .exam-grid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; align-items: start; }
 .sidebar { position: sticky; top: 18px; padding: 15px; }
 .timer-box { border-radius: 12px; padding: 15px 16px; background: var(--plum); color: #fff; }
