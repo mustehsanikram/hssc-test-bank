@@ -70,11 +70,9 @@ function login(role = 'student', method) {
   show(`
     <section class="landing">
       <div class="welcome">
-        <p class="eyebrow">GRADE 11 · ICS MATHEMATICS</p>
-        <h1>Grade 11<br>Mathematics Test</h1>
-        <p class="intro">Five chapters from the National Book Foundation Grade 11 textbook.</p>
-        <div class="facts"><span><b>${session.durationMinutes}</b> minutes</span><span><b>${session.totalMarks}</b> marks</span><span><b>${session.questionCount}</b> questions</span></div>
-        <ol class="unit-list">${session.chapters.map((name, i) => `<li><span>Unit ${units[i]}</span>${esc(name)}</li>`).join('')}</ol>
+        <p class="eyebrow">HSSC PART I · GRADE 11</p>
+        <h1>HSSC Test Bank</h1>
+        <p class="intro">Sign in to choose a subject, view its syllabus and start a test.</p>
       </div>
       <div class="panel sign-in">
         <div class="switch" aria-label="Choose sign-in role">
@@ -267,57 +265,118 @@ function openAttempt(next) {
   show(`
     <section class="panel start">
       <p class="eyebrow">STUDENT</p>
-      <h1>Before you begin</h1>
-      ${session.assessments?.length ? '<p>Select an assessment below.</p>' : `<div class="facts"><span><b>${session.durationMinutes}</b> minutes</span><span><b>${session.totalMarks}</b> marks</span><span><b>${session.questionCount}</b> questions</span></div>`}
-      <ul class="instructions">
-        <li>The timer starts after you share your location and start the test. It keeps running if you leave or refresh the page.</li>
-        <li>For English, type an answer or upload a photo for each numbered question. For the Mathematics college paper, choose one OR option per question.</li>
-        <li>Each written part is marked separately. Enter exact values where requested.</li>
-        <li>Answers save as you go. On submission, you can review the worked answers in English and Urdu.</li>
-      </ul>
+      <h1>Choose a subject</h1>
       <p class="notice" id="notice" role="status"></p>
-      ${identityForm('Start test')}
+      ${session.legacyStudent ? legacyRegistration() : identityForm('Start test')}
     </section>`);
-  bindIdentityForm('start');
+  if (session.legacyStudent) bindRegistrationButton();
+  else bindIdentityForm('start');
 }
 
 function paperDate(date) {
   return new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date + 'T00:00:00Z'));
 }
 
+const englishSyllabus = [
+  ['Section A · Grammar and language', 'Voice, clauses and phrases, sentence structures and functions, conditionals, parts of speech, literary devices, punctuation, transitions, genres, articles and vocabulary.'],
+  ['Section B · Summaries', 'Chapter 1 Family Values in Pakistan, Chapter 2 Shooting Stars, Chapter 7 World Heritage Sites in Pakistan, Chapter 8 Social Media: A Blessing or a Curse?, and Chapter 14 Choice of a Profession.'],
+  ['Section B · Poetry and stories', 'Poetry: Chapter 3 The Wind and Chapter 12 Break, Break, Break. Stories: Chapter 4 Butterflies and Chapter 17 The Last Leaf.'],
+  ['Section C · Writing', 'Letter, application, report and paragraph.']
+];
+
+function subjectPapers(subject) {
+  const options = session.assessments.filter(paper => paper.subject === subject);
+  if (subject === 'mathematics') options.unshift({
+    id: '', title: 'Mathematics · Randomized practice',
+    durationMinutes: session.durationMinutes, totalMarks: session.totalMarks, questionCount: session.questionCount
+  });
+  return options;
+}
+
+function syllabusDetails(subject, paper) {
+  const math = subject === 'mathematics';
+  const topics = math ? session.chapters.map((name, i) => [`Unit ${units[i]}`, name]) : englishSyllabus;
+  const format = math
+    ? (paper.date ? 'Section B has seven 4-mark questions. Section C has three 8-mark questions. Choose one OR option per question.' :
+      'The practice paper draws questions from all five units, progressing from easy to toughest within each unit.')
+    : 'Type your answers or upload photos of your handwritten work. Marks and feedback appear after the examiner reviews your test.';
+  return `<h2>${esc(paper.title)}</h2>
+    <div class="facts">
+      ${paper.date ? `<span>${paperDate(paper.date)}</span>` : ''}
+      <span><b>${esc(paper.durationMinutes)}</b> minutes</span>
+      <span><b>${esc(paper.totalMarks)}</b> marks</span>
+      <span><b>${esc(paper.questionCount)}</b> questions</span>
+    </div>
+    <h3>${math ? 'Mathematics units' : 'English send-up syllabus'}</h3>
+    <dl class="syllabus-topics">${topics.map(([label, description]) =>
+      `<div><dt>${esc(label)}</dt><dd>${esc(description)}</dd></div>`).join('')}</dl>
+    <p>${format}</p>`;
+}
+
 function identityForm(buttonLabel) {
   return `<form id="student-identity" class="identity-form">
-    ${session.assessments?.length ? `<label for="assessment">Assessment</label>
-    <select id="assessment" name="assessmentId">
-      ${session.assessments.map(assessment => `<option value="${esc(assessment.id)}">${esc(assessment.title)}${assessment.date ? ' · ' + paperDate(assessment.date) : ''} · ${assessment.durationMinutes} min · ${assessment.totalMarks} marks</option>`).join('')}
-      <option value="">Randomized practice · ${session.durationMinutes} min · ${session.totalMarks} marks</option>
-    </select>` : ''}
-    <label for="student-name">Student name</label>
-    <input id="student-name" name="studentName" type="text" maxlength="100" required autocomplete="off">
-    <label for="guardian-name">Father’s or guardian’s name</label>
-    <input id="guardian-name" name="guardianName" type="text" maxlength="100" required autocomplete="off">
-    <p class="privacy-note">Your examiner can see these names and your approximate location. Your browser will ask for location access if needed.</p>
-    <p id="identity-error" class="notice" role="status"></p>
-    <button class="primary" type="submit">${buttonLabel} <span aria-hidden="true">→</span></button>
+    <fieldset class="subject-picker">
+      <legend>Subject</legend>
+      <label class="option"><input type="radio" name="subject" value="mathematics" required> Mathematics</label>
+      <label class="option"><input type="radio" name="subject" value="english"> English</label>
+    </fieldset>
+    <div id="assessment-choice" hidden>
+      <label for="assessment">Assessment</label>
+      <select id="assessment" name="assessmentId"></select>
+    </div>
+    <div id="syllabus-details" class="syllabus-details" aria-live="polite" hidden></div>
+    <fieldset id="attempt-identity" class="attempt-identity" disabled hidden>
+      <legend>Your details</legend>
+      <label for="student-name">Student name</label>
+      <input id="student-name" name="studentName" type="text" maxlength="100" required autocomplete="off">
+      <label for="guardian-name">Father’s or guardian’s name</label>
+      <input id="guardian-name" name="guardianName" type="text" maxlength="100" required autocomplete="off">
+      <p class="privacy-note">Share your approximate location to start the timer. It keeps running if you leave the page. Your examiner can see your names and location.</p>
+      <p id="identity-error" class="notice" role="status"></p>
+      <button class="primary" type="submit">${buttonLabel} <span aria-hidden="true">→</span></button>
+    </fieldset>
   </form>`;
 }
 
 function bindIdentityForm(route) {
-  document.getElementById('student-identity').onsubmit = async event => {
+  const form = document.getElementById('student-identity');
+  const assessment = form.elements.assessmentId;
+  const assessmentChoice = document.getElementById('assessment-choice');
+  const syllabus = document.getElementById('syllabus-details');
+  const identityFields = document.getElementById('attempt-identity');
+  const subjectPicker = form.querySelector('.subject-picker');
+  let options = [];
+  const updateDetails = () => {
+    const paper = options.find(option => option.id === assessment.value);
+    syllabus.hidden = false;
+    syllabus.innerHTML = paper ? syllabusDetails(form.elements.subject.value, paper) : '<p>No English assessment is currently available.</p>';
+    identityFields.hidden = identityFields.disabled = !paper;
+  };
+  subjectPicker.onchange = () => {
+    options = subjectPapers(form.elements.subject.value);
+    assessment.innerHTML = options.map(paper => `<option value="${esc(paper.id)}">${esc(paper.title)}</option>`).join('');
+    assessmentChoice.hidden = options.length < 2;
+    updateDetails();
+  };
+  if (form.elements.subject.value) subjectPicker.onchange();
+  assessment.onchange = updateDetails;
+  form.onsubmit = async event => {
     event.preventDefault();
-    const form = event.currentTarget;
     const button = form.querySelector('button');
+    if (identityFields.disabled || button.disabled) return;
     if (route === 'retry' && !window.confirm('Start the selected test now? Its timer begins after location is shared.')) return;
     button.disabled = true;
     status('', 'identity-error');
-    const identity = Object.fromEntries(new FormData(form));
+    const { studentName, guardianName, assessmentId } = Object.fromEntries(new FormData(form));
+    const identity = { studentName, guardianName, assessmentId };
+    subjectPicker.disabled = assessment.disabled = true;
     try {
       status('Waiting for your browser to share your location…', 'identity-error');
       const location = await readBrowserLocation();
       openAttempt(await api(route, 'POST', { ...identity, attemptId: view.attemptId, location }));
     } catch (error) {
       status(locationError(error), 'identity-error');
-      button.disabled = false;
+      subjectPicker.disabled = assessment.disabled = button.disabled = false;
     }
   };
 }
@@ -904,7 +963,6 @@ function renderReport(report, examinerData = null, focus = true) {
     <p class="notice" id="review-status" role="status"></p>
     ${!examinerRole ? `<details class="panel question retry-test">
       <summary>Take another test</summary>
-      <p>Choose the dated college paper or randomized practice. This attempt stays in the examiner’s history.</p>
       ${session.legacyStudent ? legacyRegistration() : identityForm('Start new attempt')}
     </details>` : ''}
     <div class="review-head">

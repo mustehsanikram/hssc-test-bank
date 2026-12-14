@@ -546,8 +546,15 @@ const server = createServer(async (request, response) => {
     if (route === 'GET /api/session') {
       return json(response, { role, legacyStudent: auth?.studentId === legacyStudentId,
         mobileSignInCountry: auth?.phoneStudent ? auth.country : undefined,
-        registration: studentAccounts.publicOptions, assessments: papers.map(({ chapters, ...metadata }) => metadata), durationMinutes, totalMarks, questionCount: questions.length,
-        chapters: exam.map(chapter => chapter.title) });
+        registration: studentAccounts.publicOptions,
+        ...(role === 'student' && {
+          assessments: papers.map(({ id, title, date, durationMinutes, totalMarks, chapters, grading }) => ({
+            id, title, date, durationMinutes, totalMarks, grading,
+            subject: grading === 'examiner' ? 'english' : 'mathematics',
+            questionCount: chapters.reduce((count, chapter) => count + chapter.questions.length, 0)
+          })),
+          durationMinutes, totalMarks, questionCount: questions.length, chapters: exam.map(chapter => chapter.title)
+        }) });
     }
     if (route === 'POST /api/register' || route === 'POST /api/verify-email') {
       const input = await body(request);
