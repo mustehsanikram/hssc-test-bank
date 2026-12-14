@@ -118,6 +118,8 @@ input[type="text"], input[type="password"], select {
 .option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .letter { flex-shrink: 0; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 5px; background: #f0ece6; font-size: .72rem; color: var(--muted); }
 .option:has(:checked) .letter { background: var(--teal); color: white; }
+.paper-choices { display: grid; gap: 8px; margin-top: 12px; }
+.paper-choices label { padding: 10px; }
 .answer-parts label { display: flex; flex-direction: column; justify-content: space-between; font-size: .91rem; }
 .pager { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
 .report-head { display: flex; justify-content: space-between; gap: 20px; align-items: center; margin-bottom: 22px; }
