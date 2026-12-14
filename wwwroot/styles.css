@@ -120,6 +120,14 @@ input[type="text"], input[type="password"], select {
 .option:has(:checked) .letter { background: var(--teal); color: white; }
 .paper-choices { display: grid; gap: 8px; margin-top: 12px; }
 .paper-choices label { padding: 10px; }
+.written-text { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: 8px; }
+.response-text { background: #f5f2eb; padding: 12px; border-radius: 8px; }
+.answer-photo { display: block; width: min(100%, 580px); max-height: 520px; object-fit: contain; object-position: left top; margin-block: 12px; }
+.question textarea { display: block; width: 100%; padding: 10px; font: inherit; border: 1px solid #9d91a1; border-radius: 8px; margin-block: 6px 14px; }
+.question input[type=file] { display: block; max-width: 100%; margin-block: 6px; }
+.written-review { margin-block: 12px; }
+.written-mark { border: 1px solid #ccc4cf; margin-top: 12px; border-radius: 8px; }
+.marking-guide { margin-top: 12px; }
 .answer-parts label { display: flex; flex-direction: column; justify-content: space-between; font-size: .91rem; }
 .pager { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
 .report-head { display: flex; justify-content: space-between; gap: 20px; align-items: center; margin-bottom: 22px; }
