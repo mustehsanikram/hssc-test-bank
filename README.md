@@ -77,6 +77,14 @@ Set `MATH_ALLOW_PHONE_ACCESS=1` in the service variables to let students select 
 
 This mode uses the number itself as the credential. Set the variable to `0` after verified delivery is available. The examiner retains access to attempts recorded under mobile sign-in.
 
+## Interactive English assessment
+
+English send-up practice is a 90-minute, 60-mark paper based on the supplied first-year syllabus. Grammar, literature and writing each progress from Easy to Toughest. Each numbered question draws from three versions. A new English attempt changes every prompt from the preceding English attempt, including when it follows a Mathematics attempt. An open attempt keeps its selected paper.
+
+Students can type or attach a JPG, PNG or WebP photo of handwritten work for each numbered question, up to 4 MB per photo. The examiner sees the typed text and private photos, enters marks and feedback, and publishes the result. Students can refresh the result and reopen previous English reports from the results page. Written responses and photos are marked by the examiner.
+
+Keep the English prompts and marking guides in private runtime storage. Configure `ENGLISH_SENDUP_PAPER_GZIP` with gzip-compressed, base64-encoded JSON or place `english-send-up-2026.json` in the private data directory for local use. Back up the `answer-photos/` directory together with the attempt records.
+
 ## Dated college assessment
 
 The 14 December 2026 HSSC-I midterm is an 80-minute, 52-mark assessment. Students select it before starting an attempt. Every question has two OR alternatives, with only the selected alternative graded. Written questions and proofs use structured answer checkpoints, followed by worked feedback in English and Urdu. The paper date identifies the assessment and does not limit when it can be attempted.

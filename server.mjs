@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { isIP } from 'node:net';
 import { join, resolve } from 'node:path';
@@ -16,7 +16,10 @@ const collegeFile = join(data, 'college-paper-2026-12-14.json');
 const collegePaper = process.env.MATH_COLLEGE_PAPER_GZIP
   ? JSON.parse(readPaperArchive(Buffer.from(process.env.MATH_COLLEGE_PAPER_GZIP, 'base64')).toString('utf8'))
   : readRecord(collegeFile);
-const { chapters: collegeChapters, ...collegeAssessment } = collegePaper ?? {};
+const englishPaper = process.env.ENGLISH_SENDUP_PAPER_GZIP
+  ? JSON.parse(readPaperArchive(Buffer.from(process.env.ENGLISH_SENDUP_PAPER_GZIP, 'base64')).toString('utf8'))
+  : readRecord(join(data, 'english-send-up-2026.json'));
+const papers = [collegePaper, englishPaper].filter(Boolean);
 const questions = exam.flatMap(chapter => chapter.questions);
 const totalMarks = questions.flatMap(question => question.fields).reduce((sum, field) => sum + field.marks, 0);
 const durationMinutes = 90;
@@ -178,9 +181,18 @@ function readIdentity(input) {
   return validName(studentName) && validName(guardianName) ? { studentName, guardianName } : null;
 }
 
-function newAttempt(now, identity, location, previous, assessment) {
+function newAttempt(now, identity, location, previous, selectedPaper, previousEnglish) {
+  const { chapters, ...assessment } = selectedPaper ?? {};
+  const metadata = selectedPaper ? assessment : undefined;
   const priorPaper = previous && !previous.assessment ? previous.paper ?? exam : null;
-  const paper = assessment ? collegeChapters : exam.map(({ title, questions }, chapterIndex) => {
+  const paper = selectedPaper?.grading === 'examiner' ? chapters.map((chapter, i) => ({
+    title: chapter.title,
+    questions: chapter.questions.map(({ variants, ...question }, j) => {
+      const prior = previousEnglish?.paper?.[i]?.questions[j]?.prompt;
+      const choices = [question, ...variants].filter(option => option.prompt !== prior);
+      return { ...question, ...choices[randomInt(choices.length)] };
+    })
+  })) : chapters ?? exam.map(({ title, questions }, chapterIndex) => {
     const alternatives = variants[chapterIndex].questions;
     const selected = questions.map((question, slot) => randomInt(2) ? alternatives[slot] : question);
     if (priorPaper && selected.every((question, slot) =>
@@ -193,7 +205,7 @@ function newAttempt(now, identity, location, previous, assessment) {
   return {
     id: randomUUID(), number: previous ? (previous.number ?? 1) + 1 : 1,
     startedAt: now.toISOString(), deadline: new Date(now.getTime() + (assessment?.durationMinutes ?? durationMinutes) * 60_000).toISOString(),
-    identity, paper, assessment, location: { ...location, at: now.toISOString() }, answers: {}
+    identity, paper, assessment: metadata, location: { ...location, at: now.toISOString() }, answers: {}
   };
 }
 
@@ -223,6 +235,23 @@ function publicFields(fields) {
   return fields.map(({ id, label, marks }) => ({ id, label, marks }));
 }
 
+function englishHistory(store) {
+  return readAttempts(store).history.filter(({ attempt }) => isWritten(attempt) && attempt.submittedAt)
+    .map(({ attempt }) => ({ id: attempt.id, number: attempt.number }));
+}
+
+function isWritten(attempt) {
+  return attempt?.assessment?.grading === 'examiner';
+}
+
+function writtenQuestions(attempt) {
+  return isWritten(attempt) ? attempt.paper.flatMap(chapter => chapter.questions) : [];
+}
+
+function hasResponse(attempt, id) {
+  return Boolean(attempt.answers[id] || attempt.photos?.[id]);
+}
+
 function studentView(store, attempt) {
   return {
     state: attemptState(attempt),
@@ -232,14 +261,18 @@ function studentView(store, attempt) {
     deadline: attempt?.deadline,
     locationShared: attempt && !hasEnded(attempt) ? Boolean(accessFor(store, attempt)?.location) : undefined,
     answers: attempt && !hasEnded(attempt) ? attempt.answers : undefined,
+    photos: attempt && !hasEnded(attempt) && isWritten(attempt) ? Object.keys(attempt.photos ?? {}) : undefined,
     chapters: attempt && !hasEnded(attempt) ? (attempt.paper ?? exam).map(({ title, questions }) => ({
       title,
-      questions: questions.map(({ id, label, marks, alternatives, prompt, options, fields }, slot) => alternatives ? {
+      questions: questions.map(({ id, label, marks, alternatives, prompt, options, fields }, slot) => isWritten(attempt)
+        ? { id, label, marks, prompt, written: true, difficulty: questions[slot].difficulty }
+        : alternatives ? {
         id, label, marks, alternatives: alternatives.map(alternative => ({
           value: alternative.value, prompt: alternative.prompt, fields: publicFields(alternative.fields)
         }))
       } : { prompt, options, difficulty: difficulties[slot], fields: publicFields(fields) })
     })) : undefined,
+    history: attempt?.submittedAt ? englishHistory(store) : undefined,
     report: attempt?.submittedAt ? report(attempt) : undefined
   };
 }
@@ -273,7 +306,33 @@ function equivalent(given, expected) {
   return actual && target && actual[0] * target[1] === target[0] * actual[1];
 }
 
-function report(attempt) {
+function writtenReport(attempt, examiner) {
+  const hasAnyResponse = writtenQuestions(attempt).some(question => hasResponse(attempt, question.id));
+  const reveal = examiner || attempt.markedAt || !hasAnyResponse;
+  const chapters = attempt.paper.map(chapter => ({ title: chapter.title, questions: chapter.questions.map(question => {
+    const { id, label, prompt, marks, guide, ur, difficulty } = question;
+    const grading = attempt.grades?.[id];
+    const responded = hasResponse(attempt, id);
+    const status = !responded ? 'incomplete' : !grading ? 'pending' : grading.points === marks ? 'correct' : 'wrong';
+    return { id, label, prompt, marks, difficulty, status, given: attempt.answers[id] ?? '', photo: Boolean(attempt.photos?.[id]),
+      earned: grading?.points ?? (responded ? null : 0), feedback: grading?.feedback,
+      guide: reveal ? guide : undefined, ur: reveal ? ur : undefined };
+  }) }));
+  const questions = chapters.flatMap(chapter => chapter.questions);
+  return {
+    id: attempt.id, number: attempt.number, startedAt: attempt.startedAt, submittedAt: attempt.submittedAt,
+    reason: attempt.reason, assessment: attempt.assessment, totalMarks: attempt.assessment.totalMarks,
+    awaitingMarks: !attempt.markedAt && questions.some(question => question.status === 'pending'),
+    score: questions.reduce((sum, question) => sum + (question.earned ?? 0), 0),
+    correct: questions.filter(question => question.status === 'correct').length,
+    wrong: questions.filter(question => question.status === 'wrong').length,
+    incomplete: questions.filter(question => question.status === 'incomplete').length,
+    chapters
+  };
+}
+
+function report(attempt, examiner = false) {
+  if (isWritten(attempt)) return writtenReport(attempt, examiner);
   let number = 0;
   const chapters = (attempt.paper ?? exam).map(({ title, questions }) => ({
     title,
@@ -309,17 +368,23 @@ function report(attempt) {
   };
 }
 
-async function body(request) {
+async function body(request, limit = 16_384) {
   if (!request.headers['content-type']?.startsWith('application/json')) return null;
-  if (Number(request.headers['content-length']) > 16_384) return null;
+  const bytes = await requestBytes(request, limit);
+  if (!bytes) return null;
+  try { return JSON.parse(bytes); } catch { return null; }
+}
+
+async function requestBytes(request, limit) {
+  if (Number(request.headers['content-length']) > limit) return null;
   let size = 0;
   const chunks = [];
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > 16_384) return null;
+    if (size > limit) return null;
     chunks.push(chunk);
   }
-  try { return JSON.parse(Buffer.concat(chunks)); } catch { return null; }
+  return Buffer.concat(chunks);
 }
 
 function json(response, value, status = 200) {
@@ -357,6 +422,102 @@ async function login(request, response) {
   return json(response, { role });
 }
 
+function findExaminerStore(id) {
+  if (id === legacyStudentId || studentAccounts.list().some(student => student.id === id)) return studentStore(id);
+  return null;
+}
+
+function findAttempt(store, id) {
+  const current = changeAttempt(store);
+  const records = readAttempts(store);
+  const archived = records.history.find(entry => entry.attempt.id === id);
+  return { records, archived, attempt: current?.id === id ? current : archived?.attempt };
+}
+
+function imageType(bytes) {
+  if (bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255]))) return 'image/jpeg';
+  if (bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return 'image/png';
+  if (bytes.length >= 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP') return 'image/webp';
+  return null;
+}
+
+function photoDirectory(store, attemptId) {
+  return join(data, 'answer-photos', store.id, attemptId);
+}
+
+async function answerPhoto(request, response, auth, query) {
+  const store = auth?.role === 'student' ? studentStore(auth.studentId) :
+    auth?.role === 'examiner' && request.method === 'GET' ? findExaminerStore(query.get('student')) : null;
+  if (!store) return json(response, {}, auth ? 403 : 401);
+  const id = query.get('attempt');
+  const field = query.get('question');
+  const { attempt } = findAttempt(store, id);
+  if (!attempt || !writtenQuestions(attempt).some(question => question.id === field)) return json(response, {}, 404);
+  const directory = photoDirectory(store, id);
+  if (request.method === 'GET') {
+    const photo = attempt.photos?.[field];
+    if (!photo) return json(response, {}, 404);
+    const bytes = readFileSync(join(directory, photo.file));
+    response.writeHead(200, { 'Content-Type': photo.type, 'Content-Length': bytes.length });
+    return response.end(bytes);
+  }
+
+  if (hasEnded(attempt)) return json(response, { error: 'This attempt has closed.' }, 409);
+  const bytes = await requestBytes(request, 4 * 1024 * 1024);
+  const type = bytes && imageType(bytes);
+  if (!type) return json(response, { error: 'Upload a JPG, PNG or WebP photo no larger than 4 MB.' }, 400);
+  const current = changeAttempt(store);
+  if (current?.id !== id || hasEnded(current)) return json(response, { error: 'This attempt has closed.' }, 409);
+  mkdirSync(directory, { recursive: true });
+  const file = randomUUID() + '.img';
+  const filename = join(directory, file);
+  const previous = current.photos?.[field];
+  writeFileSync(filename, bytes, { flag: 'wx', mode: 0o600, flush: true });
+  try {
+    changeAttempt(store, active => {
+      if (active?.id !== id || hasEnded(active)) return active;
+      return { ...active, photos: { ...active.photos, [field]: { file, type } } };
+    });
+  } catch (error) {
+    unlinkSync(filename);
+    throw error;
+  }
+  const result = readAttempts(store).current;
+  if (result?.photos?.[field]?.file !== file) {
+    unlinkSync(filename);
+    return json(response, { error: 'Time ran out before the photo was saved.' }, 409);
+  }
+  if (previous) {
+    try { unlinkSync(join(directory, previous.file)); }
+    catch (error) { console.error('Could not remove a superseded photo.', error.code || error.name); }
+  }
+  return json(response, { saved: true });
+}
+
+async function markWritten(request, response) {
+  const input = await body(request, 120_000);
+  const store = findExaminerStore(input?.studentId);
+  if (!store || typeof input?.attemptId !== 'string') return json(response, {}, 404);
+  const { records, archived, attempt } = findAttempt(store, input.attemptId);
+  if (!attempt?.submittedAt || !isWritten(attempt)) return json(response, {}, 404);
+  const answered = writtenQuestions(attempt).filter(question => hasResponse(attempt, question.id));
+  const grades = {};
+  for (const question of answered) {
+    const { points, feedback } = input.grades?.[question.id] ?? {};
+    if (!Number.isInteger(points) || points < 0 || points > question.marks || typeof feedback !== 'string' ||
+      feedback.length > 1500 || (points < question.marks && !feedback.trim())) {
+      return json(response, { error: 'Enter valid marks for each answered question and explain every deduction.' }, 400);
+    }
+    grades[question.id] = { points, feedback: feedback.trim() };
+  }
+  const marked = { ...attempt, grades, markedAt: new Date().toISOString() };
+  if (archived) {
+    const history = records.history.map(entry => entry === archived ? { ...entry, attempt: marked } : entry);
+    writeRecord(store.attemptFile, { current: records.current, history });
+  } else writeRecord(store.attemptFile, { current: marked, history: records.history });
+  return json(response, { report: report(marked, true) });
+}
+
 const server = createServer(async (request, response) => {
   response.setHeader('X-Content-Type-Options', 'nosniff');
   response.setHeader('Content-Security-Policy', "default-src 'self'; form-action 'self'; frame-ancestors 'none'");
@@ -375,10 +536,17 @@ const server = createServer(async (request, response) => {
     }
     const auth = sessionFrom(request);
     const role = auth?.role ?? null;
+    if (route === 'GET /api/answer-photo' || route === 'PUT /api/answer-photo') {
+      return await answerPhoto(request, response, auth, new URL(request.url, 'http://localhost').searchParams);
+    }
+    if (route === 'POST /api/english-marks') {
+      if (role !== 'examiner') return json(response, {}, role ? 403 : 401);
+      return await markWritten(request, response);
+    }
     if (route === 'GET /api/session') {
       return json(response, { role, legacyStudent: auth?.studentId === legacyStudentId,
         mobileSignInCountry: auth?.phoneStudent ? auth.country : undefined,
-        registration: studentAccounts.publicOptions, assessments: collegePaper ? [collegeAssessment] : [], durationMinutes, totalMarks, questionCount: questions.length,
+        registration: studentAccounts.publicOptions, assessments: papers.map(({ chapters, ...metadata }) => metadata), durationMinutes, totalMarks, questionCount: questions.length,
         chapters: exam.map(chapter => chapter.title) });
     }
     if (route === 'POST /api/register' || route === 'POST /api/verify-email') {
@@ -414,7 +582,7 @@ const server = createServer(async (request, response) => {
         history: history.map(entry => ({
           number: entry.attempt.number ?? 1, endedAt: entry.attempt.submittedAt ?? entry.attempt.closedAt
         })),
-        report: selected?.submittedAt ? report(selected) : null
+        report: selected?.submittedAt ? report(selected, true) : null
       });
     }
     if (!['GET /api/attempt', 'POST /api/start', 'POST /api/retry', 'PUT /api/answers', 'POST /api/submit', 'POST /api/location'].includes(route)) {
@@ -452,29 +620,31 @@ const server = createServer(async (request, response) => {
       if (!identity) return json(response, { error: 'Enter the student’s name and their father’s or guardian’s name.' }, 400);
       const location = readLocation(input.location);
       if (!location) return json(response, { error: 'Share your approximate location before starting the test.' }, 422);
-      if (input.assessmentId && input.assessmentId !== collegeAssessment.id) {
+      const paper = papers.find(candidate => candidate.id === input.assessmentId);
+      if (input.assessmentId && !paper) {
         return json(response, { error: 'Choose an available assessment.' }, 400);
       }
-      const assessment = collegePaper && input.assessmentId === collegeAssessment.id ? collegeAssessment : undefined;
-      const attempt = changeAttempt(store, (previous, now) => newAttempt(now, identity, location, previous, assessment), retry);
+      const priorEnglish = isWritten(current) ? current : readAttempts(store).history.slice().reverse().find(entry => isWritten(entry.attempt))?.attempt;
+      const attempt = changeAttempt(store, (previous, now) => newAttempt(now, identity, location, previous, paper, priorEnglish), retry);
       recordAccess(store, request, attempt);
       return json(response, studentView(store, attempt));
     }
     if (route === 'PUT /api/answers') {
-      const { values, attemptId } = await body(request) || {};
+      const { values, attemptId } = await body(request, 300_000) || {};
       const current = changeAttempt(store);
       if ((attemptId ?? null) !== (current?.id ?? null)) {
         return json(response, { error: 'These answers belong to another attempt. Return to that tab before making changes.' }, 409);
       }
       const validFields = new Map();
       for (const question of (current?.paper ?? exam).flatMap(chapter => chapter.questions)) {
-        if (question.alternatives) {
+        if (isWritten(current)) validFields.set(question.id, null);
+        else if (question.alternatives) {
           validFields.set(question.id, new Set(question.alternatives.map(option => option.value)));
           for (const option of question.alternatives) for (const field of option.fields) validFields.set(field.id, null);
         } else for (const field of question.fields) validFields.set(field.id, null);
       }
       if (!values || typeof values !== 'object' || Array.isArray(values) || Object.entries(values).some(
-        ([id, value]) => !validFields.has(id) || typeof value !== 'string' || value.length > 200 ||
+        ([id, value]) => !validFields.has(id) || typeof value !== 'string' || value.length > (isWritten(current) ? 8000 : 200) ||
           (validFields.get(id) && !validFields.get(id).has(value))
       )) return json(response, { error: 'One or more answers are invalid.' }, 400);
       const attempt = changeAttempt(store, attempt => {
@@ -503,7 +673,7 @@ const server = createServer(async (request, response) => {
           locationRequired = true;
           return attempt;
         }
-        const answered = (attempt.paper ?? exam).some(chapter => chapter.questions.some(question => {
+        const answered = isWritten(attempt) ? writtenQuestions(attempt).some(question => hasResponse(attempt, question.id)) : (attempt.paper ?? exam).some(chapter => chapter.questions.some(question => {
           const fields = question.alternatives ? question.alternatives.find(option => option.value === attempt.answers[question.id])?.fields : question.fields;
           return fields?.some(field => Boolean(attempt.answers[field.id]));
         }));
@@ -524,7 +694,10 @@ const server = createServer(async (request, response) => {
     }
     const attempt = changeAttempt(store);
     recordAccess(store, request, attempt);
-    return json(response, studentView(store, attempt));
+    const archived = readAttempts(store).history.filter(entry => isWritten(entry.attempt) && entry.attempt.submittedAt);
+    const selected = new URL(request.url, 'http://localhost').searchParams.get('review');
+    const review = selected && archived.find(entry => entry.attempt.id === selected)?.attempt;
+    return json(response, { ...studentView(store, attempt), previousReport: review ? report(review) : undefined });
   } catch (error) {
     if (error.accountStatus) return json(response, { error: error.message }, error.accountStatus);
     console.error(error);

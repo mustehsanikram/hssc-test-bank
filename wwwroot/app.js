@@ -8,14 +8,18 @@ const scores = { correct: 'درست', wrong: 'غلط', incomplete: 'نامکمل
 let session, view, currentChapter = 0;
 let clock, refresh, saveTimer, deadline;
 let answers = {}, pending = {}, saving, reportFilter = 'all';
+let photos = new Set();
+const uploads = new Set();
+let selectedWrittenReview = '';
 let locationMessage = '', sharingLocation = false;
 let signInRequired = false, unconfirmedAnswers = '';
 let selectedExaminerAttempt = '', selectedExaminerStudent = '', examinerRequest = 0;
 
 async function api(path, method = 'GET', body) {
+  const payload = body ? JSON.stringify(body) : undefined;
   const response = await fetch('/api/' + path, {
-    method, cache: 'no-store', keepalive: path === 'answers',
-    ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    method, cache: 'no-store', keepalive: path === 'answers' && new TextEncoder().encode(payload).length < 60_000,
+    ...(payload && { headers: { 'Content-Type': 'application/json' }, body: payload })
   });
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));
@@ -231,7 +235,7 @@ function openAttempt(next) {
         `Q${number} · ${field.label}: ${pending[field.id].trim() || '(cleared)'}`);
     })).join('\n');
   }
-  if (next.attemptId !== view?.attemptId) currentChapter = 0;
+  if (next.attemptId !== view?.attemptId) { currentChapter = 0; selectedWrittenReview = ''; }
   view = next;
   if (isFinished(next.state)) {
     clearInterval(clock);
@@ -252,6 +256,7 @@ function openAttempt(next) {
     signInRequired = false;
     unconfirmedAnswers = '';
     answers = next.answers || {};
+    photos = new Set(next.photos ?? []);
     deadline = performance.now() + Math.max(0, Date.parse(next.deadline) - Date.parse(next.serverNow));
     renderChapter();
     clearInterval(clock);
@@ -263,10 +268,10 @@ function openAttempt(next) {
     <section class="panel start">
       <p class="eyebrow">STUDENT</p>
       <h1>Before you begin</h1>
-      ${session.assessments?.length ? '<p>Select the college paper or randomized practice below.</p>' : `<div class="facts"><span><b>${session.durationMinutes}</b> minutes</span><span><b>${session.totalMarks}</b> marks</span><span><b>${session.questionCount}</b> questions</span></div>`}
+      ${session.assessments?.length ? '<p>Select an assessment below.</p>' : `<div class="facts"><span><b>${session.durationMinutes}</b> minutes</span><span><b>${session.totalMarks}</b> marks</span><span><b>${session.questionCount}</b> questions</span></div>`}
       <ul class="instructions">
         <li>The timer starts after you share your location and start the test. It keeps running if you leave or refresh the page.</li>
-        <li>For the college paper, choose one OR option per question and enter the requested answer steps. For regular practice, choose one option for each multiple-choice question.</li>
+        <li>For English, type an answer or upload a photo for each numbered question. For the Mathematics college paper, choose one OR option per question.</li>
         <li>Each written part is marked separately. Enter exact values where requested.</li>
         <li>Answers save as you go. On submission, you can review the worked answers in English and Urdu.</li>
       </ul>
@@ -284,7 +289,7 @@ function identityForm(buttonLabel) {
   return `<form id="student-identity" class="identity-form">
     ${session.assessments?.length ? `<label for="assessment">Assessment</label>
     <select id="assessment" name="assessmentId">
-      ${session.assessments.map(assessment => `<option value="${esc(assessment.id)}">${esc(assessment.title)} · ${paperDate(assessment.date)} · ${assessment.durationMinutes} min · ${assessment.totalMarks} marks</option>`).join('')}
+      ${session.assessments.map(assessment => `<option value="${esc(assessment.id)}">${esc(assessment.title)}${assessment.date ? ' · ' + paperDate(assessment.date) : ''} · ${assessment.durationMinutes} min · ${assessment.totalMarks} marks</option>`).join('')}
       <option value="">Randomized practice · ${session.durationMinutes} min · ${session.totalMarks} marks</option>
     </select>` : ''}
     <label for="student-name">Student name</label>
@@ -370,12 +375,14 @@ function bindLocationControl() {
 }
 
 function answerFields(question) {
+  if (question.written) return [{ id: question.id, label: 'Written answer' }];
   return question.alternatives
     ? question.alternatives.find(option => option.value === answers[question.id])?.fields ?? []
     : question.fields;
 }
 
 function stateFor(question) {
+  if (question.written && photos.has(question.id)) return 'answered';
   const fields = answerFields(question);
   const count = fields.filter(field => answers[field.id]?.trim()).length;
   return count === 0 ? 'unanswered' : count === fields.length ? 'answered' : 'partial';
@@ -398,7 +405,7 @@ function renderChapter(focus = true) {
         ${view.locationShared ? '' : locationControl()}
       </aside>
       <section>
-        <div class="section-head"><p class="eyebrow">${view.assessment ? esc(view.assessment.title) + ' · ' + paperDate(view.assessment.date) : `UNIT ${units[currentChapter]} · CHAPTER ${currentChapter + 1} OF ${view.chapters.length}`}</p>
+        <div class="section-head"><p class="eyebrow">${view.assessment ? esc(view.assessment.title) + (view.assessment.date ? ' · ' + paperDate(view.assessment.date) : '') : `UNIT ${units[currentChapter]} · CHAPTER ${currentChapter + 1} OF ${view.chapters.length}`}</p>
         <h1>${esc(chapter.title)}</h1></div>
         <p class="notice" id="notice" role="status"></p>
         <form id="restore-sign-in" class="panel question restore-sign-in" ${signInRequired ? '' : 'hidden'}>
@@ -432,6 +439,7 @@ function renderChapter(focus = true) {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => flush().catch(() => {}), 180);
   }));
+  main.querySelectorAll('[data-photo]').forEach(input => input.onchange = uploadAnswerPhoto);
   document.getElementById('submit').onclick = submit;
   document.getElementById('restore-sign-in').onsubmit = restoreSignIn;
   bindLocationControl();
@@ -445,7 +453,63 @@ function answerInputs(fields) {
   </label>`).join('')}</div>`;
 }
 
+function photoUrl(question, attempt, student) {
+  const params = new URLSearchParams({ question, attempt });
+  if (student) params.set('student', student);
+  return '/api/answer-photo?' + params;
+}
+
+function writtenQuestionCard(question, number) {
+  const photo = photos.has(question.id);
+  return `<article class="panel question" aria-labelledby="question-${number}">
+    <div class="question-meta"><span>${esc(question.difficulty)}</span><span>${question.marks} marks</span></div>
+    <h2 id="question-${number}">${esc(question.label)}</h2>
+    <p class="written-text">${esc(question.prompt)}</p>
+    <label for="text-${question.id}">Type your answer</label>
+    <textarea id="text-${question.id}" data-answer="${question.id}" rows="5" maxlength="8000">${esc(answers[question.id])}</textarea>
+    <label for="photo-${question.id}">Or upload a photo of your handwritten answer</label>
+    <input id="photo-${question.id}" type="file" accept="image/jpeg,image/png,image/webp" data-photo="${question.id}">
+    <p class="save-status" id="photo-status-${question.id}" role="status">${uploads.has(question.id) ? 'Uploading…' : photo ? 'Photo saved. Choose another file to replace it.' : 'JPG, PNG or WebP, up to 4 MB.'}</p>
+    ${photo ? `<a href="${esc(photoUrl(question.id, view.attemptId))}" target="_blank" rel="noopener">Open saved photo</a>` : ''}
+  </article>`;
+}
+
+async function uploadAnswerPhoto(event) {
+  const input = event.currentTarget;
+  const id = input.dataset.photo;
+  const file = input.files[0];
+  if (!file || uploads.has(id)) return;
+  if (file.size > 4 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    status('Choose a JPG, PNG or WebP file no larger than 4 MB.', 'photo-status-' + id);
+    return;
+  }
+  const attemptId = view.attemptId;
+  uploads.add(id);
+  input.disabled = true;
+  status('Uploading…', 'photo-status-' + id);
+  try {
+    const response = await fetch(photoUrl(id, attemptId), { method: 'PUT', body: file });
+    if (!response.ok) {
+      const problem = await response.json().catch(() => ({}));
+      throw Object.assign(new Error(problem.error || 'Photo upload failed. Choose the file to try again.'), { status: response.status });
+    }
+    if (view.attemptId === attemptId && view.state === 'active') {
+      photos.add(id);
+      uploads.delete(id);
+      renderChapter(false);
+    }
+  } catch (error) {
+    showSignInIfRequired(error);
+    status(error.message, 'photo-status-' + id);
+  } finally {
+    uploads.delete(id);
+    input.value = '';
+    input.disabled = false;
+  }
+}
+
 function questionCard(question, number) {
+  if (question.written) return writtenQuestionCard(question, number);
   if (question.alternatives) {
     return `<article class="panel question" aria-labelledby="question-${number}">
       <div class="question-meta"><span>Choose one</span><span>${question.marks} marks</span></div>
@@ -510,7 +574,8 @@ function showSignInIfRequired(error) {
   if (error.status !== 401 && error.status !== 403) return false;
   signInRequired = true;
   clearTimeout(saveTimer);
-  document.getElementById('restore-sign-in').hidden = false;
+  const form = document.getElementById('restore-sign-in');
+  if (form) form.hidden = false;
   status('Sign in again to resume saving.', 'save-status');
   return true;
 }
@@ -551,6 +616,10 @@ async function restoreSignIn(event) {
 }
 
 async function submit() {
+  if (uploads.size) {
+    status('Wait until your photo finishes uploading before submitting.');
+    return;
+  }
   if (signInRequired) {
     document.getElementById('restore-code').focus();
     return;
@@ -579,7 +648,7 @@ async function submit() {
 }
 
 function disableAnswers(disabled) {
-  main.querySelectorAll('[data-answer]').forEach(input => { input.disabled = disabled; });
+  main.querySelectorAll('[data-answer], [data-photo]').forEach(input => { input.disabled = disabled; });
 }
 
 function updateClock() {
@@ -732,7 +801,88 @@ function unconfirmedCopy() {
   </details>`;
 }
 
+function studentHistory() {
+  if (!view?.history?.length) return '';
+  return `<label class="panel attempt-picker">Review a previous English attempt
+    <select id="student-attempt-history"><option value="">Current result</option>
+      ${view.history.map(item => `<option value="${esc(item.id)}" ${selectedWrittenReview === item.id ? 'selected' : ''}>Attempt ${item.number}</option>`).join('')}
+    </select></label>`;
+}
+
+async function refreshStudentResult(selection = '') {
+  try {
+    const next = await api('attempt' + (selection ? '?review=' + encodeURIComponent(selection) : ''));
+    selectedWrittenReview = selection;
+    if (next.previousReport) { view = next; renderReport(next.previousReport); }
+    else openAttempt(next);
+  } catch (error) { status(error.message, 'review-status'); }
+}
+
+function bindStudentHistory() {
+  const select = document.getElementById('student-attempt-history');
+  if (select) select.onchange = () => refreshStudentResult(select.value);
+}
+
+function writtenReviewQuestion(question, report, examinerData) {
+  const examiner = Boolean(examinerData);
+  const responded = Boolean(question.given || question.photo);
+  const image = question.photo ? photoUrl(question.id, report.id, examinerData?.selectedStudentId) : '';
+  return `<article class="panel question written-review">
+    <div class="question-meta"><span>${esc(question.difficulty)}</span><span>${question.earned ?? 'Pending'} / ${question.marks}</span></div>
+    <h3>${esc(question.label)}</h3>
+    <p class="written-text">${esc(question.prompt)}</p>
+    ${question.given ? `<p class="written-text response-text">${esc(question.given)}</p>` : ''}
+    ${image ? `<a href="${esc(image)}" target="_blank" rel="noopener"><img class="answer-photo" src="${esc(image)}" alt="Handwritten response for ${esc(question.label)}" loading="lazy"></a>` : ''}
+    ${!responded ? '<p>No response submitted.</p>' : ''}
+    ${question.guide ? `<details class="marking-guide"><summary>Answer and marking guide</summary><p>${esc(question.guide)}</p><p lang="ur" dir="rtl">${esc(question.ur)}</p></details>` : ''}
+    ${examiner && responded ? `<fieldset class="written-mark" data-mark="${esc(question.id)}">
+      <legend>Mark ${esc(question.label)}</legend>
+      <label>Marks out of ${question.marks}<input name="points" type="number" min="0" max="${question.marks}" step="1" value="${question.earned ?? ''}" required></label>
+      <label>Feedback<textarea name="feedback" rows="3" maxlength="1500">${esc(question.feedback)}</textarea></label>
+    </fieldset>` : ''}
+    ${!examiner && question.feedback ? `<div class="response-text"><strong>Examiner feedback</strong><p class="written-text">${esc(question.feedback)}</p></div>` : ''}
+  </article>`;
+}
+
+function renderWrittenReport(report, examinerData) {
+  const examiner = Boolean(examinerData);
+  const canMark = examiner && report.chapters.some(chapter => chapter.questions.some(question => question.given || question.photo));
+  const questions = report.chapters.map(chapter => `<section class="review-chapter"><div class="chapter-heading"><h2>${esc(chapter.title)}</h2></div>
+    ${chapter.questions.map(question => writtenReviewQuestion(question, report, examinerData)).join('')}</section>`).join('');
+  show(`<section class="report-head"><div><p class="eyebrow">${examiner ? 'EXAMINER DASHBOARD' : 'TEST COMPLETE'}</p>
+    <h1>${esc(report.assessment.title)}</h1><p>Attempt ${report.number} · ${submittedTime.format(new Date(report.submittedAt))} PKT</p></div>
+    <div class="score">${report.awaitingMarks ? '<span>Awaiting examiner marks</span>' : `<strong>${report.score}<span> / ${report.totalMarks}</span></strong>`}</div></section>
+    ${examiner ? studentPicker(examinerData) + attemptPicker(examinerData.history) + accessCard(examinerData.access, examinerData.identity) : studentHistory()}
+    ${!examiner ? '<button class="secondary" type="button" id="refresh-english">Refresh result</button>' : ''}
+    <p class="notice" id="review-status" role="status"></p>
+    ${canMark ? `<form id="english-marking">${questions}<p>Explain any mark deductions so the student can correct their work.</p>
+      <button class="primary" type="submit">Save marks and feedback</button><p class="notice" id="marking-status" role="status"></p></form>` : questions}
+    ${!examiner && !selectedWrittenReview && !session.legacyStudent ? `<details class="panel question retry-test"><summary>Take another test</summary>${identityForm('Start new attempt')}</details>` : ''}`);
+  if (examiner) { bindStudentPicker(); bindAttemptPicker(); }
+  else {
+    bindStudentHistory();
+    document.getElementById('refresh-english').onclick = () => refreshStudentResult(selectedWrittenReview);
+    if (document.getElementById('student-identity')) bindIdentityForm('retry');
+  }
+  if (canMark) document.getElementById('english-marking').onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type=submit]');
+    button.disabled = true;
+    try {
+      const grades = Object.fromEntries([...form.querySelectorAll('[data-mark]')].map(fieldset => [fieldset.dataset.mark, {
+        points: Number(fieldset.querySelector('[name=points]').value),
+        feedback: fieldset.querySelector('[name=feedback]').value
+      }]));
+      const result = await api('english-marks', 'POST', { studentId: examinerData.selectedStudentId, attemptId: report.id, grades });
+      renderWrittenReport(result.report, examinerData);
+      status('Marks and feedback saved.', 'review-status');
+    } catch (error) { status(error.message, 'marking-status'); button.disabled = false; }
+  };
+}
+
 function renderReport(report, examinerData = null, focus = true) {
+  if (report.assessment?.grading === 'examiner') return renderWrittenReport(report, examinerData);
   const examinerRole = session.role === 'examiner';
   const percentage = Math.round(report.score / report.totalMarks * 100);
   const submission = report.reason === 'time_expired' ? 'Time expired' : 'Submitted by student';
@@ -750,7 +900,8 @@ function renderReport(report, examinerData = null, focus = true) {
       ${Object.entries(labels).map(([key, label]) => `<div class="panel outcome"><span class="badge ${key}">${label}</span><strong>${report[key]}</strong></div>`).join('')}
     </section>
     ${examinerRole ? studentPicker(examinerData) + attemptPicker(examinerData.history) + accessCard(examinerData.access, examinerData.identity) : ''}
-    ${!examinerRole ? unconfirmedCopy() : ''}
+    ${!examinerRole ? unconfirmedCopy() + studentHistory() : ''}
+    <p class="notice" id="review-status" role="status"></p>
     ${!examinerRole ? `<details class="panel question retry-test">
       <summary>Take another test</summary>
       <p>Choose the dated college paper or randomized practice. This attempt stays in the examiner’s history.</p>
@@ -780,8 +931,11 @@ function renderReport(report, examinerData = null, focus = true) {
   if (examinerRole) {
     bindStudentPicker();
     bindAttemptPicker();
-  } else if (session.legacyStudent) bindRegistrationButton();
-  else bindIdentityForm('retry');
+  } else {
+    bindStudentHistory();
+    if (session.legacyStudent) bindRegistrationButton();
+    else bindIdentityForm('retry');
+  }
 }
 
 function reviewQuestion(question, examinerRole) {
@@ -820,5 +974,5 @@ document.addEventListener('visibilitychange', () => {
 });
 
 window.addEventListener('beforeunload', event => {
-  if (view?.state === 'active' && (saving || Object.keys(pending).length)) event.preventDefault();
+  if (view?.state === 'active' && (saving || uploads.size || Object.keys(pending).length)) event.preventDefault();
 });
