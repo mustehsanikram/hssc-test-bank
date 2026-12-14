@@ -77,7 +77,11 @@ Set `MATH_ALLOW_PHONE_ACCESS=1` in the service variables to let students select 
 
 This mode uses the number itself as the credential. Set the variable to `0` after verified delivery is available. The examiner retains access to attempts recorded under mobile sign-in.
 
-## Code delivery
+## Dated college assessment
+
+The 14 December 2026 HSSC-I midterm is an 80-minute, 52-mark assessment. Students select it before starting an attempt. Every question has two OR alternatives, with only the selected alternative graded. Written questions and proofs use structured answer checkpoints, followed by worked feedback in English and Urdu. The paper date identifies the assessment and does not limit when it can be attempted.
+
+Keep the college paper and answer key in the private runtime data directory or in the `MATH_COLLEGE_PAPER_GZIP` service variable as gzip-compressed, base64-encoded JSON. For local runs the data directory accepts `college-paper-2026-12-14.json`. The public repository contains the assessment runner.
 
 Configure `RESEND_API_KEY` and `MATH_FROM_EMAIL` for a sender on a verified Resend domain. Email verification is required for both delivery methods. Without those settings, student registration is unavailable.
 

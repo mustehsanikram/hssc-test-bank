@@ -227,10 +227,11 @@ function openAttempt(next) {
     let number = 0;
     unconfirmedAnswers = view.chapters.flatMap(chapter => chapter.questions.flatMap(question => {
       number++;
-      return question.fields.filter(field => Object.hasOwn(pending, field.id)).map(field =>
+      return answerFields(question).filter(field => Object.hasOwn(pending, field.id)).map(field =>
         `Q${number} · ${field.label}: ${pending[field.id].trim() || '(cleared)'}`);
     })).join('\n');
   }
+  if (next.attemptId !== view?.attemptId) currentChapter = 0;
   view = next;
   if (isFinished(next.state)) {
     clearInterval(clock);
@@ -262,10 +263,10 @@ function openAttempt(next) {
     <section class="panel start">
       <p class="eyebrow">STUDENT</p>
       <h1>Before you begin</h1>
-      <div class="facts"><span><b>90</b> minutes</span><span><b>${session.totalMarks}</b> marks</span><span><b>${session.questionCount}</b> questions</span></div>
+      ${session.assessments?.length ? '<p>Select the college paper or randomized practice below.</p>' : `<div class="facts"><span><b>${session.durationMinutes}</b> minutes</span><span><b>${session.totalMarks}</b> marks</span><span><b>${session.questionCount}</b> questions</span></div>`}
       <ul class="instructions">
         <li>The timer starts after you share your location and start the test. It keeps running if you leave or refresh the page.</li>
-        <li>Choose one option for multiple-choice questions. For written questions, work on paper and enter the requested final values.</li>
+        <li>For the college paper, choose one OR option per question and enter the requested answer steps. For regular practice, choose one option for each multiple-choice question.</li>
         <li>Each written part is marked separately. Enter exact values where requested.</li>
         <li>Answers save as you go. On submission, you can review the worked answers in English and Urdu.</li>
       </ul>
@@ -275,8 +276,17 @@ function openAttempt(next) {
   bindIdentityForm('start');
 }
 
+function paperDate(date) {
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date + 'T00:00:00Z'));
+}
+
 function identityForm(buttonLabel) {
   return `<form id="student-identity" class="identity-form">
+    ${session.assessments?.length ? `<label for="assessment">Assessment</label>
+    <select id="assessment" name="assessmentId">
+      ${session.assessments.map(assessment => `<option value="${esc(assessment.id)}">${esc(assessment.title)} · ${paperDate(assessment.date)} · ${assessment.durationMinutes} min · ${assessment.totalMarks} marks</option>`).join('')}
+      <option value="">Randomized practice · ${session.durationMinutes} min · ${session.totalMarks} marks</option>
+    </select>` : ''}
     <label for="student-name">Student name</label>
     <input id="student-name" name="studentName" type="text" maxlength="100" required autocomplete="off">
     <label for="guardian-name">Father’s or guardian’s name</label>
@@ -292,7 +302,7 @@ function bindIdentityForm(route) {
     event.preventDefault();
     const form = event.currentTarget;
     const button = form.querySelector('button');
-    if (route === 'retry' && !window.confirm('Start a different test now? The 90-minute timer will begin immediately.')) return;
+    if (route === 'retry' && !window.confirm('Start the selected test now? Its timer begins after location is shared.')) return;
     button.disabled = true;
     status('', 'identity-error');
     const identity = Object.fromEntries(new FormData(form));
@@ -359,9 +369,16 @@ function bindLocationControl() {
   };
 }
 
+function answerFields(question) {
+  return question.alternatives
+    ? question.alternatives.find(option => option.value === answers[question.id])?.fields ?? []
+    : question.fields;
+}
+
 function stateFor(question) {
-  const count = question.fields.filter(field => answers[field.id]?.trim()).length;
-  return count === 0 ? 'unanswered' : count === question.fields.length ? 'answered' : 'partial';
+  const fields = answerFields(question);
+  const count = fields.filter(field => answers[field.id]?.trim()).length;
+  return count === 0 ? 'unanswered' : count === fields.length ? 'answered' : 'partial';
 }
 
 function renderChapter(focus = true) {
@@ -374,14 +391,14 @@ function renderChapter(focus = true) {
         <p class="progress" id="progress"></p>
         <nav aria-label="Chapters">${view.chapters.map((item, i) => `
           <button class="chapter-link" data-chapter="${i}" ${i === currentChapter ? 'aria-current="step"' : ''}>
-            <span>Unit ${units[i]}</span>${esc(item.title)}
+            ${view.assessment ? '' : `<span>Unit ${units[i]}</span>`}${esc(item.title)}
           </button>`).join('')}</nav>
         <button class="primary submit" id="submit">Submit test</button>
         <p id="save-status" class="save-status" role="status">${Object.keys(pending).length || saving ? 'Saving…' : 'Answers saved'}</p>
         ${view.locationShared ? '' : locationControl()}
       </aside>
       <section>
-        <div class="section-head"><p class="eyebrow">UNIT ${units[currentChapter]} · CHAPTER ${currentChapter + 1} OF ${view.chapters.length}</p>
+        <div class="section-head"><p class="eyebrow">${view.assessment ? esc(view.assessment.title) + ' · ' + paperDate(view.assessment.date) : `UNIT ${units[currentChapter]} · CHAPTER ${currentChapter + 1} OF ${view.chapters.length}`}</p>
         <h1>${esc(chapter.title)}</h1></div>
         <p class="notice" id="notice" role="status"></p>
         <form id="restore-sign-in" class="panel question restore-sign-in" ${signInRequired ? '' : 'hidden'}>
@@ -406,7 +423,10 @@ function renderChapter(focus = true) {
     const field = event.currentTarget;
     answers[field.dataset.answer] = field.value;
     pending[field.dataset.answer] = field.value;
-    updateProgress();
+    if (field.dataset.paperChoice) {
+      renderChapter(false);
+      document.getElementById(field.id)?.focus({ preventScroll: true });
+    } else updateProgress();
     if (signInRequired) return;
     status('Saving…', 'save-status');
     clearTimeout(saveTimer);
@@ -419,7 +439,24 @@ function renderChapter(focus = true) {
   updateClock();
 }
 
+function answerInputs(fields) {
+  return `<div class="answer-parts">${fields.map(field => `<label>${esc(field.label)}
+    <input type="text" data-answer="${field.id}" value="${esc(answers[field.id])}" maxlength="200" autocomplete="off" spellcheck="false">
+  </label>`).join('')}</div>`;
+}
+
 function questionCard(question, number) {
+  if (question.alternatives) {
+    return `<article class="panel question" aria-labelledby="question-${number}">
+      <div class="question-meta"><span>Choose one</span><span>${question.marks} marks</span></div>
+      <h2 id="question-${number}">${esc(question.label)}</h2>
+      <div class="paper-choices" role="radiogroup" aria-labelledby="question-${number}">${question.alternatives.map(option => `<label class="option">
+        <input type="radio" id="${question.id}-${option.value}" name="${question.id}" data-answer="${question.id}" data-paper-choice="true" value="${option.value}" ${answers[question.id] === option.value ? 'checked' : ''}>
+        <span><strong>Option ${option.value}</strong> · ${esc(option.prompt)}</span>
+      </label>`).join('')}</div>
+      ${answerInputs(answerFields(question))}
+    </article>`;
+  }
   const points = question.fields.reduce((sum, field) => sum + field.marks, 0);
   return `<article class="panel question" aria-labelledby="question-${number}">
     <div class="question-meta"><span>QUESTION ${String(number).padStart(2, '0')} · ${esc(question.difficulty)}</span><span>${points} ${points === 1 ? 'mark' : 'marks'}</span></div>
@@ -428,10 +465,7 @@ function questionCard(question, number) {
       ${question.options.map((option, i) => `<label class="option">
         <input type="radio" data-answer="${question.fields[0].id}" name="${question.fields[0].id}" value="${esc(option)}" ${answers[question.fields[0].id] === option ? 'checked' : ''}>
         <span class="letter" aria-hidden="true">${'ABCD'[i]}</span><span>${esc(option)}</span>
-      </label>`).join('')}</div>` : `<div class="answer-parts">
-      ${question.fields.map(field => `<label>${esc(field.label)}
-        <input type="text" data-answer="${field.id}" value="${esc(answers[field.id])}" maxlength="200" autocomplete="off" spellcheck="false">
-      </label>`).join('')}</div>`}
+      </label>`).join('')}</div>` : answerInputs(question.fields)}
   </article>`;
 }
 
@@ -526,7 +560,7 @@ async function submit() {
     document.getElementById('share-location')?.focus();
     return;
   }
-  const confirmBlank = !Object.values(answers).some(answer => answer.trim());
+  const confirmBlank = !view.chapters.some(chapter => chapter.questions.some(question => stateFor(question) !== 'unanswered'));
   const message = confirmBlank
     ? 'This tab shows no answers. If your answers are in another tab, cancel and return there. Submit a blank test anyway?'
     : 'Submit your test now? You will be able to review your answers after submission.';
@@ -706,7 +740,8 @@ function renderReport(report, examinerData = null, focus = true) {
     <section class="report-head">
       <div>
         <p class="eyebrow">${examinerRole ? 'EXAMINER DASHBOARD' : 'TEST COMPLETE'}</p>
-        <h1>Mathematics test results</h1>
+        <h1>${report.assessment ? esc(report.assessment.title) : 'Mathematics test results'}</h1>
+        ${report.assessment ? `<p>Paper date · ${paperDate(report.assessment.date)}</p>` : ''}
         <p>Attempt ${report.number} · ${submission} · ${submittedTime.format(new Date(report.submittedAt))} PKT</p>
       </div>
       <div class="score"><strong>${report.score}<span> / ${report.totalMarks}</span></strong><span>${percentage}% overall</span></div>
@@ -718,7 +753,7 @@ function renderReport(report, examinerData = null, focus = true) {
     ${!examinerRole ? unconfirmedCopy() : ''}
     ${!examinerRole ? `<details class="panel question retry-test">
       <summary>Take another test</summary>
-      <p>A new paper will use the same five chapters and difficulty levels. This attempt stays in the examiner’s history.</p>
+      <p>Choose the dated college paper or randomized practice. This attempt stays in the examiner’s history.</p>
       ${session.legacyStudent ? legacyRegistration() : identityForm('Start new attempt')}
     </details>` : ''}
     <div class="review-head">
@@ -732,7 +767,7 @@ function renderReport(report, examinerData = null, focus = true) {
       const earned = chapter.questions.reduce((sum, question) => sum + question.earned, 0);
       const marks = chapter.questions.reduce((sum, question) => sum + question.marks, 0);
       return `<section class="review-chapter">
-        <div class="chapter-heading"><h3><small>UNIT ${units[i]}</small>${esc(chapter.title)}</h3><strong>${earned} / ${marks}</strong></div>
+        <div class="chapter-heading"><h3>${report.assessment ? '' : `<small>UNIT ${units[i]}</small>`}${esc(chapter.title)}</h3><strong>${earned} / ${marks}</strong></div>
         ${visible.length ? visible.map(question => reviewQuestion(question, examinerRole)).join('') : '<p class="empty">No questions match this filter in this chapter.</p>'}
       </section>`;
     }).join('')}`);
@@ -751,9 +786,10 @@ function renderReport(report, examinerData = null, focus = true) {
 
 function reviewQuestion(question, examinerRole) {
   return `<details class="panel review-question">
-    <summary><span class="question-number">Q${question.number}</span><span class="review-prompt">${esc(question.prompt)}</span>
+    <summary><span class="question-number">${esc(question.label ?? 'Q' + question.number)}</span><span class="review-prompt">${esc(question.prompt)}</span>
       <span class="badge ${question.status}">${labels[question.status]}</span><strong>${question.earned}/${question.marks}</strong>
     </summary>
+    ${question.choice ? `<p class="review-options">Answered option ${esc(question.choice)}</p>` : ''}
     ${question.options ? `<p class="review-options">Options · ${question.options.map(esc).join(' · ')}</p>` : ''}
     ${question.parts.map(part => {
       const feedback = {
@@ -766,11 +802,14 @@ function reviewQuestion(question, examinerRole) {
         <dl class="given"><div><dt>${examinerRole ? 'Student answer' : 'Your answer'}</dt><dd>${part.given ? esc(part.given) : 'Blank'}</dd></div>
           <div><dt>Correct answer</dt><dd>${esc(part.expected)}</dd></div></dl>
         <div class="explanations">
-          <div><strong>English</strong><p>${feedback[0]} ${esc(part.en)}</p></div>
-          <div lang="ur" dir="rtl"><strong>اردو</strong><p>${feedback[1]} ${esc(part.ur)}</p></div>
+          <div><strong>English</strong><p>${feedback[0]} ${esc(part.status !== 'correct' ? part.fixEn ?? part.en : part.en)}</p></div>
+          <div lang="ur" dir="rtl"><strong>اردو</strong><p>${feedback[1]} ${esc(part.status !== 'correct' ? part.fixUr ?? part.ur : part.ur)}</p></div>
         </div>
       </div>`;
     }).join('')}
+    ${question.solutions?.map(solution => `<div class="review-part"><h4>Worked solution · Option ${esc(solution.value)}</h4>
+      <p>${esc(solution.prompt)}</p><div class="explanations"><div lang="en"><p>${esc(solution.en)}</p></div>
+      <div lang="ur" dir="rtl"><p>${esc(solution.ur)}</p></div></div></div>`).join('') ?? ''}
   </details>`;
 }
 

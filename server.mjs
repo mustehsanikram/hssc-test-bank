@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { isIP } from 'node:net';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync as readPaperArchive } from 'node:zlib';
 import { createStudentAccounts } from './student-accounts.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -11,6 +12,11 @@ const data = resolve(process.env.MATH_DATA_DIR || process.env.RAILWAY_VOLUME_MOU
 const legacyStudentId = 'legacy';
 const exam = JSON.parse(readFileSync(join(root, 'exam.json'), 'utf8'));
 const variants = JSON.parse(readFileSync(join(root, 'variants.json'), 'utf8'));
+const collegeFile = join(data, 'college-paper-2026-12-14.json');
+const collegePaper = process.env.MATH_COLLEGE_PAPER_GZIP
+  ? JSON.parse(readPaperArchive(Buffer.from(process.env.MATH_COLLEGE_PAPER_GZIP, 'base64')).toString('utf8'))
+  : readRecord(collegeFile);
+const { chapters: collegeChapters, ...collegeAssessment } = collegePaper ?? {};
 const questions = exam.flatMap(chapter => chapter.questions);
 const totalMarks = questions.flatMap(question => question.fields).reduce((sum, field) => sum + field.marks, 0);
 const durationMinutes = 90;
@@ -172,9 +178,9 @@ function readIdentity(input) {
   return validName(studentName) && validName(guardianName) ? { studentName, guardianName } : null;
 }
 
-function newAttempt(now, identity, location, previous) {
-  const priorPaper = previous ? previous.paper ?? exam : null;
-  const paper = exam.map(({ title, questions }, chapterIndex) => {
+function newAttempt(now, identity, location, previous, assessment) {
+  const priorPaper = previous && !previous.assessment ? previous.paper ?? exam : null;
+  const paper = assessment ? collegeChapters : exam.map(({ title, questions }, chapterIndex) => {
     const alternatives = variants[chapterIndex].questions;
     const selected = questions.map((question, slot) => randomInt(2) ? alternatives[slot] : question);
     if (priorPaper && selected.every((question, slot) =>
@@ -186,8 +192,8 @@ function newAttempt(now, identity, location, previous) {
   });
   return {
     id: randomUUID(), number: previous ? (previous.number ?? 1) + 1 : 1,
-    startedAt: now.toISOString(), deadline: new Date(now.getTime() + durationMinutes * 60_000).toISOString(),
-    identity, paper, location: { ...location, at: now.toISOString() }, answers: {}
+    startedAt: now.toISOString(), deadline: new Date(now.getTime() + (assessment?.durationMinutes ?? durationMinutes) * 60_000).toISOString(),
+    identity, paper, assessment, location: { ...location, at: now.toISOString() }, answers: {}
   };
 }
 
@@ -213,19 +219,26 @@ function attemptState(attempt) {
   return attempt.closedAt ? 'closed' : 'active';
 }
 
+function publicFields(fields) {
+  return fields.map(({ id, label, marks }) => ({ id, label, marks }));
+}
+
 function studentView(store, attempt) {
   return {
     state: attemptState(attempt),
     attemptId: attempt?.id ?? null,
+    assessment: attempt?.assessment,
     serverNow: new Date(),
     deadline: attempt?.deadline,
     locationShared: attempt && !hasEnded(attempt) ? Boolean(accessFor(store, attempt)?.location) : undefined,
     answers: attempt && !hasEnded(attempt) ? attempt.answers : undefined,
     chapters: attempt && !hasEnded(attempt) ? (attempt.paper ?? exam).map(({ title, questions }) => ({
       title,
-      questions: questions.map(({ prompt, options, fields }, slot) => ({
-        prompt, options, difficulty: difficulties[slot], fields: fields.map(({ id, label, marks }) => ({ id, label, marks }))
-      }))
+      questions: questions.map(({ id, label, marks, alternatives, prompt, options, fields }, slot) => alternatives ? {
+        id, label, marks, alternatives: alternatives.map(alternative => ({
+          value: alternative.value, prompt: alternative.prompt, fields: publicFields(alternative.fields)
+        }))
+      } : { prompt, options, difficulty: difficulties[slot], fields: publicFields(fields) })
     })) : undefined,
     report: attempt?.submittedAt ? report(attempt) : undefined
   };
@@ -249,6 +262,12 @@ function equivalent(given, expected) {
   const normalizedGiven = normalize(given);
   const normalizedExpected = normalize(expected);
   if (normalizedGiven === normalizedExpected) return true;
+  if (normalizedExpected.includes(',')) {
+    const components = value => value.replace(/^\[(.*)\]$/, '$1').split(',');
+    const entries = components(normalizedGiven);
+    const targets = components(normalizedExpected);
+    return entries.length === targets.length && targets.every((target, index) => equivalent(entries[index], target));
+  }
   const actual = rational(normalizedGiven);
   const target = rational(normalizedExpected);
   return actual && target && actual[0] * target[1] === target[0] * actual[1];
@@ -258,17 +277,22 @@ function report(attempt) {
   let number = 0;
   const chapters = (attempt.paper ?? exam).map(({ title, questions }) => ({
     title,
-    questions: questions.map(({ prompt, options, fields }, slot) => {
-      const parts = fields.map(({ id, label, expected, accept, marks, en, ur }) => {
+    questions: questions.map((question, slot) => {
+      const { id, label, alternatives, options } = question;
+      const choice = alternatives?.find(option => option.value === attempt.answers[id]);
+      const fields = alternatives ? choice?.fields ?? [] : question.fields;
+      const parts = fields.map(({ id, label, expected, accept, marks, en, ur, fixEn, fixUr }) => {
         const given = attempt.answers[id] ?? '';
         const status = !given ? 'incomplete' : accept.some(answer => equivalent(given, answer)) ? 'correct' : 'wrong';
-        return { label, given, expected, marks, en, ur, status, earned: status === 'correct' ? marks : 0 };
+        return { label, given, expected, marks, en, ur, fixEn, fixUr, status, earned: status === 'correct' ? marks : 0 };
       });
-      const status = parts.some(part => part.status === 'incomplete') ? 'incomplete' :
+      const status = !parts.length || parts.some(part => part.status === 'incomplete') ? 'incomplete' :
         parts.every(part => part.status === 'correct') ? 'correct' : 'wrong';
       return {
-        number: ++number, prompt, options, status, parts, difficulty: difficulties[slot],
-        marks: parts.reduce((sum, part) => sum + part.marks, 0),
+        number: ++number, label, prompt: alternatives ? choice?.prompt ?? 'No OR option selected' : question.prompt,
+        choice: choice?.value, options, status, parts, difficulty: alternatives ? undefined : difficulties[slot],
+        solutions: alternatives?.map(({ value, prompt, en, ur }) => ({ value, prompt, en, ur })),
+        marks: question.marks ?? parts.reduce((sum, part) => sum + part.marks, 0),
         earned: parts.reduce((sum, part) => sum + part.earned, 0)
       };
     })
@@ -276,7 +300,8 @@ function report(attempt) {
   const scored = chapters.flatMap(chapter => chapter.questions);
   return {
     number: attempt.number ?? 1, startedAt: attempt.startedAt, submittedAt: attempt.submittedAt, reason: attempt.reason,
-    score: scored.reduce((sum, question) => sum + question.earned, 0), totalMarks,
+    assessment: attempt.assessment,
+    score: scored.reduce((sum, question) => sum + question.earned, 0), totalMarks: attempt.assessment?.totalMarks ?? totalMarks,
     correct: scored.filter(question => question.status === 'correct').length,
     wrong: scored.filter(question => question.status === 'wrong').length,
     incomplete: scored.filter(question => question.status === 'incomplete').length,
@@ -353,7 +378,7 @@ const server = createServer(async (request, response) => {
     if (route === 'GET /api/session') {
       return json(response, { role, legacyStudent: auth?.studentId === legacyStudentId,
         mobileSignInCountry: auth?.phoneStudent ? auth.country : undefined,
-        registration: studentAccounts.publicOptions, durationMinutes, totalMarks, questionCount: questions.length,
+        registration: studentAccounts.publicOptions, assessments: collegePaper ? [collegeAssessment] : [], durationMinutes, totalMarks, questionCount: questions.length,
         chapters: exam.map(chapter => chapter.title) });
     }
     if (route === 'POST /api/register' || route === 'POST /api/verify-email') {
@@ -427,7 +452,11 @@ const server = createServer(async (request, response) => {
       if (!identity) return json(response, { error: 'Enter the student’s name and their father’s or guardian’s name.' }, 400);
       const location = readLocation(input.location);
       if (!location) return json(response, { error: 'Share your approximate location before starting the test.' }, 422);
-      const attempt = changeAttempt(store, (previous, now) => newAttempt(now, identity, location, previous), retry);
+      if (input.assessmentId && input.assessmentId !== collegeAssessment.id) {
+        return json(response, { error: 'Choose an available assessment.' }, 400);
+      }
+      const assessment = collegePaper && input.assessmentId === collegeAssessment.id ? collegeAssessment : undefined;
+      const attempt = changeAttempt(store, (previous, now) => newAttempt(now, identity, location, previous, assessment), retry);
       recordAccess(store, request, attempt);
       return json(response, studentView(store, attempt));
     }
@@ -437,10 +466,16 @@ const server = createServer(async (request, response) => {
       if ((attemptId ?? null) !== (current?.id ?? null)) {
         return json(response, { error: 'These answers belong to another attempt. Return to that tab before making changes.' }, 409);
       }
-      const validFields = new Set((current?.paper ?? exam).flatMap(chapter =>
-        chapter.questions.flatMap(question => question.fields.map(field => field.id))));
+      const validFields = new Map();
+      for (const question of (current?.paper ?? exam).flatMap(chapter => chapter.questions)) {
+        if (question.alternatives) {
+          validFields.set(question.id, new Set(question.alternatives.map(option => option.value)));
+          for (const option of question.alternatives) for (const field of option.fields) validFields.set(field.id, null);
+        } else for (const field of question.fields) validFields.set(field.id, null);
+      }
       if (!values || typeof values !== 'object' || Array.isArray(values) || Object.entries(values).some(
-        ([id, value]) => !validFields.has(id) || typeof value !== 'string' || value.length > 200
+        ([id, value]) => !validFields.has(id) || typeof value !== 'string' || value.length > 200 ||
+          (validFields.get(id) && !validFields.get(id).has(value))
       )) return json(response, { error: 'One or more answers are invalid.' }, 400);
       const attempt = changeAttempt(store, attempt => {
         if (!attempt || hasEnded(attempt)) return attempt;
@@ -468,7 +503,11 @@ const server = createServer(async (request, response) => {
           locationRequired = true;
           return attempt;
         }
-        if (!Object.keys(attempt.answers).length && confirmBlank !== true) {
+        const answered = (attempt.paper ?? exam).some(chapter => chapter.questions.some(question => {
+          const fields = question.alternatives ? question.alternatives.find(option => option.value === attempt.answers[question.id])?.fields : question.fields;
+          return fields?.some(field => Boolean(attempt.answers[field.id]));
+        }));
+        if (!answered && confirmBlank !== true) {
           blankNeedsConfirmation = true;
           return attempt;
         }
