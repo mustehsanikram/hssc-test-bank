@@ -57,7 +57,7 @@ Keep the examiner code private and select **Examiner** on the sign-in screen to 
 
 ## Taking and marking the test
 
-After signing in, students choose Mathematics or English to see the units or syllabus, the available paper and its time limit and marks. Mathematics offers randomized practice and the dated college paper when configured. English offers the send-up practice paper when configured. Students can make the same subject choice when starting another attempt from their results.
+After signing in, students choose Mathematics, English or Computer Science to see the units or syllabus, the available paper and its time limit and marks. Mathematics offers randomized practice and the dated college paper when configured. English offers the send-up practice paper when configured. Students can make the same subject choice when starting another attempt from their results.
 
 - Before each attempt, the student enters their name and their father’s or guardian’s name and allows the browser to share their approximate location. The timer starts only after the server saves that location.
 - Each chapter has four questions ordered Easy, Moderate, Challenging and Toughest. A retake draws a new paper and changes at least one question in each chapter. The student starts the next paper from their results page.
@@ -78,6 +78,14 @@ For access from separate devices, run one hosted instance behind HTTPS with pers
 Set `MATH_ALLOW_PHONE_ACCESS=1` in the service variables to let students select their country and use their own mobile number to sign in. The server normalizes local and international formats to the same account. The examiner sees only the country and final four digits of the mobile number in the account selector. Location and name entry are still required to start an attempt.
 
 This mode uses the number itself as the credential. Set the variable to `0` after verified delivery is available. The examiner retains access to attempts recorded under mobile sign-in.
+
+## Computer Science practice
+
+The 90-minute, 60-mark paper covers Units 1–3, Computer Systems, Computational Thinking & Algorithms, and Programming Fundamentals. Ten questions progress from Easy to Toughest. Students trace algorithms, justify decisions, debug code and write a required Python program with test cases. Each slot has three variants and changes from the student's previous Computer Science attempt, including after switching subjects.
+
+Students can type code or upload a photo of handwritten work. The examiner marks the answers and can distinguish incorrect work from incomplete work, with an explanation for every deduction. Students see worked answers, a brief Urdu explanation and any examiner feedback. Python answers are reviewed by the examiner.
+
+Keep the question bank private. Set `COMPUTER_SCIENCE_PAPER_GZIP` to gzip-compressed, base64-encoded JSON in Railway or place `computer-science-units-1-3.json` in the private data directory for local use.
 
 ## Interactive English assessment
 

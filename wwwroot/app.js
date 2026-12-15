@@ -284,6 +284,12 @@ const englishSyllabus = [
   ['Section C · Writing', 'Letter, application, report and paragraph.']
 ];
 
+const computerScienceSyllabus = [
+  ['Unit 1 · Computer Systems', 'Data representation, analog and digital signals, logic gates, the software development life cycle, network topologies and cybersecurity.'],
+  ['Unit 2 · Computational Thinking & Algorithms', 'Computational artifacts and common computing algorithms.'],
+  ['Unit 3 · Programming Fundamentals', 'Python programs and IDEs, Turtle graphics, libraries, variables, input and output, operators, loops, lists, functions and debugging.']
+];
+
 function subjectPapers(subject) {
   const options = session.assessments.filter(paper => paper.subject === subject);
   if (subject === 'mathematics') options.unshift({
@@ -295,11 +301,15 @@ function subjectPapers(subject) {
 
 function syllabusDetails(subject, paper) {
   const math = subject === 'mathematics';
-  const topics = math ? session.chapters.map((name, i) => [`Unit ${units[i]}`, name]) : englishSyllabus;
+  const computing = subject === 'computer-science';
+  const topics = math ? session.chapters.map((name, i) => [`Unit ${units[i]}`, name]) :
+    computing ? computerScienceSyllabus : englishSyllabus;
+  const syllabusTitle = math ? 'Mathematics units' : computing ? 'Computer Science units' : 'English send-up syllabus';
   const format = math
     ? (paper.date ? 'Section B has seven 4-mark questions. Section C has three 8-mark questions. Choose one OR option per question.' :
       'The practice paper draws questions from all five units, progressing from easy to toughest within each unit.')
-    : 'Type your answers or upload photos of your handwritten work. Marks and feedback appear after the examiner reviews your test.';
+    : computing ? 'Questions progress from easy to toughest and end with a required Python program. Type your code in the test or upload a photo of your handwritten solution. The examiner marks your work.' :
+      'Type your answers or upload photos of your handwritten work. Marks and feedback appear after the examiner reviews your test.';
   return `<h2>${esc(paper.title)}</h2>
     <div class="facts">
       ${paper.date ? `<span>${paperDate(paper.date)}</span>` : ''}
@@ -307,7 +317,7 @@ function syllabusDetails(subject, paper) {
       <span><b>${esc(paper.totalMarks)}</b> marks</span>
       <span><b>${esc(paper.questionCount)}</b> questions</span>
     </div>
-    <h3>${math ? 'Mathematics units' : 'English send-up syllabus'}</h3>
+    <h3>${syllabusTitle}</h3>
     <dl class="syllabus-topics">${topics.map(([label, description]) =>
       `<div><dt>${esc(label)}</dt><dd>${esc(description)}</dd></div>`).join('')}</dl>
     <p>${format}</p>`;
@@ -319,6 +329,7 @@ function identityForm(buttonLabel) {
       <legend>Subject</legend>
       <label class="option"><input type="radio" name="subject" value="mathematics" required> Mathematics</label>
       <label class="option"><input type="radio" name="subject" value="english"> English</label>
+      <label class="option"><input type="radio" name="subject" value="computer-science"> Computer Science</label>
     </fieldset>
     <div id="assessment-choice" hidden>
       <label for="assessment">Assessment</label>
@@ -349,7 +360,7 @@ function bindIdentityForm(route) {
   const updateDetails = () => {
     const paper = options.find(option => option.id === assessment.value);
     syllabus.hidden = false;
-    syllabus.innerHTML = paper ? syllabusDetails(form.elements.subject.value, paper) : '<p>No English assessment is currently available.</p>';
+    syllabus.innerHTML = paper ? syllabusDetails(form.elements.subject.value, paper) : '<p>No assessment for this subject is currently available.</p>';
     identityFields.hidden = identityFields.disabled = !paper;
   };
   subjectPicker.onchange = () => {
@@ -524,8 +535,8 @@ function writtenQuestionCard(question, number) {
     <div class="question-meta"><span>${esc(question.difficulty)}</span><span>${question.marks} marks</span></div>
     <h2 id="question-${number}">${esc(question.label)}</h2>
     <p class="written-text">${esc(question.prompt)}</p>
-    <label for="text-${question.id}">Type your answer</label>
-    <textarea id="text-${question.id}" data-answer="${question.id}" rows="5" maxlength="8000">${esc(answers[question.id])}</textarea>
+    <label for="text-${question.id}">${question.kind === 'python' ? 'Enter your Python code and test results' : 'Type your answer'}</label>
+    <textarea id="text-${question.id}" data-answer="${question.id}" ${question.kind === 'python' ? 'class="code-answer" rows="12" spellcheck="false" autocapitalize="off"' : 'rows="5"'} maxlength="8000">${esc(answers[question.id])}</textarea>
     <label for="photo-${question.id}">Or upload a photo of your handwritten answer</label>
     <input id="photo-${question.id}" type="file" accept="image/jpeg,image/png,image/webp" data-photo="${question.id}">
     <p class="save-status" id="photo-status-${question.id}" role="status">${uploads.has(question.id) ? 'Uploading…' : photo ? 'Photo saved. Choose another file to replace it.' : 'JPG, PNG or WebP, up to 4 MB.'}</p>
@@ -862,9 +873,9 @@ function unconfirmedCopy() {
 
 function studentHistory() {
   if (!view?.history?.length) return '';
-  return `<label class="panel attempt-picker">Review a previous English attempt
+  return `<label class="panel attempt-picker">Review a previous written attempt
     <select id="student-attempt-history"><option value="">Current result</option>
-      ${view.history.map(item => `<option value="${esc(item.id)}" ${selectedWrittenReview === item.id ? 'selected' : ''}>Attempt ${item.number}</option>`).join('')}
+      ${view.history.map(item => `<option value="${esc(item.id)}" ${selectedWrittenReview === item.id ? 'selected' : ''}>Attempt ${item.number} · ${esc(item.title)}</option>`).join('')}
     </select></label>`;
 }
 
@@ -890,14 +901,21 @@ function writtenReviewQuestion(question, report, examinerData) {
     <div class="question-meta"><span>${esc(question.difficulty)}</span><span>${question.earned ?? 'Pending'} / ${question.marks}</span></div>
     <h3>${esc(question.label)}</h3>
     <p class="written-text">${esc(question.prompt)}</p>
-    ${question.given ? `<p class="written-text response-text">${esc(question.given)}</p>` : ''}
+    ${!examiner && labels[question.status] ? `<span class="badge ${question.status}">${labels[question.status]}</span>` : ''}
+    ${question.given ? `<p class="written-text response-text${question.kind === 'python' ? ' code-answer' : ''}">${esc(question.given)}</p>` : ''}
     ${image ? `<a href="${esc(image)}" target="_blank" rel="noopener"><img class="answer-photo" src="${esc(image)}" alt="Handwritten response for ${esc(question.label)}" loading="lazy"></a>` : ''}
     ${!responded ? '<p>No response submitted.</p>' : ''}
-    ${question.guide ? `<details class="marking-guide"><summary>Answer and marking guide</summary><p>${esc(question.guide)}</p><p lang="ur" dir="rtl">${esc(question.ur)}</p></details>` : ''}
+    ${question.guide ? `<details class="marking-guide"><summary>Answer and marking guide</summary><p class="written-text${question.kind === 'python' ? ' code-answer' : ''}">${esc(question.guide)}</p><p lang="ur" dir="rtl">${esc(question.ur)}</p></details>` : ''}
     ${examiner && responded ? `<fieldset class="written-mark" data-mark="${esc(question.id)}">
       <legend>Mark ${esc(question.label)}</legend>
       <label>Marks out of ${question.marks}<input name="points" type="number" min="0" max="${question.marks}" step="1" value="${question.earned ?? ''}" required></label>
-      <label>Feedback<textarea name="feedback" rows="3" maxlength="1500">${esc(question.feedback)}</textarea></label>
+      <label>Outcome if marks were deducted
+        <select name="outcome">
+          <option value="wrong">Incorrect</option>
+          <option value="incomplete" ${question.status === 'incomplete' ? 'selected' : ''}>Incomplete</option>
+        </select>
+      </label>
+      <label>Feedback<textarea name="feedback" rows="3" maxlength="1500" placeholder="Explain which steps were wrong or missing and how to fix them.">${esc(question.feedback)}</textarea></label>
     </fieldset>` : ''}
     ${!examiner && question.feedback ? `<div class="response-text"><strong>Examiner feedback</strong><p class="written-text">${esc(question.feedback)}</p></div>` : ''}
   </article>`;
@@ -912,18 +930,18 @@ function renderWrittenReport(report, examinerData) {
     <h1>${esc(report.assessment.title)}</h1><p>Attempt ${report.number} · ${submittedTime.format(new Date(report.submittedAt))} PKT</p></div>
     <div class="score">${report.awaitingMarks ? '<span>Awaiting examiner marks</span>' : `<strong>${report.score}<span> / ${report.totalMarks}</span></strong>`}</div></section>
     ${examiner ? studentPicker(examinerData) + attemptPicker(examinerData.history) + accessCard(examinerData.access, examinerData.identity) : studentHistory()}
-    ${!examiner ? '<button class="secondary" type="button" id="refresh-english">Refresh result</button>' : ''}
+    ${!examiner ? '<button class="secondary" type="button" id="refresh-written">Refresh result</button>' : ''}
     <p class="notice" id="review-status" role="status"></p>
-    ${canMark ? `<form id="english-marking">${questions}<p>Explain any mark deductions so the student can correct their work.</p>
+    ${canMark ? `<form id="written-marking">${questions}<p>For any deduction, explain the error or omitted step and how to correct it.</p>
       <button class="primary" type="submit">Save marks and feedback</button><p class="notice" id="marking-status" role="status"></p></form>` : questions}
     ${!examiner && !selectedWrittenReview && !session.legacyStudent ? `<details class="panel question retry-test"><summary>Take another test</summary>${identityForm('Start new attempt')}</details>` : ''}`);
   if (examiner) { bindStudentPicker(); bindAttemptPicker(); }
   else {
     bindStudentHistory();
-    document.getElementById('refresh-english').onclick = () => refreshStudentResult(selectedWrittenReview);
+    document.getElementById('refresh-written').onclick = () => refreshStudentResult(selectedWrittenReview);
     if (document.getElementById('student-identity')) bindIdentityForm('retry');
   }
-  if (canMark) document.getElementById('english-marking').onsubmit = async event => {
+  if (canMark) document.getElementById('written-marking').onsubmit = async event => {
     event.preventDefault();
     const form = event.currentTarget;
     const button = form.querySelector('button[type=submit]');
@@ -931,9 +949,10 @@ function renderWrittenReport(report, examinerData) {
     try {
       const grades = Object.fromEntries([...form.querySelectorAll('[data-mark]')].map(fieldset => [fieldset.dataset.mark, {
         points: Number(fieldset.querySelector('[name=points]').value),
-        feedback: fieldset.querySelector('[name=feedback]').value
+        feedback: fieldset.querySelector('[name=feedback]').value,
+        outcome: fieldset.querySelector('[name=outcome]').value
       }]));
-      const result = await api('english-marks', 'POST', { studentId: examinerData.selectedStudentId, attemptId: report.id, grades });
+      const result = await api('written-marks', 'POST', { studentId: examinerData.selectedStudentId, attemptId: report.id, grades });
       renderWrittenReport(result.report, examinerData);
       status('Marks and feedback saved.', 'review-status');
     } catch (error) { status(error.message, 'marking-status'); button.disabled = false; }
