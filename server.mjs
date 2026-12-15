@@ -19,7 +19,10 @@ const collegePaper = process.env.MATH_COLLEGE_PAPER_GZIP
 const englishPaper = process.env.ENGLISH_SENDUP_PAPER_GZIP
   ? JSON.parse(readPaperArchive(Buffer.from(process.env.ENGLISH_SENDUP_PAPER_GZIP, 'base64')).toString('utf8'))
   : readRecord(join(data, 'english-send-up-2026.json'));
-const papers = [collegePaper, englishPaper].filter(Boolean);
+const computerSciencePaper = process.env.COMPUTER_SCIENCE_PAPER_GZIP
+  ? JSON.parse(readPaperArchive(Buffer.from(process.env.COMPUTER_SCIENCE_PAPER_GZIP, 'base64')).toString('utf8'))
+  : readRecord(join(data, 'computer-science-units-1-3.json'));
+const papers = [collegePaper, englishPaper, computerSciencePaper].filter(Boolean);
 const questions = exam.flatMap(chapter => chapter.questions);
 const totalMarks = questions.flatMap(question => question.fields).reduce((sum, field) => sum + field.marks, 0);
 const durationMinutes = 90;
@@ -181,14 +184,14 @@ function readIdentity(input) {
   return validName(studentName) && validName(guardianName) ? { studentName, guardianName } : null;
 }
 
-function newAttempt(now, identity, location, previous, selectedPaper, previousEnglish) {
+function newAttempt(now, identity, location, previous, selectedPaper, previousWritten) {
   const { chapters, ...assessment } = selectedPaper ?? {};
   const metadata = selectedPaper ? assessment : undefined;
   const priorPaper = previous && !previous.assessment ? previous.paper ?? exam : null;
   const paper = selectedPaper?.grading === 'examiner' ? chapters.map((chapter, i) => ({
     title: chapter.title,
     questions: chapter.questions.map(({ variants, ...question }, j) => {
-      const prior = previousEnglish?.paper?.[i]?.questions[j]?.prompt;
+      const prior = previousWritten?.paper?.[i]?.questions[j]?.prompt;
       const choices = [question, ...variants].filter(option => option.prompt !== prior);
       return { ...question, ...choices[randomInt(choices.length)] };
     })
@@ -235,9 +238,9 @@ function publicFields(fields) {
   return fields.map(({ id, label, marks }) => ({ id, label, marks }));
 }
 
-function englishHistory(store) {
+function writtenHistory(store) {
   return readAttempts(store).history.filter(({ attempt }) => isWritten(attempt) && attempt.submittedAt)
-    .map(({ attempt }) => ({ id: attempt.id, number: attempt.number }));
+    .map(({ attempt }) => ({ id: attempt.id, number: attempt.number, title: attempt.assessment.title }));
 }
 
 function isWritten(attempt) {
@@ -264,15 +267,15 @@ function studentView(store, attempt) {
     photos: attempt && !hasEnded(attempt) && isWritten(attempt) ? Object.keys(attempt.photos ?? {}) : undefined,
     chapters: attempt && !hasEnded(attempt) ? (attempt.paper ?? exam).map(({ title, questions }) => ({
       title,
-      questions: questions.map(({ id, label, marks, alternatives, prompt, options, fields }, slot) => isWritten(attempt)
-        ? { id, label, marks, prompt, written: true, difficulty: questions[slot].difficulty }
+      questions: questions.map(({ id, label, marks, alternatives, prompt, options, fields, kind }, slot) => isWritten(attempt)
+        ? { id, label, marks, prompt, written: true, kind, difficulty: questions[slot].difficulty }
         : alternatives ? {
         id, label, marks, alternatives: alternatives.map(alternative => ({
           value: alternative.value, prompt: alternative.prompt, fields: publicFields(alternative.fields)
         }))
       } : { prompt, options, difficulty: difficulties[slot], fields: publicFields(fields) })
     })) : undefined,
-    history: attempt?.submittedAt ? englishHistory(store) : undefined,
+    history: attempt?.submittedAt ? writtenHistory(store) : undefined,
     report: attempt?.submittedAt ? report(attempt) : undefined
   };
 }
@@ -310,11 +313,11 @@ function writtenReport(attempt, examiner) {
   const hasAnyResponse = writtenQuestions(attempt).some(question => hasResponse(attempt, question.id));
   const reveal = examiner || attempt.markedAt || !hasAnyResponse;
   const chapters = attempt.paper.map(chapter => ({ title: chapter.title, questions: chapter.questions.map(question => {
-    const { id, label, prompt, marks, guide, ur, difficulty } = question;
+    const { id, label, prompt, marks, guide, ur, difficulty, kind } = question;
     const grading = attempt.grades?.[id];
     const responded = hasResponse(attempt, id);
-    const status = !responded ? 'incomplete' : !grading ? 'pending' : grading.points === marks ? 'correct' : 'wrong';
-    return { id, label, prompt, marks, difficulty, status, given: attempt.answers[id] ?? '', photo: Boolean(attempt.photos?.[id]),
+    const status = !responded ? 'incomplete' : !grading ? 'pending' : grading.points === marks ? 'correct' : (grading.outcome ?? 'wrong');
+    return { id, label, prompt, marks, difficulty, kind, status, given: attempt.answers[id] ?? '', photo: Boolean(attempt.photos?.[id]),
       earned: grading?.points ?? (responded ? null : 0), feedback: grading?.feedback,
       guide: reveal ? guide : undefined, ur: reveal ? ur : undefined };
   }) }));
@@ -503,12 +506,12 @@ async function markWritten(request, response) {
   const answered = writtenQuestions(attempt).filter(question => hasResponse(attempt, question.id));
   const grades = {};
   for (const question of answered) {
-    const { points, feedback } = input.grades?.[question.id] ?? {};
+    const { points, feedback, outcome = 'wrong' } = input.grades?.[question.id] ?? {};
     if (!Number.isInteger(points) || points < 0 || points > question.marks || typeof feedback !== 'string' ||
-      feedback.length > 1500 || (points < question.marks && !feedback.trim())) {
+      feedback.length > 1500 || !['wrong', 'incomplete'].includes(outcome) || (points < question.marks && !feedback.trim())) {
       return json(response, { error: 'Enter valid marks for each answered question and explain every deduction.' }, 400);
     }
-    grades[question.id] = { points, feedback: feedback.trim() };
+    grades[question.id] = { points, feedback: feedback.trim(), outcome };
   }
   const marked = { ...attempt, grades, markedAt: new Date().toISOString() };
   if (archived) {
@@ -539,7 +542,7 @@ const server = createServer(async (request, response) => {
     if (route === 'GET /api/answer-photo' || route === 'PUT /api/answer-photo') {
       return await answerPhoto(request, response, auth, new URL(request.url, 'http://localhost').searchParams);
     }
-    if (route === 'POST /api/english-marks') {
+    if (route === 'POST /api/written-marks' || route === 'POST /api/english-marks') {
       if (role !== 'examiner') return json(response, {}, role ? 403 : 401);
       return await markWritten(request, response);
     }
@@ -548,9 +551,9 @@ const server = createServer(async (request, response) => {
         mobileSignInCountry: auth?.phoneStudent ? auth.country : undefined,
         registration: studentAccounts.publicOptions,
         ...(role === 'student' && {
-          assessments: papers.map(({ id, title, date, durationMinutes, totalMarks, chapters, grading }) => ({
+          assessments: papers.map(({ id, title, date, durationMinutes, totalMarks, chapters, grading, subject }) => ({
             id, title, date, durationMinutes, totalMarks, grading,
-            subject: grading === 'examiner' ? 'english' : 'mathematics',
+            subject: subject ?? (grading === 'examiner' ? 'english' : 'mathematics'),
             questionCount: chapters.reduce((count, chapter) => count + chapter.questions.length, 0)
           })),
           durationMinutes, totalMarks, questionCount: questions.length, chapters: exam.map(chapter => chapter.title)
@@ -631,8 +634,11 @@ const server = createServer(async (request, response) => {
       if (input.assessmentId && !paper) {
         return json(response, { error: 'Choose an available assessment.' }, 400);
       }
-      const priorEnglish = isWritten(current) ? current : readAttempts(store).history.slice().reverse().find(entry => isWritten(entry.attempt))?.attempt;
-      const attempt = changeAttempt(store, (previous, now) => newAttempt(now, identity, location, previous, paper, priorEnglish), retry);
+      const samePaper = attempt => attempt?.assessment?.id === paper.id;
+      const priorWritten = paper?.grading === 'examiner'
+        ? (samePaper(current) ? current : readAttempts(store).history.slice().reverse().find(entry => samePaper(entry.attempt))?.attempt)
+        : undefined;
+      const attempt = changeAttempt(store, (previous, now) => newAttempt(now, identity, location, previous, paper, priorWritten), retry);
       recordAccess(store, request, attempt);
       return json(response, studentView(store, attempt));
     }
@@ -658,7 +664,7 @@ const server = createServer(async (request, response) => {
         if (!attempt || hasEnded(attempt)) return attempt;
         const answers = { ...attempt.answers };
         for (const [id, value] of Object.entries(values)) {
-          if (value.trim()) answers[id] = value.trim();
+          if (value.trim()) answers[id] = isWritten(attempt) ? value.trimEnd() : value.trim();
           else delete answers[id];
         }
         return { ...attempt, answers };
