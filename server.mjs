@@ -25,7 +25,10 @@ const computerSciencePaper = process.env.COMPUTER_SCIENCE_PAPER_GZIP
 const pythonOrderPaper = process.env.PYTHON_ORDER_PAPER_GZIP
   ? JSON.parse(readPaperArchive(Buffer.from(process.env.PYTHON_ORDER_PAPER_GZIP, 'base64')).toString('utf8'))
   : readRecord(join(data, 'python-order-practice.json'));
-const papers = [collegePaper, englishPaper, computerSciencePaper, pythonOrderPaper].filter(Boolean);
+const pythonConditionalsPaper = process.env.PYTHON_CONDITIONALS_PAPER_GZIP
+  ? JSON.parse(readPaperArchive(Buffer.from(process.env.PYTHON_CONDITIONALS_PAPER_GZIP, 'base64')).toString('utf8'))
+  : readRecord(join(data, 'python-conditionals-practice.json'));
+const papers = [collegePaper, englishPaper, computerSciencePaper, pythonOrderPaper, pythonConditionalsPaper].filter(Boolean);
 const questions = exam.flatMap(chapter => chapter.questions);
 const totalMarks = questions.flatMap(question => question.fields).reduce((sum, field) => sum + field.marks, 0);
 const durationMinutes = 90;

@@ -93,6 +93,12 @@ Computer Science offers a 35-minute, 30-mark Python paper with one ascending tas
 
 Configure `PYTHON_ORDER_PAPER_GZIP` with the private, gzip-compressed and base64-encoded paper or use `python-order-practice.json` in the local data directory.
 
+## Python functions and conditionals practice
+
+This separate 35-minute, 30-mark Computer Science paper includes three programs. Students read a name and define and call `greet(name)`, classify input with `if`, `elif` and `else`, then use `match` with multiple values, a conditional guard and a default case. Test inputs cover thresholds and a failed guard. Each prompt changes on a retake, and examiner review includes worked answers and correction guidance. Use Python 3.10 or later for `match`.
+
+Configure `PYTHON_CONDITIONALS_PAPER_GZIP` with the private paper or place `python-conditionals-practice.json` in the local data directory.
+
 ## Interactive English assessment
 
 English send-up practice is a 90-minute, 60-mark paper based on the supplied first-year syllabus. Grammar, literature and writing each progress from Easy to Toughest. Each numbered question draws from three versions. A new English attempt changes every prompt from the preceding English attempt, including when it follows a Mathematics attempt. An open attempt keeps its selected paper.

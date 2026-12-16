@@ -285,6 +285,8 @@ const englishSyllabus = [
 ];
 
 const pythonPracticeId = 'python-order-practice';
+const pythonConditionalsId = 'python-conditionals-practice';
+const pythonPracticeIds = new Set([pythonPracticeId, pythonConditionalsId]);
 const computerScienceSyllabus = [
   ['Unit 1 · Computer Systems', 'Data representation, analog and digital signals, logic gates, the software development life cycle, network topologies and cybersecurity.'],
   ['Unit 2 · Computational Thinking & Algorithms', 'Computational artifacts and common computing algorithms.'],
@@ -304,10 +306,14 @@ function syllabusDetails(subject, paper) {
   const math = subject === 'mathematics';
   const computing = subject === 'computer-science';
   const pythonPractice = paper.id === pythonPracticeId;
-  const topics = pythonPractice ? [['Unit 3 · Programming Fundamentals', 'Ascending and descending sequences, loop steps and stopping boundaries.'], ['Total marks and overall percentage', 'Each question is worth 10 marks. Add the marks obtained and add the maximum marks. Divide the first total by the second and multiply by 100. For example, 100 + 90 + 80 = 270 out of 300, so the overall percentage is 90%.']] : math ? session.chapters.map((name, i) => [`Unit ${units[i]}`, name]) :
+  const conditionals = paper.id === pythonConditionalsId;
+  const topics = conditionals ? [
+    ['Input and functions', 'Read a name with input(), define greet(name), and print a greeting such as Hello Ali.'],
+    ['Branching', 'Use if, elif and else to choose an outcome. Use match with alternatives joined by | and an if guard to add a condition.']
+  ] : pythonPractice ? [['Unit 3 · Programming Fundamentals', 'Ascending and descending sequences, loop steps and stopping boundaries.'], ['Total marks and overall percentage', 'Each question is worth 10 marks. Add the marks obtained and add the maximum marks. Divide the first total by the second and multiply by 100. For example, 100 + 90 + 80 = 270 out of 300, so the overall percentage is 90%.']] : math ? session.chapters.map((name, i) => [`Unit ${units[i]}`, name]) :
     computing ? computerScienceSyllabus : englishSyllabus;
   const syllabusTitle = math ? 'Mathematics units' : computing ? 'Computer Science units' : 'English send-up syllabus';
-  const format = pythonPractice ? 'Write an ascending program, a descending program, and a marks calculator. Test your programs and explain your results. Type your code or upload a readable screenshot or photo.' : math
+  const format = conditionals ? 'Write and test three short programs. Use Python 3.10 or later for match/case.' : pythonPractice ? 'Write an ascending program, a descending program, and a marks calculator. Test your programs and explain your results. Type your code or upload a readable screenshot or photo.' : math
     ? (paper.date ? 'Section B has seven 4-mark questions. Section C has three 8-mark questions. Choose one OR option per question.' :
       'The practice paper draws questions from all five units, progressing from easy to toughest within each unit.')
     : computing ? 'Questions progress from easy to toughest and end with a required Python program. Type your code in the test or upload a photo of your handwritten solution. The examiner marks your work.' :
@@ -921,7 +927,7 @@ function writtenReviewQuestion(question, report, examinerData) {
     ${image ? `<a href="${esc(image)}" target="_blank" rel="noopener"><img class="answer-photo" src="${esc(image)}" alt="Handwritten response for ${esc(question.label)}" loading="lazy"></a>` : ''}
     ${!responded ? '<p>No response submitted.</p>' : ''}
     ${!examiner && question.studyTip ? `<p class="written-text"><strong>What to improve</strong><br>${esc(question.studyTip)}</p>` : ''}
-    ${question.guide ? `<details class="marking-guide" ${!examiner && report.assessment.id === pythonPracticeId ? 'open' : ''}><summary>Answer and marking guide</summary><p class="written-text${question.kind === 'python' ? ' code-answer' : ''}">${esc(question.guide)}</p><p lang="ur" dir="rtl">${esc(question.ur)}</p></details>` : ''}
+    ${question.guide ? `<details class="marking-guide" ${!examiner && pythonPracticeIds.has(report.assessment.id) ? 'open' : ''}><summary>Answer and marking guide</summary><p class="written-text${question.kind === 'python' ? ' code-answer' : ''}">${esc(question.guide)}</p><p lang="ur" dir="rtl">${esc(question.ur)}</p></details>` : ''}
     ${examiner && responded ? `<fieldset class="written-mark" data-mark="${esc(question.id)}">
       <legend>Mark ${esc(question.label)}</legend>
       <label>Marks out of ${question.marks}<input name="points" type="number" min="0" max="${question.marks}" step="1" value="${question.earned ?? ''}" required></label>
@@ -939,7 +945,8 @@ function writtenReviewQuestion(question, report, examinerData) {
 
 function renderWrittenReport(report, examinerData) {
   const examiner = Boolean(examinerData);
-  const pythonPractice = !examiner && report.assessment.subject === 'computer-science' && session.assessments.find(paper => paper.id === pythonPracticeId);
+  const practiceId = pythonPracticeIds.has(report.assessment.id) ? report.assessment.id : pythonPracticeId;
+  const pythonPractice = !examiner && report.assessment.subject === 'computer-science' && session.assessments.find(paper => paper.id === practiceId);
   const canMark = examiner && report.chapters.some(chapter => chapter.questions.some(question => question.given || question.photo));
   const questions = report.chapters.map(chapter => `<section class="review-chapter"><div class="chapter-heading"><h2>${esc(chapter.title)}</h2></div>
     ${chapter.questions.map(question => writtenReviewQuestion(question, report, examinerData)).join('')}</section>`).join('');
@@ -951,7 +958,7 @@ function renderWrittenReport(report, examinerData) {
     <p class="notice" id="review-status" role="status"></p>
     ${canMark ? `<form id="written-marking">${questions}<p>For any deduction, explain the error or omitted step and how to correct it.</p>
       <button class="primary" type="submit">Save marks and feedback</button><p class="notice" id="marking-status" role="status"></p></form>` : questions}
-    ${!examiner && !selectedWrittenReview && !session.legacyStudent ? `<details class="panel question retry-test"><summary>${pythonPractice ? 'Practise Python again' : 'Take another test'}</summary>${pythonPractice ? '<p>Try different sequences and marks. Predict the output before you run your code.</p>' : ''}${identityForm(pythonPractice ? 'Start Python practice' : 'Start new attempt')}</details>` : ''}`);
+    ${!examiner && !selectedWrittenReview && !session.legacyStudent ? `<details class="panel question retry-test"><summary>${pythonPractice ? 'Practise Python again' : 'Take another test'}</summary>${pythonPractice ? '<p>Try fresh inputs and predict the output before you run your code.</p>' : ''}${identityForm(pythonPractice ? 'Start Python practice' : 'Start new attempt')}</details>` : ''}`);
   if (examiner) { bindStudentPicker(); bindAttemptPicker(); }
   else {
     bindStudentHistory();
