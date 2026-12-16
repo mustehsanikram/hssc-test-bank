@@ -536,7 +536,8 @@ function writtenQuestionCard(question, number) {
     <h2 id="question-${number}">${esc(question.label)}</h2>
     <p class="written-text">${esc(question.prompt)}</p>
     <label for="text-${question.id}">${question.kind === 'python' ? 'Enter your Python code and test results' : 'Type your answer'}</label>
-    <textarea id="text-${question.id}" data-answer="${question.id}" ${question.kind === 'python' ? 'class="code-answer" rows="12" spellcheck="false" autocapitalize="off"' : 'rows="5"'} maxlength="8000">${esc(answers[question.id])}</textarea>
+    ${question.kind === 'python' ? `<p class="privacy-note" id="code-note-${question.id}">Write a program that works for any valid input. Include the requested test inputs and outputs with your solution.</p>` : ''}
+    <textarea id="text-${question.id}" data-answer="${question.id}" ${question.kind === 'python' ? `class="code-answer" rows="12" spellcheck="false" autocapitalize="off" aria-describedby="code-note-${question.id}"` : 'rows="5"'} maxlength="8000">${esc(answers[question.id])}</textarea>
     <label for="photo-${question.id}">Or upload a photo of your handwritten answer</label>
     <input id="photo-${question.id}" type="file" accept="image/jpeg,image/png,image/webp" data-photo="${question.id}">
     <p class="save-status" id="photo-status-${question.id}" role="status">${uploads.has(question.id) ? 'Uploading…' : photo ? 'Photo saved. Choose another file to replace it.' : 'JPG, PNG or WebP, up to 4 MB.'}</p>
