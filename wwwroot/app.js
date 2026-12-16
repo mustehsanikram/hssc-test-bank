@@ -304,10 +304,10 @@ function syllabusDetails(subject, paper) {
   const math = subject === 'mathematics';
   const computing = subject === 'computer-science';
   const pythonPractice = paper.id === pythonPracticeId;
-  const topics = pythonPractice ? [['Unit 3 · Programming Fundamentals', 'Ascending and descending sequences, loop steps and stopping boundaries.']] : math ? session.chapters.map((name, i) => [`Unit ${units[i]}`, name]) :
+  const topics = pythonPractice ? [['Unit 3 · Programming Fundamentals', 'Ascending and descending sequences, loop steps and stopping boundaries.'], ['Total marks and overall percentage', 'Each question is worth 10 marks. Add the marks obtained and add the maximum marks. Divide the first total by the second and multiply by 100. For example, 100 + 90 + 80 = 270 out of 300, so the overall percentage is 90%.']] : math ? session.chapters.map((name, i) => [`Unit ${units[i]}`, name]) :
     computing ? computerScienceSyllabus : englishSyllabus;
   const syllabusTitle = math ? 'Mathematics units' : computing ? 'Computer Science units' : 'English send-up syllabus';
-  const format = pythonPractice ? 'Write one ascending program and one descending program. Test both and explain your loop boundaries. Type your code or upload a readable screenshot or photo.' : math
+  const format = pythonPractice ? 'Write an ascending program, a descending program, and a marks calculator. Test your programs and explain your results. Type your code or upload a readable screenshot or photo.' : math
     ? (paper.date ? 'Section B has seven 4-mark questions. Section C has three 8-mark questions. Choose one OR option per question.' :
       'The practice paper draws questions from all five units, progressing from easy to toughest within each unit.')
     : computing ? 'Questions progress from easy to toughest and end with a required Python program. Type your code in the test or upload a photo of your handwritten solution. The examiner marks your work.' :
@@ -951,7 +951,7 @@ function renderWrittenReport(report, examinerData) {
     <p class="notice" id="review-status" role="status"></p>
     ${canMark ? `<form id="written-marking">${questions}<p>For any deduction, explain the error or omitted step and how to correct it.</p>
       <button class="primary" type="submit">Save marks and feedback</button><p class="notice" id="marking-status" role="status"></p></form>` : questions}
-    ${!examiner && !selectedWrittenReview && !session.legacyStudent ? `<details class="panel question retry-test"><summary>${pythonPractice ? 'Practise Python again' : 'Take another test'}</summary>${pythonPractice ? '<p>Try different starting values and steps. Predict the output before you run your code.</p>' : ''}${identityForm(pythonPractice ? 'Start Python practice' : 'Start new attempt')}</details>` : ''}`);
+    ${!examiner && !selectedWrittenReview && !session.legacyStudent ? `<details class="panel question retry-test"><summary>${pythonPractice ? 'Practise Python again' : 'Take another test'}</summary>${pythonPractice ? '<p>Try different sequences and marks. Predict the output before you run your code.</p>' : ''}${identityForm(pythonPractice ? 'Start Python practice' : 'Start new attempt')}</details>` : ''}`);
   if (examiner) { bindStudentPicker(); bindAttemptPicker(); }
   else {
     bindStudentHistory();

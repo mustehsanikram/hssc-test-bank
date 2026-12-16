@@ -87,9 +87,9 @@ Students can type code or upload a photo of handwritten work. The examiner marks
 
 Keep the question bank private. Set `COMPUTER_SCIENCE_PAPER_GZIP` to gzip-compressed, base64-encoded JSON in Railway or place `computer-science-units-1-3.json` in the private data directory for local use.
 
-## Python sequence practice
+## Python sequence and marks practice
 
-Computer Science offers a 25-minute, 20-mark Python paper with one ascending and one descending sequence task on every attempt. Each task changes on a retake. Students can type their programs or upload screenshots or photos, then check the saved images at full size before submitting. Worked answers explain the loop direction and stopping condition. Review also includes guidance on errors and missing steps, with examiner feedback for marked deductions.
+Computer Science offers a 35-minute, 30-mark Python paper with one ascending task, one descending task and a marks calculator on every attempt. Each question is worth 10 marks. The calculator asks for total marks obtained, total possible marks and overall percentage. Each task changes on a retake. Students can type their programs or upload screenshots or photos, then check the saved images at full size before submitting. Worked answers explain the loop direction, stopping condition and percentage calculation. Review also includes guidance on errors and missing steps, with examiner feedback for marked deductions.
 
 Configure `PYTHON_ORDER_PAPER_GZIP` with the private, gzip-compressed and base64-encoded paper or use `python-order-practice.json` in the local data directory.
 
