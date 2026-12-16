@@ -284,6 +284,7 @@ const englishSyllabus = [
   ['Section C · Writing', 'Letter, application, report and paragraph.']
 ];
 
+const pythonPracticeId = 'python-order-practice';
 const computerScienceSyllabus = [
   ['Unit 1 · Computer Systems', 'Data representation, analog and digital signals, logic gates, the software development life cycle, network topologies and cybersecurity.'],
   ['Unit 2 · Computational Thinking & Algorithms', 'Computational artifacts and common computing algorithms.'],
@@ -302,10 +303,11 @@ function subjectPapers(subject) {
 function syllabusDetails(subject, paper) {
   const math = subject === 'mathematics';
   const computing = subject === 'computer-science';
-  const topics = math ? session.chapters.map((name, i) => [`Unit ${units[i]}`, name]) :
+  const pythonPractice = paper.id === pythonPracticeId;
+  const topics = pythonPractice ? [['Unit 3 · Programming Fundamentals', 'Ascending and descending sequences, loop steps and stopping boundaries.'], ['Total marks and overall percentage', 'Each question is worth 10 marks. Add the marks obtained and add the maximum marks. Divide the first total by the second and multiply by 100. For example, 100 + 90 + 80 = 270 out of 300, so the overall percentage is 90%.']] : math ? session.chapters.map((name, i) => [`Unit ${units[i]}`, name]) :
     computing ? computerScienceSyllabus : englishSyllabus;
   const syllabusTitle = math ? 'Mathematics units' : computing ? 'Computer Science units' : 'English send-up syllabus';
-  const format = math
+  const format = pythonPractice ? 'Write an ascending program, a descending program, and a marks calculator. Test your programs and explain your results. Type your code or upload a readable screenshot or photo.' : math
     ? (paper.date ? 'Section B has seven 4-mark questions. Section C has three 8-mark questions. Choose one OR option per question.' :
       'The practice paper draws questions from all five units, progressing from easy to toughest within each unit.')
     : computing ? 'Questions progress from easy to toughest and end with a required Python program. Type your code in the test or upload a photo of your handwritten solution. The examiner marks your work.' :
@@ -349,7 +351,7 @@ function identityForm(buttonLabel) {
   </form>`;
 }
 
-function bindIdentityForm(route) {
+function bindIdentityForm(route, preferredPaper) {
   const form = document.getElementById('student-identity');
   const assessment = form.elements.assessmentId;
   const assessmentChoice = document.getElementById('assessment-choice');
@@ -369,7 +371,12 @@ function bindIdentityForm(route) {
     assessmentChoice.hidden = options.length < 2;
     updateDetails();
   };
+  if (preferredPaper) form.elements.subject.value = preferredPaper.subject;
   if (form.elements.subject.value) subjectPicker.onchange();
+  if (preferredPaper) {
+    assessment.value = preferredPaper.id;
+    updateDetails();
+  }
   assessment.onchange = updateDetails;
   form.onsubmit = async event => {
     event.preventDefault();
@@ -530,7 +537,7 @@ function photoUrl(question, attempt, student) {
 }
 
 function writtenQuestionCard(question, number) {
-  const photo = photos.has(question.id);
+  const photo = photos.has(question.id) ? esc(photoUrl(question.id, view.attemptId)) : '';
   return `<article class="panel question" aria-labelledby="question-${number}">
     <div class="question-meta"><span>${esc(question.difficulty)}</span><span>${question.marks} marks</span></div>
     <h2 id="question-${number}">${esc(question.label)}</h2>
@@ -538,10 +545,11 @@ function writtenQuestionCard(question, number) {
     <label for="text-${question.id}">${question.kind === 'python' ? 'Enter your Python code and test results' : 'Type your answer'}</label>
     ${question.kind === 'python' ? `<p class="privacy-note" id="code-note-${question.id}">Write a program that works for any valid input. Include the requested test inputs and outputs with your solution.</p>` : ''}
     <textarea id="text-${question.id}" data-answer="${question.id}" ${question.kind === 'python' ? `class="code-answer" rows="12" spellcheck="false" autocapitalize="off" aria-describedby="code-note-${question.id}"` : 'rows="5"'} maxlength="8000">${esc(answers[question.id])}</textarea>
-    <label for="photo-${question.id}">Or upload a photo of your handwritten answer</label>
+    <label for="photo-${question.id}">${question.kind === 'python' ? 'Or upload a program screenshot or photo' : 'Or upload a photo of your handwritten answer'}</label>
+    ${question.kind === 'python' ? '<p class="privacy-note">Include the full program and requested outputs. Check that every line and its indentation are readable in the saved image.</p>' : ''}
     <input id="photo-${question.id}" type="file" accept="image/jpeg,image/png,image/webp" data-photo="${question.id}">
     <p class="save-status" id="photo-status-${question.id}" role="status">${uploads.has(question.id) ? 'Uploading…' : photo ? 'Photo saved. Choose another file to replace it.' : 'JPG, PNG or WebP, up to 4 MB.'}</p>
-    ${photo ? `<a href="${esc(photoUrl(question.id, view.attemptId))}" target="_blank" rel="noopener">Open saved photo</a>` : ''}
+    ${photo ? `<a href="${photo}" target="_blank" rel="noopener">${question.kind === 'python' ? `<img class="answer-photo" src="${photo}" alt="Saved program image preview">` : ''}Open saved image at full size</a>` : ''}
   </article>`;
 }
 
@@ -559,6 +567,12 @@ async function uploadAnswerPhoto(event) {
   input.disabled = true;
   status('Uploading…', 'photo-status-' + id);
   try {
+    try {
+      const preview = await createImageBitmap(file);
+      preview.close();
+    } catch {
+      throw new Error('This image cannot be opened. Choose a readable JPG, PNG or WebP image.');
+    }
     const response = await fetch(photoUrl(id, attemptId), { method: 'PUT', body: file });
     if (!response.ok) {
       const problem = await response.json().catch(() => ({}));
@@ -906,7 +920,8 @@ function writtenReviewQuestion(question, report, examinerData) {
     ${question.given ? `<p class="written-text response-text${question.kind === 'python' ? ' code-answer' : ''}">${esc(question.given)}</p>` : ''}
     ${image ? `<a href="${esc(image)}" target="_blank" rel="noopener"><img class="answer-photo" src="${esc(image)}" alt="Handwritten response for ${esc(question.label)}" loading="lazy"></a>` : ''}
     ${!responded ? '<p>No response submitted.</p>' : ''}
-    ${question.guide ? `<details class="marking-guide"><summary>Answer and marking guide</summary><p class="written-text${question.kind === 'python' ? ' code-answer' : ''}">${esc(question.guide)}</p><p lang="ur" dir="rtl">${esc(question.ur)}</p></details>` : ''}
+    ${!examiner && question.studyTip ? `<p class="written-text"><strong>What to improve</strong><br>${esc(question.studyTip)}</p>` : ''}
+    ${question.guide ? `<details class="marking-guide" ${!examiner && report.assessment.id === pythonPracticeId ? 'open' : ''}><summary>Answer and marking guide</summary><p class="written-text${question.kind === 'python' ? ' code-answer' : ''}">${esc(question.guide)}</p><p lang="ur" dir="rtl">${esc(question.ur)}</p></details>` : ''}
     ${examiner && responded ? `<fieldset class="written-mark" data-mark="${esc(question.id)}">
       <legend>Mark ${esc(question.label)}</legend>
       <label>Marks out of ${question.marks}<input name="points" type="number" min="0" max="${question.marks}" step="1" value="${question.earned ?? ''}" required></label>
@@ -924,6 +939,7 @@ function writtenReviewQuestion(question, report, examinerData) {
 
 function renderWrittenReport(report, examinerData) {
   const examiner = Boolean(examinerData);
+  const pythonPractice = !examiner && report.assessment.subject === 'computer-science' && session.assessments.find(paper => paper.id === pythonPracticeId);
   const canMark = examiner && report.chapters.some(chapter => chapter.questions.some(question => question.given || question.photo));
   const questions = report.chapters.map(chapter => `<section class="review-chapter"><div class="chapter-heading"><h2>${esc(chapter.title)}</h2></div>
     ${chapter.questions.map(question => writtenReviewQuestion(question, report, examinerData)).join('')}</section>`).join('');
@@ -935,12 +951,12 @@ function renderWrittenReport(report, examinerData) {
     <p class="notice" id="review-status" role="status"></p>
     ${canMark ? `<form id="written-marking">${questions}<p>For any deduction, explain the error or omitted step and how to correct it.</p>
       <button class="primary" type="submit">Save marks and feedback</button><p class="notice" id="marking-status" role="status"></p></form>` : questions}
-    ${!examiner && !selectedWrittenReview && !session.legacyStudent ? `<details class="panel question retry-test"><summary>Take another test</summary>${identityForm('Start new attempt')}</details>` : ''}`);
+    ${!examiner && !selectedWrittenReview && !session.legacyStudent ? `<details class="panel question retry-test"><summary>${pythonPractice ? 'Practise Python again' : 'Take another test'}</summary>${pythonPractice ? '<p>Try different sequences and marks. Predict the output before you run your code.</p>' : ''}${identityForm(pythonPractice ? 'Start Python practice' : 'Start new attempt')}</details>` : ''}`);
   if (examiner) { bindStudentPicker(); bindAttemptPicker(); }
   else {
     bindStudentHistory();
     document.getElementById('refresh-written').onclick = () => refreshStudentResult(selectedWrittenReview);
-    if (document.getElementById('student-identity')) bindIdentityForm('retry');
+    if (document.getElementById('student-identity')) bindIdentityForm('retry', pythonPractice);
   }
   if (canMark) document.getElementById('written-marking').onsubmit = async event => {
     event.preventDefault();
