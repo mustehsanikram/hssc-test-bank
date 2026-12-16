@@ -22,7 +22,10 @@ const englishPaper = process.env.ENGLISH_SENDUP_PAPER_GZIP
 const computerSciencePaper = process.env.COMPUTER_SCIENCE_PAPER_GZIP
   ? JSON.parse(readPaperArchive(Buffer.from(process.env.COMPUTER_SCIENCE_PAPER_GZIP, 'base64')).toString('utf8'))
   : readRecord(join(data, 'computer-science-units-1-3.json'));
-const papers = [collegePaper, englishPaper, computerSciencePaper].filter(Boolean);
+const pythonOrderPaper = process.env.PYTHON_ORDER_PAPER_GZIP
+  ? JSON.parse(readPaperArchive(Buffer.from(process.env.PYTHON_ORDER_PAPER_GZIP, 'base64')).toString('utf8'))
+  : readRecord(join(data, 'python-order-practice.json'));
+const papers = [collegePaper, englishPaper, computerSciencePaper, pythonOrderPaper].filter(Boolean);
 const questions = exam.flatMap(chapter => chapter.questions);
 const totalMarks = questions.flatMap(question => question.fields).reduce((sum, field) => sum + field.marks, 0);
 const durationMinutes = 90;
@@ -313,13 +316,14 @@ function writtenReport(attempt, examiner) {
   const hasAnyResponse = writtenQuestions(attempt).some(question => hasResponse(attempt, question.id));
   const reveal = examiner || attempt.markedAt || !hasAnyResponse;
   const chapters = attempt.paper.map(chapter => ({ title: chapter.title, questions: chapter.questions.map(question => {
-    const { id, label, prompt, marks, guide, ur, difficulty, kind } = question;
+    const { id, label, prompt, marks, guide, ur, difficulty, kind, mistakes, missing } = question;
     const grading = attempt.grades?.[id];
     const responded = hasResponse(attempt, id);
     const status = !responded ? 'incomplete' : !grading ? 'pending' : grading.points === marks ? 'correct' : (grading.outcome ?? 'wrong');
     return { id, label, prompt, marks, difficulty, kind, status, given: attempt.answers[id] ?? '', photo: Boolean(attempt.photos?.[id]),
       earned: grading?.points ?? (responded ? null : 0), feedback: grading?.feedback,
-      guide: reveal ? guide : undefined, ur: reveal ? ur : undefined };
+      guide: reveal ? guide : undefined, ur: reveal ? ur : undefined,
+      studyTip: reveal ? (status === 'wrong' ? mistakes : status === 'incomplete' ? missing : undefined) : undefined };
   }) }));
   const questions = chapters.flatMap(chapter => chapter.questions);
   return {
