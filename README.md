@@ -81,7 +81,7 @@ This mode uses the number itself as the credential. Set the variable to `0` afte
 
 ## Computer Science practice
 
-The 90-minute, 60-mark paper covers Units 1–3, Computer Systems, Computational Thinking & Algorithms, and Programming Fundamentals. Ten questions progress from Easy to Toughest. Students trace algorithms, justify decisions, debug code and write a required Python program with test cases. Each slot has three variants and changes from the student's previous Computer Science attempt, including after switching subjects.
+The 90-minute, 60-mark paper covers Units 1–3, Computer Systems, Computational Thinking & Algorithms, and Programming Fundamentals. Ten questions progress from Easy to Toughest. Students trace algorithms, justify decisions, debug code and write a required Python program with test cases. The Python practical can ask students to repeat fixed text, print even or odd numbers, generate a multiplication table, or summarize a list of inputs. Each question changes from the student's previous Computer Science attempt, including after switching subjects.
 
 Students can type code or upload a photo of handwritten work. The examiner marks the answers and can distinguish incorrect work from incomplete work, with an explanation for every deduction. Students see worked answers, a brief Urdu explanation and any examiner feedback. Python answers are reviewed by the examiner.
 
