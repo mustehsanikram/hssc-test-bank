@@ -57,7 +57,7 @@ Keep the examiner code private and select **Examiner** on the sign-in screen to 
 
 ## Taking and marking the test
 
-After signing in, students choose Mathematics, English or Computer Science to see the units or syllabus, the available paper and its time limit and marks. Mathematics offers randomized practice and the dated college paper when configured. English offers the send-up practice paper when configured. Students can make the same subject choice when starting another attempt from their results.
+After signing in, students choose Mathematics, English, Physics or Computer Science to see the units or syllabus, the available paper and its time limit and marks. Mathematics offers randomized practice and the dated college paper when configured. English offers the send-up practice paper when configured. Students can make the same subject choice when starting another attempt from their results.
 
 - Before each attempt, the student enters their name and their father’s or guardian’s name and allows the browser to share their approximate location. The timer starts only after the server saves that location.
 - Each chapter has four questions ordered Easy, Moderate, Challenging and Toughest. A retake draws a new paper and changes at least one question in each chapter. The student starts the next paper from their results page.
@@ -98,6 +98,12 @@ Configure `PYTHON_ORDER_PAPER_GZIP` with the private, gzip-compressed and base64
 This separate 35-minute, 30-mark Computer Science paper includes three programs. Students read a name and define and call `greet(name)`, classify input with `if`, `elif` and `else`, then use `match` with multiple values, a conditional guard and a default case. Test inputs cover thresholds and a failed guard. Each prompt changes on a retake, and examiner review includes worked answers and correction guidance. Use Python 3.10 or later for `match`.
 
 Configure `PYTHON_CONDITIONALS_PAPER_GZIP` with the private paper or place `python-conditionals-practice.json` in the local data directory.
+
+## HSSC-I Physics practice exams
+
+Two 50-minute, 30-mark Physics papers cover the supplied unit-wise topic list. The first covers Measurements, Vectors, and Motion and Force. The second covers Circular Motion, Work and Energy, and Fluid Dynamics. Both progress from objective and short questions to structured reasoning and numericals. Every question changes from the student's previous attempt at the same paper.
+
+Students can type answers or upload readable photos of working. After marking, they see worked explanations, brief Urdu guidance and feedback for incomplete or incorrect answers. Configure `PHYSICS_PAPERS_GZIP` with the private gzip-compressed, base64-encoded JSON array or place `physics-papers.json` in the local data directory.
 
 ## Interactive English assessment
 

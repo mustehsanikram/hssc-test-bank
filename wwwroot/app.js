@@ -293,6 +293,18 @@ const computerScienceSyllabus = [
   ['Unit 3 · Programming Fundamentals', 'Python programs and IDEs, Turtle graphics, libraries, variables, input and output, operators, loops, lists, functions and debugging.']
 ];
 
+const physicsSyllabi = {
+  'physics-units-1-3': [
+    ['Unit 1: Measurements', 'Dimensions, accuracy and precision, and measurement uncertainty.'],
+    ['Unit 2: Vectors', 'Components, scalar product, and vector product.'],
+    ['Unit 3: Motion and Force', 'Projectile motion, range and air resistance, and one-dimensional elastic collisions.']
+  ],
+  'physics-units-4-6': [
+    ['Units 4-5: Circular Motion and Work & Energy', 'Torque, angular momentum, banking, centripetal force, apparent weight, work, energy losses and efficiency.'],
+    ['Unit 6: Fluid Dynamics', 'Terminal velocity, continuity, Bernoulli, Torricelli, Venturi meters, atomizers, laminar flow and the Magnus effect.']
+  ]
+};
+
 function subjectPapers(subject) {
   const options = session.assessments.filter(paper => paper.subject === subject);
   if (subject === 'mathematics') options.unshift({
@@ -307,13 +319,14 @@ function syllabusDetails(subject, paper) {
   const computing = subject === 'computer-science';
   const pythonPractice = paper.id === pythonPracticeId;
   const conditionals = paper.id === pythonConditionalsId;
-  const topics = conditionals ? [
+  const physics = subject === 'physics';
+  const topics = physics ? physicsSyllabi[paper.id] : conditionals ? [
     ['Input and functions', 'Read a name with input(), define greet(name), and print a greeting such as Hello Ali.'],
     ['Branching', 'Use if, elif and else to choose an outcome. Use match with alternatives joined by | and an if guard to add a condition.']
   ] : pythonPractice ? [['Unit 3 · Programming Fundamentals', 'Ascending and descending sequences, loop steps and stopping boundaries.'], ['Total marks and overall percentage', 'Each question is worth 10 marks. Add the marks obtained and add the maximum marks. Divide the first total by the second and multiply by 100. For example, 100 + 90 + 80 = 270 out of 300, so the overall percentage is 90%.']] : math ? session.chapters.map((name, i) => [`Unit ${units[i]}`, name]) :
     computing ? computerScienceSyllabus : englishSyllabus;
-  const syllabusTitle = math ? 'Mathematics units' : computing ? 'Computer Science units' : 'English send-up syllabus';
-  const format = conditionals ? 'Write and test three short programs. Use Python 3.10 or later for match/case.' : pythonPractice ? 'Write an ascending program, a descending program, and a marks calculator. Test your programs and explain your results. Type your code or upload a readable screenshot or photo.' : math
+  const syllabusTitle = physics ? 'Physics units' : math ? 'Mathematics units' : computing ? 'Computer Science units' : 'English send-up syllabus';
+  const format = physics ? 'Answer objective, short and structured questions. Show formulas, substitutions, reasoning and units for numericals. Type your work or upload a readable photo. The examiner marks your answers.' : conditionals ? 'Write and test three short programs. Use Python 3.10 or later for match/case.' : pythonPractice ? 'Write an ascending program, a descending program, and a marks calculator. Test your programs and explain your results. Type your code or upload a readable screenshot or photo.' : math
     ? (paper.date ? 'Section B has seven 4-mark questions. Section C has three 8-mark questions. Choose one OR option per question.' :
       'The practice paper draws questions from all five units, progressing from easy to toughest within each unit.')
     : computing ? 'Questions progress from easy to toughest and end with a required Python program. Type your code in the test or upload a photo of your handwritten solution. The examiner marks your work.' :
@@ -337,6 +350,7 @@ function identityForm(buttonLabel) {
       <legend>Subject</legend>
       <label class="option"><input type="radio" name="subject" value="mathematics" required> Mathematics</label>
       <label class="option"><input type="radio" name="subject" value="english"> English</label>
+      <label class="option"><input type="radio" name="subject" value="physics"> Physics</label>
       <label class="option"><input type="radio" name="subject" value="computer-science"> Computer Science</label>
     </fieldset>
     <div id="assessment-choice" hidden>
