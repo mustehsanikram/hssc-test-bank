@@ -320,7 +320,7 @@ function syllabusDetails(subject, paper) {
   const pythonPractice = paper.id === pythonPracticeId;
   const conditionals = paper.id === pythonConditionalsId;
   const physics = subject === 'physics';
-  const topics = physics ? physicsSyllabi[paper.id] : conditionals ? [
+  const topics = physics ? (physicsSyllabi[paper.id] ?? Object.values(physicsSyllabi).flat()) : conditionals ? [
     ['Input and functions', 'Read a name with input(), define greet(name), and print a greeting such as Hello Ali.'],
     ['Branching', 'Use if, elif and else to choose an outcome. Use match with alternatives joined by | and an if guard to add a condition.']
   ] : pythonPractice ? [['Unit 3 · Programming Fundamentals', 'Ascending and descending sequences, loop steps and stopping boundaries.'], ['Total marks and overall percentage', 'Each question is worth 10 marks. Add the marks obtained and add the maximum marks. Divide the first total by the second and multiply by 100. For example, 100 + 90 + 80 = 270 out of 300, so the overall percentage is 90%.']] : math ? session.chapters.map((name, i) => [`Unit ${units[i]}`, name]) :
@@ -556,7 +556,21 @@ function photoUrl(question, attempt, student) {
   return '/api/answer-photo?' + params;
 }
 
+function answerChoices(options, fieldId, number) {
+  return `<div class="options" role="radiogroup" aria-labelledby="question-${number}">
+    ${options.map((option, i) => `<label class="option">
+      <input type="radio" data-answer="${esc(fieldId)}" name="${esc(fieldId)}" value="${esc(option)}" ${answers[fieldId] === option ? 'checked' : ''}>
+      <span class="letter" aria-hidden="true">${'ABCD'[i]}</span><span>${esc(option)}</span>
+    </label>`).join('')}
+  </div>`;
+}
+
 function writtenQuestionCard(question, number) {
+  if (question.options) return `<article class="panel question" aria-labelledby="question-${number}">
+    <div class="question-meta"><span>${esc(question.difficulty)}</span><span>${question.marks} mark</span></div>
+    <h2 id="question-${number}">${esc(question.prompt)}</h2>
+    ${answerChoices(question.options, question.id, number)}
+  </article>`;
   const photo = photos.has(question.id) ? esc(photoUrl(question.id, view.attemptId)) : '';
   return `<article class="panel question" aria-labelledby="question-${number}">
     <div class="question-meta"><span>${esc(question.difficulty)}</span><span>${question.marks} marks</span></div>
@@ -630,11 +644,7 @@ function questionCard(question, number) {
   return `<article class="panel question" aria-labelledby="question-${number}">
     <div class="question-meta"><span>QUESTION ${String(number).padStart(2, '0')} · ${esc(question.difficulty)}</span><span>${points} ${points === 1 ? 'mark' : 'marks'}</span></div>
     <h2 id="question-${number}">${esc(question.prompt)}</h2>
-    ${question.options ? `<div class="options" role="radiogroup" aria-labelledby="question-${number}">
-      ${question.options.map((option, i) => `<label class="option">
-        <input type="radio" data-answer="${question.fields[0].id}" name="${question.fields[0].id}" value="${esc(option)}" ${answers[question.fields[0].id] === option ? 'checked' : ''}>
-        <span class="letter" aria-hidden="true">${'ABCD'[i]}</span><span>${esc(option)}</span>
-      </label>`).join('')}</div>` : answerInputs(question.fields)}
+    ${question.options ? answerChoices(question.options, question.fields[0].id, number) : answerInputs(question.fields)}
   </article>`;
 }
 

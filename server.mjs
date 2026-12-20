@@ -31,7 +31,10 @@ const pythonConditionalsPaper = process.env.PYTHON_CONDITIONALS_PAPER_GZIP
 const physicsPapers = process.env.PHYSICS_PAPERS_GZIP
   ? JSON.parse(readPaperArchive(Buffer.from(process.env.PHYSICS_PAPERS_GZIP, 'base64')).toString('utf8'))
   : readRecord(join(data, 'physics-papers.json')) ?? [];
-const papers = [collegePaper, englishPaper, computerSciencePaper, pythonOrderPaper, pythonConditionalsPaper, ...physicsPapers].filter(Boolean);
+const physicsMock = process.env.PHYSICS_MOCK_PAPER_GZIP
+  ? JSON.parse(readPaperArchive(Buffer.from(process.env.PHYSICS_MOCK_PAPER_GZIP, 'base64')).toString('utf8'))
+  : readRecord(join(data, 'physics-full-mock.json'));
+const papers = [collegePaper, englishPaper, computerSciencePaper, pythonOrderPaper, pythonConditionalsPaper, ...physicsPapers, physicsMock].filter(Boolean);
 const questions = exam.flatMap(chapter => chapter.questions);
 const totalMarks = questions.flatMap(question => question.fields).reduce((sum, field) => sum + field.marks, 0);
 const durationMinutes = 90;
@@ -277,7 +280,7 @@ function studentView(store, attempt) {
     chapters: attempt && !hasEnded(attempt) ? (attempt.paper ?? exam).map(({ title, questions }) => ({
       title,
       questions: questions.map(({ id, label, marks, alternatives, prompt, options, fields, kind }, slot) => isWritten(attempt)
-        ? { id, label, marks, prompt, written: true, kind, difficulty: questions[slot].difficulty }
+        ? { id, label, marks, prompt, options, written: true, kind, difficulty: questions[slot].difficulty }
         : alternatives ? {
         id, label, marks, alternatives: alternatives.map(alternative => ({
           value: alternative.value, prompt: alternative.prompt, fields: publicFields(alternative.fields)
@@ -465,7 +468,7 @@ async function answerPhoto(request, response, auth, query) {
   const id = query.get('attempt');
   const field = query.get('question');
   const { attempt } = findAttempt(store, id);
-  if (!attempt || !writtenQuestions(attempt).some(question => question.id === field)) return json(response, {}, 404);
+  if (!attempt || !writtenQuestions(attempt).some(question => question.id === field && !question.options)) return json(response, {}, 404);
   const directory = photoDirectory(store, id);
   if (request.method === 'GET') {
     const photo = attempt.photos?.[field];
@@ -660,7 +663,7 @@ const server = createServer(async (request, response) => {
       }
       const validFields = new Map();
       for (const question of (current?.paper ?? exam).flatMap(chapter => chapter.questions)) {
-        if (isWritten(current)) validFields.set(question.id, null);
+        if (isWritten(current)) validFields.set(question.id, question.options ? new Set(question.options) : null);
         else if (question.alternatives) {
           validFields.set(question.id, new Set(question.alternatives.map(option => option.value)));
           for (const option of question.alternatives) for (const field of option.fields) validFields.set(field.id, null);

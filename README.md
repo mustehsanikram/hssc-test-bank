@@ -105,6 +105,10 @@ Two 50-minute, 30-mark Physics papers cover the supplied unit-wise topic list. T
 
 Students can type answers or upload readable photos of working. After marking, they see worked explanations, brief Urdu guidance and feedback for incomplete or incorrect answers. Configure `PHYSICS_PAPERS_GZIP` with the private gzip-compressed, base64-encoded JSON array or place `physics-papers.json` in the local data directory.
 
+### Full Physics mock
+
+The full 90-minute, 50-mark mock covers all six units in one attempt. Students select six MCQ answers, write six short responses, and complete two long questions and two numericals. Sections progress from easy to toughest. The examiner grades the paper, and students can review the worked answers after marking. Configure PHYSICS_MOCK_PAPER_GZIP separately or use physics-full-mock.json in the private data directory.
+
 ## Interactive English assessment
 
 English send-up practice is a 90-minute, 60-mark paper based on the supplied first-year syllabus. Grammar, literature and writing each progress from Easy to Toughest. Each numbered question draws from three versions. A new English attempt changes every prompt from the preceding English attempt, including when it follows a Mathematics attempt. An open attempt keeps its selected paper.
