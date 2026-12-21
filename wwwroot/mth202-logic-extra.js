@@ -112,6 +112,50 @@ globalThis.mth202LogicExtras = {
         ],
         0,
         "p ∧ q is true only in TT, giving T,F,F,F. Negating gives F,T,T,T, a contingency."
+      ],
+      [
+        "What is the converse of “If n is divisible by 6, then n is divisible by 3”?",
+        [
+          "If n is divisible by 3, then n is divisible by 6.",
+          "If n is not divisible by 6, then n is not divisible by 3.",
+          "If n is not divisible by 3, then n is not divisible by 6.",
+          "If n is divisible by 6, then n is divisible by 3."
+        ],
+        0,
+        "The converse swaps the antecedent and consequent: q → p. For example, n=3 shows the converse is false."
+      ],
+      [
+        "What is the inverse of p → q?",
+        [
+          "q → p",
+          "¬q → ¬p",
+          "¬p → ¬q",
+          "p ∧ ¬q"
+        ],
+        2,
+        "Negate both parts without swapping them. The inverse is ¬p → ¬q."
+      ],
+      [
+        "What is the contrapositive of “If a shape is a square, then it is a rectangle”?",
+        [
+          "If a shape is a rectangle, then it is a square.",
+          "If a shape is not a square, then it is not a rectangle.",
+          "If a shape is a square, then it is not a rectangle.",
+          "If a shape is not a rectangle, then it is not a square."
+        ],
+        3,
+        "Negate and reverse both parts: ¬q → ¬p. The contrapositive is equivalent to the original."
+      ],
+      [
+        "Which assignment makes p → q false but its converse true?",
+        [
+          "p=T, q=T",
+          "p=T, q=F",
+          "p=F, q=T",
+          "p=F, q=F"
+        ],
+        1,
+        "At TF, p → q is T → F and is false. The converse q → p is F → T and is true."
       ]
     ],
     "2": [
@@ -191,6 +235,50 @@ globalThis.mth202LogicExtras = {
         ],
         2,
         "The OR combines T,F,F,F with F,T,F,F to give T,T,F,F, exactly the column for p."
+      ],
+      [
+        "If “p is sufficient for q,” which implication follows from that wording?",
+        [
+          "q → p",
+          "p → q",
+          "p ↔ q",
+          "¬p → ¬q"
+        ],
+        1,
+        "Sufficient means that p guarantees q. Equivalently, q is necessary for p."
+      ],
+      [
+        "Which two forms are always equivalent to each other?",
+        [
+          "A conditional and its converse",
+          "A conditional and its inverse",
+          "Its converse and its inverse",
+          "A conditional and its negation"
+        ],
+        2,
+        "The inverse ¬p → ¬q is the contrapositive of the converse q → p."
+      ],
+      [
+        "What is the negation of “If p, then q”?",
+        [
+          "¬p → ¬q",
+          "q → p",
+          "¬q → ¬p",
+          "p ∧ ¬q"
+        ],
+        3,
+        "An implication fails in precisely one case: p is true and q is false."
+      ],
+      [
+        "Which is the contrapositive of (p ∧ q) → r?",
+        [
+          "¬r → (¬p ∨ ¬q)",
+          "¬r → (¬p ∧ ¬q)",
+          "(¬p ∨ ¬q) → ¬r",
+          "r → (p ∧ q)"
+        ],
+        0,
+        "First reverse and negate to get ¬r → ¬(p ∧ q). De Morgan’s law turns the consequent into ¬p ∨ ¬q."
       ]
     ],
     "3": [
@@ -270,6 +358,50 @@ globalThis.mth202LogicExtras = {
         ],
         1,
         "p and q must both be true or both false. Each case permits only r=F. Two rows are true and six are false."
+      ],
+      [
+        "Which formula says “p if and only if q”?",
+        [
+          "(p → q) ∨ (q → p)",
+          "(p → q) ∧ (q → p)",
+          "p ∨ q",
+          "p ∧ ¬q"
+        ],
+        1,
+        "A biconditional requires both directions. Each statement must be necessary and sufficient for the other."
+      ],
+      [
+        "In row order TT, TF, FT, FF, give the final column of (p → q) ↔ (q → p).",
+        [
+          "T,T,T,T",
+          "F,T,T,F",
+          "T,F,T,T",
+          "T,F,F,T"
+        ],
+        3,
+        "The two implications have columns T,F,T,T and T,T,F,T. They agree only in TT and FF."
+      ],
+      [
+        "Which expression is equivalent to ¬p ↔ q?",
+        [
+          "p ↔ q",
+          "p ∧ q",
+          "¬(p ↔ q)",
+          "p → q"
+        ],
+        2,
+        "Negating just one side of a biconditional reverses whether the two values agree. Exactly the TF and FT rows are true."
+      ],
+      [
+        "How many of the eight rows make (p ↔ q) ∧ (q ↔ r) true?",
+        [
+          "2",
+          "3",
+          "4",
+          "6"
+        ],
+        0,
+        "Both biconditionals require p=q=r. Only TTT and FFF satisfy that condition."
       ]
     ],
     "4": [
@@ -464,6 +596,16 @@ globalThis.mth202LogicExtras = {
         "Classify two biconditionals",
         "Use rows TT, TF, FT, FF to build the columns for p ↔ q and p ↔ ¬q. Classify their conjunction.",
         "p ↔ q gives T,F,F,T (1 mark). p ↔ ¬q gives F,T,T,F (1 mark). Their conjunction is F,F,F,F, a contradiction (1 mark)."
+      ],
+      [
+        "Write the converse, inverse, and contrapositive",
+        "For the statement “If an integer n is divisible by 8, then n is even,” write its converse, inverse, and contrapositive.",
+        "Converse: if n is even, then n is divisible by 8 (1 mark). Inverse: if n is not divisible by 8, then n is not even (1 mark). Contrapositive: if n is not even, then n is not divisible by 8 (1 mark)."
+      ],
+      [
+        "Compare a conditional with its contrapositive",
+        "In row order TT, TF, FT, FF, give the columns for p → q and ¬q → ¬p. Explain what the comparison proves.",
+        "p → q gives T,F,T,T (1 mark). ¬q → ¬p also gives T,F,T,T (1 mark). Identical columns establish logical equivalence (1 mark)."
       ]
     ],
     "3": [
@@ -496,6 +638,16 @@ globalThis.mth202LogicExtras = {
         "Locate the true row of a three-variable formula",
         "Use order TTT, TTF, TFT, TFF, FTT, FTF, FFT, FFF for (p,q,r). Build the truth table for (p ∨ q) ∧ (¬p ∨ r) ∧ ¬r. Give its three component columns, final column and classification.",
         "p ∨ q gives T,T,T,T,T,T,F,F (1 mark). ¬p ∨ r gives T,F,T,F,T,T,T,T (1 mark). ¬r gives F,T,F,T,F,T,F,T (1 mark). The conjunction gives F,F,F,F,F,T,F,F (1 mark). Only FTF is true, so it is a contingency (1 mark)."
+      ],
+      [
+        "Compare all four conditional forms",
+        "Using rows TT, TF, FT, FF for (p,q), give the columns for p → q, its converse, its inverse, and its contrapositive. Identify the equivalence pairs and give a row separating the pairs.",
+        "The conditional and contrapositive each have T,F,T,T (2 marks). The converse and inverse each have T,T,F,T (2 marks). Thus the two matching pairs are conditional/contrapositive and converse/inverse. The TF row separates them because the first pair is false and the second is true (1 mark)."
+      ],
+      [
+        "Prove a biconditional for compound statements",
+        "Show that (p ∧ q) ↔ p is equivalent to p → q. Use both directions of the biconditional, then check your result with a truth table in TT, TF, FT, FF order.",
+        "The forward direction (p ∧ q) → p always holds (1 mark). The reverse direction is p → (p ∧ q) (1 mark). If p is false it holds, and if p is true it requires q, so it is equivalent to p → q (1 mark). The biconditional column is T,F,T,T (1 mark), matching p → q (1 mark)."
       ]
     ]
   }
