@@ -1,4 +1,4 @@
-const objective = [
+const objectiveBase = [
   ["Propositions","Which is a proposition?",["Open the door.","Is 17 prime?","17 is prime.","x + 2 = 7 with x unspecified."],2,"A proposition has a definite truth value. The third option is a true declarative statement."],
   ["Truth tables","In row order TT, TF, FT, FF, what is the column for p → q?",["T, F, F, T","F, T, T, F","T, F, T, T","T, T, F, F"],2,"An implication is false only when p is true and q is false."],
   ["Laws of logic","Which expression equals ¬(p ∨ q)?",["¬p ∧ ¬q","¬p ∨ ¬q","p ∧ q","p → q"],0,"By De Morgan’s law a negated disjunction is the conjunction of the two negations."],
@@ -28,13 +28,52 @@ const objective = [
   ["Recursive sequences","Given a₀ = 2 and aₙ = aₙ₋₁ + 2n for n ≥ 1, which gives aₙ?",["2n + 2","n² + 2","n(n−1)+2","n(n+1)+2"],3,"Unroll the recurrence: aₙ = 2 + 2(1 + 2 + … + n) = 2 + n(n+1)."]
 ];
 
-const subjective = [
+const subjectiveBase = [
   [3,"Logical equivalence","Simplify ¬(p → q) ∨ (p ∧ q). Name the laws you use.","Replace p → q by ¬p ∨ q (1 mark). De Morgan’s law and double negation give (p ∧ ¬q) ∨ (p ∧ q) (1 mark). Factor p to get p ∧ (¬q ∨ q) = p ∧ T = p (1 mark)."],
   [3,"Venn diagram","Of 50 students, 28 study sets, 24 study functions, and 13 study both. Find the numbers who study exactly one topic and neither topic. Show your working.","Only sets = 28 − 13 = 15 and only functions = 24 − 13 = 11 (1 mark). Exactly one = 26 (1 mark). The union is 28 + 24 − 13 = 39, so neither = 50 − 39 = 11 (1 mark)."],
   [3,"Inverse and composition","Let f(x)=2x+1 and g(x)=x−4 on ℝ. Find f ∘ g and its inverse. Verify the inverse by composing it with f ∘ g in one order.","(f ∘ g)(x)=2(x−4)+1=2x−7 (1 mark). Its inverse is (x+7)/2 (1 mark). Evaluating the original at the inverse gives 2((x+7)/2)−7=x (1 mark)."],
   [5,"Argument validity","Determine whether p ∨ s, p → q, s → q, and q → r entail r. Then test whether the argument stays valid if s → q is removed.","With all premises, p ∨ s guarantees at least one case (1 mark). Either case gives q using its implication (1 mark). Then q → r gives r (1 mark). Without s → q, take p=F, s=T, q=F, r=F (1 mark). All remaining premises are true but r is false, proving invalidity (1 mark)."],
   [5,"Equivalence relations","On A={0,1,2,3}, let aRb mean that a−b is even. Prove R is an equivalence relation and give its classes and relation matrix in the stated order.","Reflexive since a−a=0 (1 mark); symmetric because the negative of an even difference is even (1 mark); transitive because even differences add (1 mark). Classes are {0,2} and {1,3} (1 mark). Matrix rows are [1,0,1,0], [0,1,0,1], [1,0,1,0], [0,1,0,1] (1 mark)."],
   [5,"Recursion and finite series","Let a₀=1 and aₙ=2aₙ₋₁+3 for n≥1. Calculate a₁ and a₂, find a closed form by shifting the recurrence, and use it to calculate a₀+a₁+…+a₄.","a₁=5 and a₂=13 (1 mark). Add 3 to get aₙ+3=2(aₙ₋₁+3) (1 mark); a₀+3=4, hence aₙ=4·2ⁿ−3 (1 mark). The geometric sum from n=0 to 4 is 31 (1 mark). The required sum is 4×31−3×5=109 (1 mark)."]
+];
+
+const objectiveVariants = [
+  [["Which sentence has a definite truth value?",["Please listen.","Where is 3?","4 is an odd number.","x is odd, with x unspecified."],2,"The third is declarative and false. A proposition can be false."],["Which sentence is not a proposition?",["2 is even.","5 is composite.","0 is an integer.","Close the door."],3,"A command has no truth value. The other sentences are all declarative."]],
+  [["At p=F and q=T, what is ¬p ∧ q?",["True","False","Undefined","Equal to p"],0,"Both ¬p and q are true, so their conjunction is true."],["When is p → q false?",["p=F, q=F","p=T, q=F","p=F, q=T","p=T, q=T"],1,"Only a true antecedent and a false consequent violate the implication."]],
+  [["Which expression equals ¬(p ∧ q)?",["¬p ∧ ¬q","p ∨ q","¬p ∨ ¬q","¬p ∧ q"],2,"By De Morgan’s law, a negated conjunction changes to an OR of negations."],["Which expression equals p ∨ (p ∧ q)?",["q","p","p ∧ q","p ∨ q"],1,"The absorption law gives p because p already includes every case in p ∧ q."]],
+  [["Which is false when p=F and q=T?",["¬p","q","p ∨ q","p ↔ q"],3,"The biconditional is false because the truth values differ."],["Which is equivalent to ¬(p ↔ q)?",["p ∧ q","(p ∧ ¬q) ∨ (¬p ∧ q)","¬p ∧ ¬q","p ↔ q"],1,"Negating a biconditional selects exactly the rows with different truth values."]],
+  [["From p and p → q, which conclusion follows by modus ponens?",["q","¬q","¬p","p ↔ q"],0,"The first premise supplies the antecedent, so q follows."],["Which argument is hypothetical syllogism?",["p → q, q, so p","p → q, ¬p, so ¬q","p → q, q → r, so p → r","p ∨ q, p, so ¬q"],2,"Under p, the first implication gives q, and the second then gives r."]],
+  [["Which expression describes switches p and q in series, in parallel with r?",["(p ∧ q) ∨ r","p ∧ q ∧ r","(p ∨ q) ∧ r","p ∨ q ∨ r"],0,"The series path needs both p and q. The alternative r path is sufficient by itself."],["Which circuit is closed exactly when both p and q are closed?",["A single switch p","Two switches in parallel","A single switch q","Two switches in series"],3,"In series, either open switch breaks the single conducting path."]],
+  [["How many subsets does a four-element set have?",["8","12","16","24"],2,"Each of four elements can be included or excluded, giving 2⁴ subsets."],["How many subsets does the empty set have?",["0","1","2","Infinitely many"],1,"Its only subset is the empty set itself."]],
+  [["If A={2,4,6} and B={4,6,8}, what is A∩B?",["{2,8}","{2,4,6,8}","{4,6}","{2}"],2,"The elements present in both sets are 4 and 6."],["If A={1,3,5} and B={3,7}, what is B−A?",["{7}","{1,5}","{3}","{1,3,5,7}"],0,"The set difference keeps members of B that do not belong to A."]],
+  [["Which expression equals A ∪ (A ∩ B)?",["B","A ∩ B","A ∪ B","A"],3,"The absorption law applies because A already contains A ∩ B."],["For subsets of U, what is (A ∩ B)ᶜ?",["Aᶜ ∪ Bᶜ","Aᶜ ∩ Bᶜ","A ∪ B","A ∩ B"],0,"Outside the intersection means outside at least one of the two sets."]],
+  [["Of 45 students, 25 study A, 20 study B and 10 study both. How many study exactly one?",["15","25","30","35"],1,"Subtract the overlap from each count: (25−10)+(20−10)=25."],["Of 60 students, 32 study A, 25 study B and 12 study both. How many study neither?",["12","13","15","17"],2,"The union has 32+25−12=45 students, so 60−45=15 study neither."]],
+  [["If |A|=4 and |B|=3, how many pairs are in B × A?",["7","12","16","24"],1,"There are 3 choices for the first coordinate and 4 for the second."],["How many subsets of A × B are there when |A|=2 and |B|=2?",["4","8","12","16"],3,"The Cartesian product has four pairs. Each pair may be included or excluded, giving 2⁴ relations."]],
+  [["On integers, aRb means a≤b. Which property fails?",["Reflexivity","Transitivity","Symmetry","Antisymmetry"],2,"1≤2 is true, but 2≤1 is false."],["Which relation on integers is reflexive, symmetric and transitive?",["a<b","a=b","a≤b","a=b+1"],1,"Equality relates each integer to itself, works in both directions, and chains transitively."]],
+  [["For R={(1,2),(2,2)} on {1,2}, what is its matrix in that order?",["[[0,1],[0,1]]","[[0,0],[1,1]]","[[1,0],[1,0]]","[[1,1],[0,0]]"],0,"Place ones at row 1 column 2 and row 2 column 2."],["What does a main diagonal of all ones in a relation matrix show?",["Symmetry","Transitivity","Reflexivity","The relation is empty"],2,"A diagonal one records a self-pair. Reflexivity requires all self-pairs."]],
+  [["Find R⁻¹ if R={(1,b),(2,c)}.",["{(1,b),(2,c)}","{(b,2),(c,1)}","{(b,1),(c,2)}","{(b,1),(b,2)}"],2,"Swap the coordinates of each original pair."],["If (a,2) and (a,3) are in R, which pairs must be in R⁻¹?",["(2,a) and (3,a)","(a,2) and (a,3)","(2,3) and (3,2)","Only (2,a)"],0,"The inverse reverses every ordered pair independently."]],
+  [["Which relation from {a,b} to {1,2} is a function?",["{(a,1),(a,2)}","{(a,2),(b,1)}","{(a,1)}","{(a,1),(b,1),(b,2)}"],1,"Each of a and b must appear exactly once as a first coordinate."],["For f(x)=x²−1 on the domain {−1,0,1}, what is the range?",["{−1,0,1}","{0,1}","{−1,1}","{−1,0}"],3,"The outputs are 0, −1, and 0. The range lists the distinct outputs."]],
+  [["How is f: ℝ→ℝ, f(x)=x+7, classified?",["Injective only","Surjective only","Bijective","Neither"],2,"Every real target y has the unique preimage y−7."],["How is f: ℤ→ℤ, f(n)=2n, classified?",["Injective only","Surjective only","Bijective","Neither"],0,"Equal outputs imply equal inputs, but odd integers are never outputs."]],
+  [["What is the inverse of f(x)=3x+6 over ℝ?",["3x−6","(x+6)/3","x/3+6","(x−6)/3"],3,"Solving y=3x+6 for x gives (y−6)/3."],["What is the inverse of f(x)=5−x over ℝ?",["x−5","5−x","x+5","1/(5−x)"],1,"Applying f twice gives 5−(5−x)=x."]],
+  [["If f(x)=x² and g(x)=x+1, find (f∘g)(2).",["5","6","8","9"],3,"Apply g first: g(2)=3. Then f(3)=9."],["If f(x)=2x and g(x)=x−3, find (g∘f)(5).",["4","5","7","10"],2,"f(5)=10 and g(10)=7."]],
+  [["Find the seventh term of 2,6,10,… with first term 2.",["24","26","28","30"],1,"Add six increments of 4: 2+24=26."],["Find term 5 of 3,9,27,… with first term 3.",["81","162","243","729"],2,"Four multiplications by 3 give 3·3⁴=243."]],
+  [["Sum the first five terms of 2,4,8,…",["30","60","62","64"],2,"The sum is 2(2⁵−1)=62."],["Sum the first six terms of 1,4,7,…",["45","48","50","51"],3,"The sixth term is 16, so six terms average (1+16)/2 and sum to 51."]],
+  [["If a₀=3 and aₙ=aₙ₋₁+4, find a₄.",["15","16","19","23"],2,"Apply four increments of 4 to 3, giving 19."],["If a₀=1 and aₙ=3aₙ₋₁, find a₃.",["9","18","27","81"],2,"Three successive multiplications by 3 give 27."]],
+  [["If b₀=1, b₁=2 and bₙ=bₙ₋₁+bₙ₋₂, find b₄.",["5","8","11","13"],1,"The next terms are b₂=3, b₃=5 and b₄=8."],["If c₀=1, c₁=3 and cₙ=cₙ₋₁+2cₙ₋₂, find c₃.",["7","9","11","13"],2,"c₂=3+2=5 and c₃=5+6=11."]],
+  [["Which row disproves p→q, ¬p, therefore ¬q?",["p=T,q=T","p=F,q=T","p=T,q=F","p=F,q=F"],1,"The implication and ¬p are true, while ¬q is false. This is denying the antecedent."],["Which row disproves p∨q, p, therefore ¬q?",["p=T,q=T","p=T,q=F","p=F,q=T","p=F,q=F"],0,"Inclusive OR allows both premises true while ¬q is false."]],
+  [["If the set sizes are 20, 15, 10, pair overlaps 4, 3, 2 and triple overlap 1, what is the union size?",["34","35","36","37"],3,"Use inclusion–exclusion: 45−9+1=37."],["In a group of 70, |A|=30, |B|=24, |C|=18, pair overlaps are 6, 5, 4, and the triple overlap is 3. How many are in none?",["7","10","12","15"],1,"The union has 72−15+3=60, leaving 10 outside."]],
+  [["If R={(2,1),(1,3)}, which missing pair is required for transitivity?",["(1,2)","(2,3)","(3,2)","(2,2)"],1,"The chain from 2 through 1 to 3 requires (2,3)."],["If R={(1,2),(2,1)}, which extra pairs are required for transitivity?",["Only (1,1)","Only (2,2)","Both (1,1) and (2,2)","No pairs"],2,"The two-step cycles require both self-pairs."]],
+  [["For f(x)=x−2 and g(x)=4x, what is (g∘f)⁻¹(20)?",["3","5","7","22"],2,"Undo g first: 20/4=5. Undo f by adding 2, giving 7."],["If f(x)=2x and g(x)=x+5, solve (g∘f)(x)=19.",["5","7","9","12"],1,"The composition gives 2x+5=19, so x=7."]],
+  [["With a₀=3 and aₙ=aₙ₋₁+3n, which is aₙ?",["3+3n(n+1)/2","3+3n","3n²","3+3n(n−1)/2"],0,"Unroll and use the sum of 1 through n."],["If a₀=4 and aₙ=aₙ₋₁+2n−1, which is aₙ?",["4+n","4+2n","4+n(n+1)","4+n²"],3,"The increments are the first n positive odd numbers, whose sum is n²."]]
+];
+
+const subjectiveVariants = [
+  [["Equivalence by substitution","Simplify (p → q) ∧ p using logical laws.","Replace p → q by ¬p ∨ q (1). Distribute p to obtain (p ∧ ¬p) ∨ (p ∧ q) (1). The contradiction is false, leaving p ∧ q (1)."],["Biconditional counterexample","Decide if p ↔ q and p ∨ q are equivalent. Give a counterexample row if needed.","They are not equivalent (1). Take p=T, q=F (1). Then the biconditional is false and the disjunction is true (1)."]],
+  [["Counting a union","Of 60 students, 34 take A, 29 take B and 15 take both. Find exactly one and neither.","Only A=19 and only B=14 (1). Exactly one=33 (1). The union is 48, so neither=12 (1)."],["Recover the overlap","Of 52 students, 30 take A, 26 take B and 8 take neither. Find both and exactly one.","Union=52−8=44 (1). Both=30+26−44=12 (1). Exactly one=44−12=32 (1)."]],
+  [["Compose and invert","For f(x)=3x+2 and g(x)=x−1 over ℝ, find f∘g and its inverse. Verify by composition.","(f∘g)(x)=3x−1 (1). The inverse is (x+1)/3 (1). Substitution into 3x−1 gives x (1)."],["Invert a composition","For f(x)=x+4 and g(x)=2x−3 over ℝ, find g∘f and its inverse. Verify by composition.","(g∘f)(x)=2x+5 (1), inverse (x−5)/2 (1), and substituting gives 2((x−5)/2)+5=x (1)."]],
+  [["Validity and a missing premise","Prove p→q, q→r, p ⊨ r. Then give a counterexample after removing q→r.","Use p and p→q to get q (1+1). Apply q→r to get r (1). Without q→r take p=T, q=T, r=F (1). The retained premises are true while r is false (1)."],["Proof by cases","Prove p∨q, p→r, q→r ⊨ r. Then show what happens if q→r is removed.","The disjunction gives p or q (1). In each case use the matching implication (2). After removing q→r, p=F, q=T, r=F makes all retained premises true and r false (2)."]],
+  [["Classes modulo three","On {0,1,2,3}, define aRb when 3 divides a−b. Prove it is an equivalence relation, then list the classes and its matrix.","Zero is divisible by 3 (1); negate a divisible difference (1); add two such differences (1). Classes are {0,3}, {1}, {2} (1). Matrix rows are [1,0,0,1], [0,1,0,0], [0,0,1,0], [1,0,0,1] (1)."],["Classes on consecutive integers","On {1,2,3,4}, define aRb when a+b is even. Prove it is an equivalence relation. Give the classes and matrix.","Each a+a is even (1); addition is commutative (1); a+b and b+c even imply a+c even after subtracting 2b (1). Classes {1,3}, {2,4} (1). Rows [1,0,1,0], [0,1,0,1], [1,0,1,0], [0,1,0,1] (1)."]],
+  [["Shift a recurrence","Let a₀=2 and aₙ=2aₙ₋₁+1. Find a₁,a₂, a closed form, and the sum from a₀ to a₃.","a₁=5,a₂=11 (1). Shift by 1 so aₙ+1=2(aₙ₋₁+1) (1), hence aₙ=3·2ⁿ−1 (1). Sum the four powers of 2 to get 15 (1). Total 45−4=41 (1)."],["Recursion and geometric sums","Let a₀=1 and aₙ=3aₙ₋₁+2. Find a₁,a₂, a closed form, and the sum from a₀ to a₃.","a₁=5,a₂=17 (1). Shift by 1 so aₙ+1=3(aₙ₋₁+1) (1), hence aₙ=2·3ⁿ−1 (1). The sum of four powers of 3 is 40 (1), giving 80−4=76 (1)."]]
 ];
 
 const objectiveLimit = 22;
@@ -59,59 +98,95 @@ function add(parent, tag, value, className) {
   return element;
 }
 
-objective.forEach(([topic, prompt, options], index) => {
-  const number = index + 1;
-  const card = add(objectiveList, 'article', undefined, 'panel question');
-  const heading = add(card, 'h3', number + '. ' + topic);
-  heading.id = 'objective-' + number;
-  add(card, 'p', prompt);
-  const choices = add(card, 'div', undefined, 'options');
-  choices.setAttribute('role', 'radiogroup');
-  choices.setAttribute('aria-labelledby', heading.id);
-  options.forEach((option, choice) => {
-    const label = add(choices, 'label', undefined, 'option');
-    const input = add(label, 'input');
-    input.type = 'radio';
-    input.name = 'objective-' + index;
-    input.value = String(choice);
-    add(label, 'span', option);
-  });
-});
+let objective;
+let subjective;
+let lastVersions = [];
+const versionStorageKey = 'mth202-midterm-last-versions';
 
-for (const marks of [3, 5]) {
-  const category = add(subjectiveList, 'section', undefined, 'questions');
-  add(category, 'h3', marks + ' marks per question');
-  const status = add(category, 'p', '', 'save-status');
-  status.setAttribute('role', 'status');
-  const choices = subjective.filter(question => question[0] === marks).map((question, index) => {
-    const [, topic, prompt] = question;
-    const card = add(category, 'article', undefined, 'panel question');
-    const name = 'written-' + marks + '-' + index;
-    const heading = add(card, 'h4', (index + 1) + '. ' + topic);
-    heading.id = name;
-    add(card, 'p', prompt);
-    const label = add(card, 'label');
-    const choice = add(label, 'input');
-    choice.type = 'checkbox';
-    add(label, 'span', ' Attempt this question');
-    const field = add(card, 'textarea');
-    field.name = name;
-    field.rows = 5;
-    field.maxLength = 4000;
-    field.setAttribute('aria-labelledby', name);
-    return { choice, field };
+try {
+  const saved = JSON.parse(localStorage.getItem(versionStorageKey));
+  if (Array.isArray(saved)) lastVersions = saved;
+} catch {
+  // Private browsing or blocked storage can leave selection in memory only.
+}
+
+function chooseQuestions() {
+  const pools = [
+    ...objectiveBase.map((question, index) => [question, ...objectiveVariants[index].map(version => [question[0], ...version])]),
+    ...subjectiveBase.map((question, index) => [question, ...subjectiveVariants[index].map(version => [question[0], ...version])])
+  ];
+  const versions = pools.map((pool, index) => {
+    const alternatives = pool.map((_, version) => version).filter(version => version !== lastVersions[index]);
+    return alternatives[Math.floor(Math.random() * alternatives.length)];
   });
-  function updateChoices() {
-    const selected = choices.filter(({ choice }) => choice.checked).length;
-    status.textContent = selected + ' of ' + attemptsPerCategory + ' selected.';
-    choices.forEach(({ choice, field }) => {
-      choice.disabled = selected >= attemptsPerCategory && !choice.checked;
-      field.disabled = field.hidden = !choice.checked;
-    });
+  lastVersions = versions;
+  try {
+    localStorage.setItem(versionStorageKey, JSON.stringify(versions));
+  } catch {
+    // The next attempt in this tab still uses the in-memory selection.
   }
-  choices.forEach(({ choice }) => choice.addEventListener('change', updateChoices));
-  form.addEventListener('reset', () => queueMicrotask(updateChoices));
-  updateChoices();
+  const selected = pools.map((pool, index) => pool[versions[index]]);
+  objective = selected.slice(0, objectiveBase.length);
+  subjective = selected.slice(objectiveBase.length);
+}
+
+function renderQuestions() {
+  objectiveList.replaceChildren();
+  subjectiveList.replaceChildren();
+  objective.forEach(([topic, prompt, options], index) => {
+    const number = index + 1;
+    const card = add(objectiveList, 'article', undefined, 'panel question');
+    const heading = add(card, 'h3', number + '. ' + topic);
+    heading.id = 'objective-' + number;
+    add(card, 'p', prompt);
+    const choices = add(card, 'div', undefined, 'options');
+    choices.setAttribute('role', 'radiogroup');
+    choices.setAttribute('aria-labelledby', heading.id);
+    options.forEach((option, choice) => {
+      const label = add(choices, 'label', undefined, 'option');
+      const input = add(label, 'input');
+      input.type = 'radio';
+      input.name = 'objective-' + index;
+      input.value = String(choice);
+      add(label, 'span', option);
+    });
+  });
+
+  for (const marks of [3, 5]) {
+    const category = add(subjectiveList, 'section', undefined, 'questions');
+    add(category, 'h3', marks + ' marks per question');
+    const status = add(category, 'p', '', 'save-status');
+    status.setAttribute('role', 'status');
+    const choices = subjective.filter(question => question[0] === marks).map((question, index) => {
+      const [, topic, prompt] = question;
+      const card = add(category, 'article', undefined, 'panel question');
+      const name = 'written-' + marks + '-' + index;
+      const heading = add(card, 'h4', (index + 1) + '. ' + topic);
+      heading.id = name;
+      add(card, 'p', prompt);
+      const label = add(card, 'label');
+      const choice = add(label, 'input');
+      choice.type = 'checkbox';
+      add(label, 'span', ' Attempt this question');
+      const field = add(card, 'textarea');
+      field.name = name;
+      field.rows = 5;
+      field.maxLength = 4000;
+      field.setAttribute('aria-labelledby', name);
+      return { choice, field };
+    });
+    function updateChoices() {
+      const selected = choices.filter(({ choice }) => choice.checked).length;
+      status.textContent = selected + ' of ' + attemptsPerCategory + ' selected.';
+      choices.forEach(({ choice, field }) => {
+        choice.disabled = selected >= attemptsPerCategory && !choice.checked;
+        field.disabled = field.hidden = !choice.checked;
+      });
+    }
+    choices.forEach(({ choice }) => choice.addEventListener('change', updateChoices));
+    updateChoices();
+  }
+
 }
 
 function updateTimer() {
@@ -162,7 +237,8 @@ function finish(expired) {
 }
 
 start.addEventListener('click', () => {
-  form.reset();
+  chooseQuestions();
+  renderQuestions();
   intro.hidden = review.hidden = true;
   form.hidden = false;
   deadline = Date.now() + testDuration;
