@@ -437,6 +437,72 @@ globalThis.mth202LogicExtras = {
         ],
         3,
         "Use modus tollens with q → r to get ¬q, then again with p → q to get ¬p."
+      ],
+      [
+        "From p → q and p, which conclusion follows by modus ponens?",
+        [
+          "¬p",
+          "q",
+          "¬q",
+          "p ↔ q"
+        ],
+        1,
+        "The second premise supplies the antecedent p, so p → q gives q."
+      ],
+      [
+        "From p → q and ¬q, which conclusion follows by modus tollens?",
+        [
+          "¬p",
+          "p",
+          "q",
+          "p ∨ q"
+        ],
+        0,
+        "If p were true then q would be true. The premise ¬q therefore forces ¬p."
+      ],
+      [
+        "From p → q and q → r, which implication follows by hypothetical syllogism?",
+        [
+          "r → p",
+          "q → p",
+          "p → r",
+          "r → q"
+        ],
+        2,
+        "Assuming p gives q, which then gives r. This establishes p → r."
+      ],
+      [
+        "Given p ∨ q and ¬q, what follows by disjunctive syllogism?",
+        [
+          "¬p",
+          "q",
+          "p ∧ q",
+          "p"
+        ],
+        3,
+        "At least one disjunct is true. Since q is false, p is true."
+      ],
+      [
+        "From p ∧ q and q → r, which two rules derive r?",
+        [
+          "Simplification, then modus ponens",
+          "Simplification, then modus tollens",
+          "Addition, then modus tollens",
+          "Conjunction, then disjunctive syllogism"
+        ],
+        0,
+        "Simplification extracts q from p ∧ q. Modus ponens then uses q and q → r to derive r."
+      ],
+      [
+        "Given p → q, q → r, and ¬r, which conjunction follows?",
+        [
+          "p ∧ q",
+          "¬p ∧ q",
+          "p ∧ ¬q",
+          "¬p ∧ ¬q"
+        ],
+        3,
+        "Modus tollens yields ¬q from q → r and ¬r, then ¬p from p → q and ¬q. Combine the two conclusions."
       ]
     ],
     "5": [
@@ -562,6 +628,72 @@ globalThis.mth202LogicExtras = {
         ],
         3,
         "Only the last is modus tollens. For example, p=F and q=T disproves each of the first two; p=q=T disproves the third."
+      ],
+      [
+        "Name the fallacy in p → q, q, therefore p.",
+        [
+          "Denying the antecedent",
+          "Modus ponens",
+          "Affirming the consequent",
+          "Modus tollens"
+        ],
+        2,
+        "The argument treats q as proof of p. At p=F and q=T, both premises are true and p is false."
+      ],
+      [
+        "Name the fallacy in p → q, ¬p, therefore ¬q.",
+        [
+          "Denying the antecedent",
+          "Affirming the consequent",
+          "Hypothetical syllogism",
+          "Disjunctive syllogism"
+        ],
+        0,
+        "The premise ¬p does not rule out q. At p=F and q=T, both premises hold and ¬q fails."
+      ],
+      [
+        "Which row disproves p ∨ q, q, therefore ¬p when ∨ is inclusive?",
+        [
+          "p=F, q=F",
+          "p=T, q=T",
+          "p=T, q=F",
+          "p=F, q=T"
+        ],
+        1,
+        "The inclusive OR allows both variables to be true. In TT the premises hold while ¬p is false."
+      ],
+      [
+        "Which row disproves p → q, r → q, q, therefore p ∨ r?",
+        [
+          "p=T, q=T, r=F",
+          "p=F, q=F, r=F",
+          "p=F, q=T, r=F",
+          "p=F, q=T, r=T"
+        ],
+        2,
+        "When p=r=F and q=T, both implications and q are true, while p ∨ r is false."
+      ],
+      [
+        "Which reasoning correctly derives r from p ∨ q, p → r, and ¬r → ¬q?",
+        [
+          "Use proof by cases after taking the contrapositive of ¬r → ¬q",
+          "Affirm r from p → r without checking p",
+          "Infer ¬p from the disjunction alone",
+          "Use the converse r → p as a premise"
+        ],
+        0,
+        "The contrapositive gives q → r. The first premise supplies p or q, and both cases yield r."
+      ],
+      [
+        "Which additional premise repairs p → q, q, therefore p so that p follows by modus ponens from q?",
+        [
+          "¬p → q",
+          "p ∨ q",
+          "p → ¬q",
+          "q → p"
+        ],
+        3,
+        "q → p supplies the needed implication. With q already true, modus ponens derives p."
       ]
     ]
   },
@@ -606,6 +738,16 @@ globalThis.mth202LogicExtras = {
         "Compare a conditional with its contrapositive",
         "In row order TT, TF, FT, FF, give the columns for p → q and ¬q → ¬p. Explain what the comparison proves.",
         "p → q gives T,F,T,T (1 mark). ¬q → ¬p also gives T,F,T,T (1 mark). Identical columns establish logical equivalence (1 mark)."
+      ],
+      [
+        "Name the rules in a short derivation",
+        "Given p ∧ q and q → r, derive p ∧ r. Name the rule at each step.",
+        "Simplification extracts p and q from p ∧ q (1 mark). Use q and q → r to derive r by modus ponens (1 mark). Use conjunction to combine p and r (1 mark)."
+      ],
+      [
+        "Spot a fallacy and give a counterexample",
+        "A student argues: “If a number is divisible by 8, it is even. The number is even. Therefore it is divisible by 8.” Name the fallacy, give a counterexample, and explain why the premises still hold.",
+        "This affirms the consequent (1 mark). The number 6 is a counterexample (1 mark). It is even and the implication for numbers divisible by 8 is true, but 6 is not divisible by 8, so the conclusion fails (1 mark)."
       ]
     ],
     "3": [
@@ -648,6 +790,16 @@ globalThis.mth202LogicExtras = {
         "Prove a biconditional for compound statements",
         "Show that (p ∧ q) ↔ p is equivalent to p → q. Use both directions of the biconditional, then check your result with a truth table in TT, TF, FT, FF order.",
         "The forward direction (p ∧ q) → p always holds (1 mark). The reverse direction is p → (p ∧ q) (1 mark). If p is false it holds, and if p is true it requires q, so it is equivalent to p → q (1 mark). The biconditional column is T,F,T,T (1 mark), matching p → q (1 mark)."
+      ],
+      [
+        "Use two cases and test a missing premise",
+        "Given p ∨ q, p → r, q → s, r → t, and s → t, prove t by cases. Then remove s → t and give a counterexample to the reduced argument.",
+        "The disjunction supplies p or q (1 mark). If p, apply modus ponens twice to obtain r and then t (1 mark). If q, apply modus ponens twice to obtain s and then t (1 mark). With s → t removed, take p=F, q=T, r=F, s=T, t=F (1 mark). Every retained premise is true, but t is false (1 mark)."
+      ],
+      [
+        "Recognize a fallacious chain and repair it",
+        "Test p → q, q → r, r, therefore p. Name the fallacy after combining the first two premises, give a counterexample, and replace only the third premise with one that makes the conclusion ¬p valid. Name the rule in the repaired argument.",
+        "Hypothetical syllogism gives p → r (1 mark). Inferring p from r affirms the consequent (1 mark). For a counterexample take p=F, q=F, r=T (1 mark): all premises hold and p is false. Replace r with ¬r (1 mark). Now p → r and ¬r imply ¬p by modus tollens (1 mark)."
       ]
     ]
   }
