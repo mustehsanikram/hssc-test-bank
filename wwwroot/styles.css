@@ -196,3 +196,6 @@ input[type="text"], input[type="password"], select {
   .review-question summary strong { grid-column: 3; grid-row: 1; }
   .explanations { grid-template-columns: 1fr; }
 }
+
+#subjective-questions textarea[hidden] { display: none; }
+#logic-test > .timer-box { position: sticky; top: 8px; z-index: 1; width: fit-content; }

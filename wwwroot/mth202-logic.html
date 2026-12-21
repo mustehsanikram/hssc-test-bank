@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>MTH202 Fall 2026 Sample Midterm</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="mth202-logic.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to test</a>
+  <header class="topbar">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">∴</span><span>MTH202 <small>DISCRETE MATHEMATICS</small></span></div>
+      <a href="index.html">Test Bank</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="report-head">
+      <div>
+        <p class="eyebrow">FALL 2026 · UNDERGRADUATE SAMPLE</p>
+        <h1>MTH202 Midterm</h1>
+        <div class="facts"><span><b>1–22</b> lectures</span><span><b>38</b> marks</span><span><b>60</b> minutes</span></div>
+      </div>
+    </section>
+    <section class="panel question" id="midterm-intro">
+      <h2>Before you start</h2>
+      <p><strong>Section A · 22 marks.</strong> There are 27 MCQs. Answer as many as you can. Your best 22 count toward the score.</p>
+      <p><strong>Section B · 16 marks.</strong> Choose up to two of the three 3-mark questions and up to two of the three 5-mark questions.</p>
+      <p>Topics include logic, sets, relations, functions, sequences, series and recursion. The timer begins when you start. The page submits when time runs out.</p>
+      <div class="pager"><button class="primary" id="midterm-start" type="button">Start the 60-minute test</button></div>
+    </section>
+    <form id="logic-test" hidden>
+      <div class="timer-box"><span>TIME LEFT</span><strong id="midterm-timer" role="timer">60:00</strong></div>
+      <section class="review-chapter">
+        <div class="chapter-heading"><h2 id="objective-title" tabindex="-1">Section A · Objective</h2><strong>22 marks</strong></div>
+        <div id="objective-questions" class="questions"></div>
+      </section>
+      <section class="review-chapter">
+        <div class="chapter-heading"><h2>Section B · Subjective</h2><strong>16 marks</strong></div>
+        <div id="subjective-questions" class="questions"></div>
+      </section>
+      <div class="pager"><button class="primary" type="submit">Submit and review</button></div>
+    </form>
+    <section id="logic-review" hidden aria-labelledby="logic-review-title">
+      <div class="review-head">
+        <div>
+          <h2 id="logic-review-title" tabindex="-1">Answer review</h2>
+          <p id="logic-score" role="status"></p>
+          <p>Self-mark Section B using the worked solutions for the questions you attempted, up to 16 marks.</p>
+        </div>
+      </div>
+      <div id="logic-solutions"></div>
+      <div class="pager"><button class="secondary" id="logic-retry" type="button">Try again</button></div>
+    </section>
+    <noscript><p>This test uses JavaScript to display the questions and review your answers.</p></noscript>
+  </main>
+  <footer>Topic scope based on Virtual University of Pakistan MTH202 handouts, Lectures 1–22.</footer>
+</body>
+</html>

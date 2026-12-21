@@ -109,6 +109,10 @@ Students can type answers or upload readable photos of working. After marking, t
 
 The full 90-minute, 50-mark mock covers all six units in one attempt. Students select six MCQ answers, write six short responses, and complete two long questions and two numericals. Sections progress from easy to toughest. The examiner grades the paper, and students can review the worked answers after marking. Configure PHYSICS_MOCK_PAPER_GZIP separately or use physics-full-mock.json in the private data directory.
 
+## MTH202 Fall 2026 sample midterm
+
+The separate undergraduate practice page at /mth202-logic covers Lectures 1-22. It uses the Fall 2026 format of 38 marks in 60 minutes. Section A scores the best 22 of 27 MCQs. In Section B, students choose at most two of the three 3-mark questions and two of the three 5-mark questions. The page scores the objective answers and shows worked solutions and a rubric for self-marking the 16 subjective marks.
+
 ## Interactive English assessment
 
 English send-up practice is a 90-minute, 60-mark paper based on the supplied first-year syllabus. Grammar, literature and writing each progress from Easy to Toughest. Each numbered question draws from three versions. A new English attempt changes every prompt from the preceding English attempt, including when it follows a Mathematics attempt. An open attempt keeps its selected paper.
