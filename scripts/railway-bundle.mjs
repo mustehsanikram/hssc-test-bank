@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { brotliCompressSync } from 'node:zlib';
 
 const root = new URL('../', import.meta.url);
-const read = path => readFileSync(new URL(path, root), 'utf8');
+const read = path => readFileSync(new URL(path, root), 'utf8').replace(/\r\n/g, '\n');
 const exam = JSON.parse(read('exam.json'));
 const variants = JSON.parse(read('variants.json'));
 const assets = Object.fromEntries(['index.html', 'styles.css', 'app.js', 'mth202-logic.html', 'mth202-logic.js'].map(file => [file, read('wwwroot/' + file)]));
