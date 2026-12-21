@@ -109,9 +109,9 @@ Students can type answers or upload readable photos of working. After marking, t
 
 The full 90-minute, 50-mark mock covers all six units in one attempt. Students select six MCQ answers, write six short responses, and complete two long questions and two numericals. Sections progress from easy to toughest. The examiner grades the paper, and students can review the worked answers after marking. Configure PHYSICS_MOCK_PAPER_GZIP separately or use physics-full-mock.json in the private data directory.
 
-## MTH202 logic sample test
+## MTH202 Fall 2026 sample midterm
 
-The separate page at /mth202-logic contains an undergraduate self-study test based on Lectures 1-5 of the MTH202 Discrete Mathematics handouts. It has eight automatically scored multiple-choice questions and two written questions with worked solutions for self-checking. The test runs in the browser and keeps the review on that page.
+The separate undergraduate practice page at /mth202-logic covers Lectures 1-22. It uses the Fall 2026 format of 38 marks in 60 minutes. Section A scores the best 22 of 27 MCQs. In Section B, students choose at most two of the three 3-mark questions and two of the three 5-mark questions. The page scores the objective answers and shows worked solutions and a rubric for self-marking the 16 subjective marks.
 
 ## Interactive English assessment
 
