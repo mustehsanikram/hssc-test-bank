@@ -43,6 +43,9 @@ const sessionCookie = 'hssc-maths-session';
 const secureCookie = process.env.MATH_SECURE_COOKIES === '1' ? '; Secure' : '';
 const assets = {
   '/': ['index.html', 'text/html; charset=utf-8'],
+  '/mth202-logic': ['mth202-logic.html', 'text/html; charset=utf-8'],
+  '/mth202-logic.html': ['mth202-logic.html', 'text/html; charset=utf-8'],
+  '/mth202-logic.js': ['mth202-logic.js', 'text/javascript; charset=utf-8'],
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/styles.css': ['styles.css', 'text/css; charset=utf-8']

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>MTH202 Logic Sample Test</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="mth202-logic.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to test</a>
+  <header class="topbar">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">∴</span><span>MTH202 <small>DISCRETE MATHEMATICS</small></span></div>
+      <a href="index.html">Test Bank</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="report-head">
+      <div>
+        <p class="eyebrow">UNDERGRADUATE SAMPLE TEST</p>
+        <h1>Logic</h1>
+        <p>Work through statements, truth tables, equivalence, and argument validity.</p>
+        <div class="facts"><span><b>10</b> questions</span><span><b>45</b> minutes suggested</span></div>
+      </div>
+    </section>
+    <form id="logic-test">
+      <div id="logic-questions" class="questions"></div>
+      <div class="pager"><button class="primary" type="submit">Submit and review</button></div>
+    </form>
+    <section id="logic-review" hidden aria-labelledby="logic-review-title">
+      <div class="review-head">
+        <div>
+          <h2 id="logic-review-title" tabindex="-1">Answer review</h2>
+          <p id="logic-score" role="status"></p>
+          <p>Use the worked solutions to self-check your written answers.</p>
+        </div>
+      </div>
+      <div id="logic-solutions"></div>
+      <div class="pager"><button class="secondary" id="logic-retry" type="button">Try again</button></div>
+    </section>
+    <noscript><p>This test uses JavaScript to display the questions and review your answers.</p></noscript>
+  </main>
+  <footer>Topic scope based on Virtual University of Pakistan MTH202 handouts, Lectures 1–5.</footer>
+</body>
+</html>
