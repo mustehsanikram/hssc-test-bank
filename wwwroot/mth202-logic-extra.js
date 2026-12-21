@@ -68,6 +68,50 @@ globalThis.mth202LogicExtras = {
         ],
         3,
         "The antecedent is true and the consequent false exactly when one variable is true. Those are TF and FT."
+      ],
+      [
+        "In row order p=T, p=F, classify p ∨ ¬p from its truth column.",
+        [
+          "T,T · tautology",
+          "F,F · contradiction",
+          "T,F · contingency",
+          "F,T · contingency"
+        ],
+        0,
+        "When p=T the first operand is true. When p=F the second is true. The column T,T makes it a tautology."
+      ],
+      [
+        "In row order p=T, p=F, classify p ∧ ¬p from its truth column.",
+        [
+          "F,T · contingency",
+          "T,T · tautology",
+          "F,F · contradiction",
+          "T,F · contingency"
+        ],
+        2,
+        "Each row makes only one operand true. AND requires both, so the column F,F makes it a contradiction."
+      ],
+      [
+        "A final truth-table column reads T,F,F,T. How is the statement classified?",
+        [
+          "Tautology",
+          "Contingency",
+          "Contradiction",
+          "Cannot tell without the expression"
+        ],
+        1,
+        "The column includes both T and F, so the formula is a contingency."
+      ],
+      [
+        "In row order TT, TF, FT, FF, what is the final column for ¬(p ∧ q)?",
+        [
+          "F,T,T,T",
+          "T,F,F,F",
+          "T,T,T,F",
+          "F,F,T,T"
+        ],
+        0,
+        "p ∧ q is true only in TT, giving T,F,F,F. Negating gives F,T,T,T, a contingency."
       ]
     ],
     "2": [
@@ -103,6 +147,50 @@ globalThis.mth202LogicExtras = {
         ],
         2,
         "A false implication requires p true and q ∨ r false. Negating the disjunction gives ¬q ∧ ¬r."
+      ],
+      [
+        "Which formula is a contradiction? Use the rows TT, TF, FT, FF.",
+        [
+          "p → q",
+          "(p ∧ q) ∧ ¬p",
+          "p ∨ q",
+          "p ↔ q"
+        ],
+        1,
+        "The second formula requires both p and ¬p. Its final column is F,F,F,F."
+      ],
+      [
+        "In row order TT, TF, FT, FF, which is the final column of (p → q) ∨ (q → p)?",
+        [
+          "T,F,F,T",
+          "F,T,T,F",
+          "T,T,T,F",
+          "T,T,T,T"
+        ],
+        3,
+        "The implication columns are T,F,T,T and T,T,F,T. Their OR is all true, so it is a tautology."
+      ],
+      [
+        "Which row shows (p → q) ∧ p can be false even when p is true?",
+        [
+          "p=T, q=T",
+          "p=F, q=T",
+          "p=T, q=F",
+          "p=F, q=F"
+        ],
+        2,
+        "At TF the implication is false. The expression is true at TT, so it is a contingency."
+      ],
+      [
+        "Using TT, TF, FT, FF, classify (p ∧ q) ∨ (p ∧ ¬q).",
+        [
+          "Tautology",
+          "Contradiction",
+          "Contingency equivalent to p",
+          "Contingency equivalent to q"
+        ],
+        2,
+        "The OR combines T,F,F,F with F,T,F,F to give T,T,F,F, exactly the column for p."
       ]
     ],
     "3": [
@@ -138,6 +226,50 @@ globalThis.mth202LogicExtras = {
         ],
         3,
         "The value of p agrees either with q or with its negation. The two biconditionals cannot both fail."
+      ],
+      [
+        "In order TT, TF, FT, FF, what is the final column of (p ↔ q) ∧ (p ↔ ¬q)?",
+        [
+          "T,F,F,T",
+          "T,T,T,T",
+          "F,F,F,F",
+          "F,T,T,F"
+        ],
+        2,
+        "The biconditional columns T,F,F,T and F,T,T,F never agree at T. Their conjunction is a contradiction."
+      ],
+      [
+        "Which assignment makes (p ∨ q) ∧ ¬p ∧ ¬r true?",
+        [
+          "p=T, q=T, r=F",
+          "p=F, q=T, r=F",
+          "p=F, q=T, r=T",
+          "p=F, q=F, r=F"
+        ],
+        1,
+        "The final conjuncts require p=F and r=F. Then p ∨ q requires q=T. Only one row is true, so it is a contingency."
+      ],
+      [
+        "Which formula is a tautology for all eight (p,q,r) rows?",
+        [
+          "(p ∧ q) → p",
+          "(p ∨ q) → p",
+          "(p → q) → (q → p)",
+          "(p ∧ r) ∧ ¬p"
+        ],
+        0,
+        "Every row with a true p ∧ q has true p. Rows with a false antecedent also satisfy the implication."
+      ],
+      [
+        "How many rows satisfy (p ↔ q) ∧ ¬r, and how is it classified?",
+        [
+          "0 · contradiction",
+          "2 · contingency",
+          "4 · contingency",
+          "8 · tautology"
+        ],
+        1,
+        "p and q must both be true or both false. Each case permits only r=F. Two rows are true and six are false."
       ]
     ],
     "4": [
@@ -322,6 +454,16 @@ globalThis.mth202LogicExtras = {
         "Simplify a repeated switching path",
         "Two branches are in parallel. The first has p and q in series. The second has p and ¬q in series, where ¬q is closed when q is open. Write and simplify the circuit’s condition.",
         "The branches give (p∧q)∨(p∧¬q) (1 mark). Factor to get p∧(q∨¬q) (1 mark). The bracket is always true, so p alone determines conduction (1 mark)."
+      ],
+      [
+        "Classify an implication and negation",
+        "In TT, TF, FT, FF order, write the columns for p → q, ¬q, and (p → q) ∧ ¬q. Classify the final column.",
+        "p → q gives T,F,T,T (1 mark). ¬q gives F,T,F,T (1 mark). The conjunction is F,F,F,T, so it is a contingency (1 mark)."
+      ],
+      [
+        "Classify two biconditionals",
+        "Use rows TT, TF, FT, FF to build the columns for p ↔ q and p ↔ ¬q. Classify their conjunction.",
+        "p ↔ q gives T,F,F,T (1 mark). p ↔ ¬q gives F,T,T,F (1 mark). Their conjunction is F,F,F,F, a contradiction (1 mark)."
       ]
     ],
     "3": [
@@ -344,6 +486,16 @@ globalThis.mth202LogicExtras = {
         "Compare and simplify two switching circuits",
         "Circuit A connects (p ∨ q) in series with (p ∨ r). Circuit B has switch p in parallel with a series branch of q and r. Prove they are equivalent and give the output column for input order 111, 110, 101, 100, 011, 010, 001, 000.",
         "A has condition (p∨q)∧(p∨r) (1 mark). Distribute using the law (p∨q)∧(p∨r)=p∨(q∧r) (1 mark). That is B’s condition (1 mark). For p=1 all four outputs are 1 (1 mark); for p=0 only q=r=1 conducts, giving the rest as 1,0,0,0 (1 mark). The full column is 1,1,1,1,1,0,0,0."
+      ],
+      [
+        "Build a truth table for a chain of implications",
+        "Use order TTT, TTF, TFT, TFF, FTT, FTF, FFT, FFF for (p,q,r). Build the truth table for [(p → q) ∧ (q → r)] → (p → r). Give the three inner implication columns, the antecedent, and the final classification.",
+        "p → q gives T,T,F,F,T,T,T,T (1 mark). q → r gives T,F,T,T,T,F,T,T (1 mark). Their conjunction is T,F,F,F,T,F,T,T (1 mark). p → r gives T,F,T,F,T,T,T,T (1 mark). No row has a true antecedent and false consequent, so the final column is T,T,T,T,T,T,T,T, a tautology (1 mark)."
+      ],
+      [
+        "Locate the true row of a three-variable formula",
+        "Use order TTT, TTF, TFT, TFF, FTT, FTF, FFT, FFF for (p,q,r). Build the truth table for (p ∨ q) ∧ (¬p ∨ r) ∧ ¬r. Give its three component columns, final column and classification.",
+        "p ∨ q gives T,T,T,T,T,T,F,F (1 mark). ¬p ∨ r gives T,F,T,F,T,T,T,T (1 mark). ¬r gives F,T,F,T,F,T,F,T (1 mark). The conjunction gives F,F,F,F,F,T,F,F (1 mark). Only FTF is true, so it is a contingency (1 mark)."
       ]
     ]
   }
