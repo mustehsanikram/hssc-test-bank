@@ -175,6 +175,96 @@ globalThis.mth202LogicExtras = {
         "Use modus tollens with q → r to get ¬q, then again with p → q to get ¬p."
       ]
     ],
+    "5": [
+      [
+        "Switches p and q are in series. Let 1 mean closed and 0 mean open. Which state lets current flow?",
+        [
+          "p=1, q=0",
+          "p=0, q=1",
+          "p=1, q=1",
+          "p=0, q=0"
+        ],
+        2,
+        "Both switches are on the same path. One open switch breaks it, so the condition is p ∧ q."
+      ],
+      [
+        "Switches p and q are in parallel. Which state prevents current from flowing?",
+        [
+          "p=1, q=1",
+          "p=1, q=0",
+          "p=0, q=1",
+          "p=0, q=0"
+        ],
+        3,
+        "Either closed branch makes a conducting path. The circuit is off only when both branches are open."
+      ],
+      [
+        "A circuit has two parallel branches. One branch has p and q in series. The other contains only r. What describes when current flows?",
+        [
+          "p ∧ q ∧ r",
+          "(p ∧ q) ∨ r",
+          "(p ∨ q) ∧ r",
+          "p ∨ q ∨ r"
+        ],
+        1,
+        "The first branch needs p AND q. The second needs only r. Since either branch can conduct, use OR between them."
+      ],
+      [
+        "A branch with p and q in series is in parallel with a branch containing p and ¬q in series. Here ¬q is closed when q is open. What is the simplified condition?",
+        [
+          "q",
+          "¬q",
+          "p",
+          "p ∨ q"
+        ],
+        2,
+        "Factor p: (p ∧ q) ∨ (p ∧ ¬q) = p ∧ (q ∨ ¬q) = p. One branch always has its q-controlled switch closed."
+      ],
+      [
+        "Two parallel banks, (p ∨ q) and (p ∨ r), are connected in series. Which condition is equivalent?",
+        [
+          "p ∧ (q ∨ r)",
+          "p ∨ (q ∧ r)",
+          "p ∧ q ∧ r",
+          "(p ∧ q) ∨ r"
+        ],
+        1,
+        "Distributing gives (p ∨ q) ∧ (p ∨ r) = p ∨ (q ∧ r). If p is closed both banks conduct. Otherwise both q and r must close."
+      ],
+      [
+        "The switching condition is (p ∨ q) ∧ r. When does the circuit fail to conduct?",
+        [
+          "r is open, or both p and q are open",
+          "r is open and both p and q are open",
+          "Only p is open",
+          "Either p or q is open"
+        ],
+        0,
+        "Negate the condition with De Morgan’s law: ¬[(p ∨ q) ∧ r] = ¬r ∨ (¬p ∧ ¬q)."
+      ],
+      [
+        "One parallel branch contains p and q in series; the other contains ¬p and r in series. In how many of the 8 switch assignments can current flow?",
+        [
+          "2",
+          "3",
+          "4",
+          "6"
+        ],
+        2,
+        "For p=T, the first branch conducts if q=T, giving two rows over r. For p=F, the second conducts if r=T, giving two rows over q. The two cases are disjoint, so four rows conduct."
+      ],
+      [
+        "Compare P = p ∧ (q ∨ r) and Q = (p ∧ q) ∨ r. Which assignment shows they are not equivalent?",
+        [
+          "p=T, q=F, r=T",
+          "p=F, q=T, r=T",
+          "p=T, q=T, r=F",
+          "p=F, q=F, r=F"
+        ],
+        1,
+        "At p=F, q=T, r=T, P is false because p is required in series. Q is true because r alone completes a parallel branch."
+      ]
+    ],
     "22": [
       [
         "Which row disproves p ∨ q, ¬p, therefore ¬q?",
@@ -222,6 +312,16 @@ globalThis.mth202LogicExtras = {
         "Prove a logical equivalence",
         "Using logical laws, show that (p → q) ∧ (¬p → q) is equivalent to q.",
         "Replace the implications by ¬p ∨ q and p ∨ q (1 mark). Distribute to obtain (¬p ∧ p) ∨ q (1 mark). The contradictory first part is false, so the result is q (1 mark)."
+      ],
+      [
+        "Translate and trace a mixed circuit",
+        "Switch p is in series with a parallel pair q and r. Write the Boolean condition and give the output for (p,q,r)=(1,0,1) and (0,1,1).",
+        "The parallel pair conducts when q∨r (1 mark). In series with p, the full condition is p∧(q∨r) (1 mark). The two outputs are 1 and 0, respectively (1 mark)."
+      ],
+      [
+        "Simplify a repeated switching path",
+        "Two branches are in parallel. The first has p and q in series. The second has p and ¬q in series, where ¬q is closed when q is open. Write and simplify the circuit’s condition.",
+        "The branches give (p∧q)∨(p∧¬q) (1 mark). Factor to get p∧(q∨¬q) (1 mark). The bracket is always true, so p alone determines conduction (1 mark)."
       ]
     ],
     "3": [
@@ -234,6 +334,16 @@ globalThis.mth202LogicExtras = {
         "Find the critical truth-table rows",
         "Using row order TTT, TTF, TFT, TFF, FTT, FTF, FFT, FFF for (p,q,r), test p → q, q → r, and p ∨ ¬r, therefore r. List every row in which all premises are true and justify your conclusion.",
         "If p=T, the first two implications require q=r=T, so TTT is critical (1 mark). If p=F, p ∨ ¬r requires r=F (1 mark), and q → r then requires q=F (1 mark), so FFF is the only other critical row (1 mark). In FFF both implications are true and ¬r is true (1 mark). The conclusion r is false there, so the argument is invalid (1 mark)."
+      ],
+      [
+        "Design and verify an exactly-two switch circuit",
+        "Design an ideal circuit that conducts exactly when two of p, q, and r are closed. Complement-controlled switches are available. Give the Boolean expression, describe its series and parallel connections, and list the output column for input order 111, 110, 101, 100, 011, 010, 001, 000.",
+        "The three conducting cases are p∧q∧¬r, p∧¬q∧r and ¬p∧q∧r (2 marks). Put each term’s three switches in series (1 mark), then connect the three branches in parallel (1 mark). The output is 0,1,1,0,1,0,0,0 (1 mark)."
+      ],
+      [
+        "Compare and simplify two switching circuits",
+        "Circuit A connects (p ∨ q) in series with (p ∨ r). Circuit B has switch p in parallel with a series branch of q and r. Prove they are equivalent and give the output column for input order 111, 110, 101, 100, 011, 010, 001, 000.",
+        "A has condition (p∨q)∧(p∨r) (1 mark). Distribute using the law (p∨q)∧(p∨r)=p∨(q∧r) (1 mark). That is B’s condition (1 mark). For p=1 all four outputs are 1 (1 mark); for p=0 only q=r=1 conducts, giving the rest as 1,0,0,0 (1 mark). The full column is 1,1,1,1,1,0,0,0."
       ]
     ]
   }
