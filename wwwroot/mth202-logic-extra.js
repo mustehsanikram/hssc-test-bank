@@ -156,6 +156,50 @@ globalThis.mth202LogicExtras = {
         ],
         1,
         "At TF, p → q is T → F and is false. The converse q → p is F → T and is true."
+      ],
+      [
+        "Use De Morgan’s law to negate p ∧ q.",
+        [
+          "¬p ∧ ¬q",
+          "¬p ∨ ¬q",
+          "p ∨ q",
+          "p ∧ ¬q"
+        ],
+        1,
+        "Negating an AND changes it to OR and negates both operands: ¬(p∧q) ≡ ¬p∨¬q."
+      ],
+      [
+        "Let p mean “the bridge is open” and q mean “the road is clear.” What is ¬(p ∨ q)?",
+        [
+          "The bridge is closed or the road is not clear.",
+          "The bridge is closed and the road is clear.",
+          "The bridge is open and the road is not clear.",
+          "The bridge is closed and the road is not clear."
+        ],
+        3,
+        "Negating an OR requires both original statements to be false. The result is ¬p ∧ ¬q."
+      ],
+      [
+        "Which expression equals ¬(¬p ∨ q)?",
+        [
+          "p ∧ ¬q",
+          "¬p ∧ ¬q",
+          "p ∨ ¬q",
+          "¬p ∨ q"
+        ],
+        0,
+        "De Morgan’s law gives ¬¬p ∧ ¬q. Double negation makes ¬¬p equal to p."
+      ],
+      [
+        "In row order TT, TF, FT, FF, what is the truth column of ¬(p ∨ ¬q)?",
+        [
+          "F,F,F,T",
+          "T,F,T,F",
+          "F,F,T,F",
+          "F,T,F,F"
+        ],
+        2,
+        "De Morgan’s law and double negation give ¬p ∧ q. This is true only in the FT row."
       ]
     ],
     "2": [
@@ -279,6 +323,50 @@ globalThis.mth202LogicExtras = {
         ],
         0,
         "First reverse and negate to get ¬r → ¬(p ∧ q). De Morgan’s law turns the consequent into ¬p ∨ ¬q."
+      ],
+      [
+        "Simplify p ∧ (p ∨ q).",
+        [
+          "p ∨ q",
+          "p ∧ q",
+          "p",
+          "q"
+        ],
+        2,
+        "Absorption gives p ∧ (p ∨ q) ≡ p. Once p is true, p ∨ q is already true."
+      ],
+      [
+        "Simplify (p ∧ q) ∨ (p ∧ ¬q).",
+        [
+          "q",
+          "p",
+          "¬p",
+          "p ∧ q"
+        ],
+        1,
+        "Distribute in reverse to factor p, giving p ∧ (q ∨ ¬q). The complement law makes the bracket T, and the identity law gives p."
+      ],
+      [
+        "Simplify (p ∨ q) ∧ (p ∨ ¬q).",
+        [
+          "p",
+          "¬p",
+          "q",
+          "p ∨ q"
+        ],
+        0,
+        "Factor p by distributivity to get p ∨ (q ∧ ¬q). The bracket is F by the complement law, leaving p."
+      ],
+      [
+        "Simplify (p ∨ F) ∧ (p ∧ T).",
+        [
+          "F",
+          "T",
+          "¬p",
+          "p"
+        ],
+        3,
+        "The identity laws make both brackets equal to p. The idempotent law gives p ∧ p ≡ p."
       ]
     ],
     "3": [
@@ -402,6 +490,50 @@ globalThis.mth202LogicExtras = {
         ],
         0,
         "Both biconditionals require p=q=r. Only TTT and FFF satisfy that condition."
+      ],
+      [
+        "Simplify ¬[(p ∧ q) ∨ (p ∧ ¬q)].",
+        [
+          "p",
+          "q",
+          "¬p",
+          "¬q"
+        ],
+        2,
+        "Factor p inside the negation to get p ∧ (q ∨ ¬q). The bracket is T and the inside reduces to p, leaving ¬p."
+      ],
+      [
+        "Simplify ¬(p → q) ∨ (p ∧ q).",
+        [
+          "p",
+          "q",
+          "¬q",
+          "p ∨ q"
+        ],
+        0,
+        "Eliminate the implication and apply De Morgan’s law: ¬(¬p ∨ q) ≡ p ∧ ¬q. Factor p from the two conjunctions to obtain p ∧ (¬q ∨ q) ≡ p."
+      ],
+      [
+        "Simplify ¬[(p ∨ q) ∧ (p ∨ r)].",
+        [
+          "¬p ∨ (¬q ∧ ¬r)",
+          "¬p ∧ (¬q ∨ ¬r)",
+          "¬p ∧ ¬q ∧ ¬r",
+          "¬p ∨ ¬q ∨ ¬r"
+        ],
+        1,
+        "Distribute to get p ∨ (q ∧ r) inside. Apply De Morgan’s law to the outer OR and then the inner AND, giving ¬p ∧ (¬q ∨ ¬r)."
+      ],
+      [
+        "Simplify ¬(¬p ∨ (q ∧ r)) ∧ (q ∨ r).",
+        [
+          "p ∧ (q ∧ r)",
+          "p ∧ (q ∨ r)",
+          "¬p ∧ (q ∨ r)",
+          "p ∧ [(q ∧ ¬r) ∨ (¬q ∧ r)]"
+        ],
+        3,
+        "De Morgan’s law gives p ∧ (¬q ∨ ¬r) ∧ (q ∨ r). Inside, at least one of q and r is false and at least one is true. Distributivity and complements give exactly one true: (q ∧ ¬r) ∨ (¬q ∧ r)."
       ]
     ],
     "4": [
@@ -748,6 +880,16 @@ globalThis.mth202LogicExtras = {
         "Spot a fallacy and give a counterexample",
         "A student argues: “If a number is divisible by 8, it is even. The number is even. Therefore it is divisible by 8.” Name the fallacy, give a counterexample, and explain why the premises still hold.",
         "This affirms the consequent (1 mark). The number 6 is a counterexample (1 mark). It is even and the implication for numbers divisible by 8 is true, but 6 is not divisible by 8, so the conclusion fails (1 mark)."
+      ],
+      [
+        "Push a negation through nested connectives",
+        "Simplify ¬[p ∨ (q ∧ ¬r)] so that negation applies only to variables. Name the laws used.",
+        "Apply De Morgan’s law to the outer OR to obtain ¬p ∧ ¬(q ∧ ¬r) (1 mark). Apply it to the inner AND to obtain ¬p ∧ (¬q ∨ ¬¬r) (1 mark). Double negation gives ¬p ∧ (¬q ∨ r) (1 mark)."
+      ],
+      [
+        "Factor and absorb",
+        "Simplify (p ∧ q) ∨ (p ∧ ¬q) ∨ (p ∧ r). Name each law you use.",
+        "Use distributivity to factor p from the first two terms (1 mark). By the complement and identity laws, p ∧ (q ∨ ¬q) ≡ p ∧ T ≡ p (1 mark). Absorption gives p ∨ (p ∧ r) ≡ p (1 mark)."
       ]
     ],
     "3": [
@@ -800,6 +942,16 @@ globalThis.mth202LogicExtras = {
         "Recognize a fallacious chain and repair it",
         "Test p → q, q → r, r, therefore p. Name the fallacy after combining the first two premises, give a counterexample, and replace only the third premise with one that makes the conclusion ¬p valid. Name the rule in the repaired argument.",
         "Hypothetical syllogism gives p → r (1 mark). Inferring p from r affirms the consequent (1 mark). For a counterexample take p=F, q=F, r=T (1 mark): all premises hold and p is false. Replace r with ¬r (1 mark). Now p → r and ¬r imply ¬p by modus tollens (1 mark)."
+      ],
+      [
+        "Simplify a negated compound statement",
+        "Simplify ¬[(p ∨ q) ∧ (p ∨ ¬q)] ∨ (¬p ∧ r). Justify each transformation using a law of logic.",
+        "Distribute inside the negation to obtain ¬[p ∨ (q ∧ ¬q)] ∨ (¬p ∧ r) (1 mark). Apply the complement law to get ¬(p ∨ F) ∨ (¬p ∧ r) (1 mark). The identity law gives ¬p ∨ (¬p ∧ r) (1 mark). Factor ¬p to get ¬p ∧ (T ∨ r), by distributivity and identity (1 mark). Domination and identity give T ∨ r ≡ T and then ¬p ∧ T ≡ ¬p (1 mark). Applying absorption directly to ¬p ∨ (¬p ∧ r) is also valid."
+      ],
+      [
+        "Simplify and verify the only true row",
+        "Simplify (p → q) ∧ ¬(q ∧ r) ∧ p using logical laws. Identify the only true assignment of (p,q,r).",
+        "Eliminate the implication to give (¬p ∨ q) ∧ ¬(q ∧ r) ∧ p (1 mark). Distribute with p and eliminate p ∧ ¬p to obtain p ∧ q ∧ ¬(q ∧ r) (1 mark). De Morgan’s law gives p ∧ q ∧ (¬q ∨ ¬r) (1 mark). Distribute with q and eliminate q ∧ ¬q, leaving p ∧ q ∧ ¬r (1 mark). The only true assignment is (T,T,F) (1 mark)."
       ]
     ]
   }
