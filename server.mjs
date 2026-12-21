@@ -46,6 +46,7 @@ const assets = {
   '/mth202-logic': ['mth202-logic.html', 'text/html; charset=utf-8'],
   '/mth202-logic.html': ['mth202-logic.html', 'text/html; charset=utf-8'],
   '/mth202-relations.js': ['mth202-relations.js', 'text/javascript; charset=utf-8'],
+  '/mth202-sets.js': ['mth202-sets.js', 'text/javascript; charset=utf-8'],
   '/mth202-logic.js': ['mth202-logic.js', 'text/javascript; charset=utf-8'],
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
@@ -737,6 +738,9 @@ const server = createServer(async (request, response) => {
 });
 
 function readAsset(file) {
+  if (file === 'mth202-sets.js' && process.env.MTH202_SETS_GZIP) {
+    return readPaperArchive(Buffer.from(process.env.MTH202_SETS_GZIP, 'base64'));
+  }
   if (file === 'mth202-relations.js' && process.env.MTH202_RELATIONS_GZIP) {
     return readPaperArchive(Buffer.from(process.env.MTH202_RELATIONS_GZIP, 'base64'));
   }
