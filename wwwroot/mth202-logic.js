@@ -112,8 +112,8 @@ try {
 
 function chooseQuestions() {
   const pools = [
-    ...objectiveBase.map((question, index) => [question, ...objectiveVariants[index].concat(globalThis.mth202Relations?.objective[index] ?? [], globalThis.mth202Sets?.objective[index] ?? [], globalThis.mth202Sequences?.objective[index] ?? []).map(version => [question[0], ...version])]),
-    ...subjectiveBase.map((question, index) => [question, ...subjectiveVariants[index].concat(globalThis.mth202Relations?.subjective[index] ?? [], globalThis.mth202Sets?.subjective[index] ?? [], globalThis.mth202Sequences?.subjective[index] ?? []).map(version => [question[0], ...version])])
+    ...objectiveBase.map((question, index) => [question, ...objectiveVariants[index].concat(globalThis.mth202Relations?.objective[index] ?? [], globalThis.mth202Sets?.objective[index] ?? [], globalThis.mth202Sequences?.objective[index] ?? [], globalThis.mth202LogicExtras?.objective[index] ?? []).map(version => [question[0], ...version])]),
+    ...subjectiveBase.map((question, index) => [question, ...subjectiveVariants[index].concat(globalThis.mth202Relations?.subjective[index] ?? [], globalThis.mth202Sets?.subjective[index] ?? [], globalThis.mth202Sequences?.subjective[index] ?? [], globalThis.mth202LogicExtras?.subjective[index] ?? []).map(version => [question[0], ...version])])
   ];
   const versions = pools.map((pool, index) => {
     const alternatives = pool.map((_, version) => version).filter(version => version !== lastVersions[index]);
