@@ -48,6 +48,7 @@ const assets = {
   '/mth202-relations.js': ['mth202-relations.js', 'text/javascript; charset=utf-8'],
   '/mth202-sets.js': ['mth202-sets.js', 'text/javascript; charset=utf-8'],
   '/mth202-sequences.js': ['mth202-sequences.js', 'text/javascript; charset=utf-8'],
+  '/mth202-logic-extra.js': ['mth202-logic-extra.js', 'text/javascript; charset=utf-8'],
   '/mth202-logic.js': ['mth202-logic.js', 'text/javascript; charset=utf-8'],
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
@@ -738,16 +739,17 @@ const server = createServer(async (request, response) => {
   }
 });
 
+const assetArchives = new Map([
+  ['mth202-relations.js', 'MTH202_RELATIONS_GZIP'],
+  ['mth202-sets.js', 'MTH202_SETS_GZIP'],
+  ['mth202-sequences.js', 'MTH202_SEQUENCES_GZIP'],
+  ['mth202-logic-extra.js', 'MTH202_LOGIC_GZIP']
+]);
+
 function readAsset(file) {
-  if (file === 'mth202-sequences.js' && process.env.MTH202_SEQUENCES_GZIP) {
-    return readPaperArchive(Buffer.from(process.env.MTH202_SEQUENCES_GZIP, 'base64'));
-  }
-  if (file === 'mth202-sets.js' && process.env.MTH202_SETS_GZIP) {
-    return readPaperArchive(Buffer.from(process.env.MTH202_SETS_GZIP, 'base64'));
-  }
-  if (file === 'mth202-relations.js' && process.env.MTH202_RELATIONS_GZIP) {
-    return readPaperArchive(Buffer.from(process.env.MTH202_RELATIONS_GZIP, 'base64'));
-  }
+  const setting = assetArchives.get(file);
+  const archive = setting && process.env[setting];
+  if (archive) return readPaperArchive(Buffer.from(archive, 'base64'));
   return readFileSync(join(root, 'wwwroot', file));
 }
 
