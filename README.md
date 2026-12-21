@@ -111,7 +111,7 @@ The full 90-minute, 50-mark mock covers all six units in one attempt. Students s
 
 ## MTH202 Fall 2026 sample midterm
 
-The separate undergraduate practice page at /mth202-logic covers Lectures 1-22. It uses the Fall 2026 format of 38 marks in 60 minutes. Section A scores the best 22 of 27 MCQs. In Section B, students choose at most two of the three 3-mark questions and two of the three 5-mark questions. The page scores the objective answers and shows worked solutions and a rubric for self-marking the 16 subjective marks.
+The separate undergraduate practice page at /mth202-logic covers Lectures 1-22. It uses the Fall 2026 format of 38 marks in 60 minutes. Section A scores the best 22 of 27 MCQs. In Section B, students choose at most two of the three 3-mark questions and two of the three 5-mark questions. Each attempt draws a different question for every slot from a three-version pool. The page scores the selected objective questions and shows worked solutions and a rubric for self-marking the 16 subjective marks.
 
 ## Interactive English assessment
 

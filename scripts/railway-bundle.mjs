@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { gzipSync } from 'node:zlib';
+import { brotliCompressSync } from 'node:zlib';
 
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
 const exam = JSON.parse(read('exam.json'));
 const variants = JSON.parse(read('variants.json'));
 const assets = Object.fromEntries(['index.html', 'styles.css', 'app.js', 'mth202-logic.html', 'mth202-logic.js'].map(file => [file, read('wwwroot/' + file)]));
-const payload = gzipSync(JSON.stringify({ exam, variants, assets })).toString('base64');
+const payload = brotliCompressSync(JSON.stringify({ exam, variants, assets })).toString('base64');
 const source = read('server.mjs');
 const replacements = new Map([
   ["import { createStudentAccounts } from './student-accounts.mjs';", read('student-accounts.mjs')],
@@ -19,6 +19,6 @@ for (const [loader, embedded] of replacements) {
   if (!code.includes(loader)) throw new Error('The Railway bundle could not find a source loader.');
   code = code.replace(loader, () => embedded);
 }
-code = `import { gunzipSync } from 'node:zlib';\nconst bundled = JSON.parse(gunzipSync(Buffer.from('${payload}', 'base64')).toString('utf8'));\n` + code;
+code = `import { brotliDecompressSync } from 'node:zlib';\nconst bundled = JSON.parse(brotliDecompressSync(Buffer.from('${payload}', 'base64')).toString('utf8'));\n` + code;
 if (Buffer.byteLength(code) > 96_000) throw new Error('The bundle exceeds the Railway Function source limit.');
 process.stdout.write(code);
