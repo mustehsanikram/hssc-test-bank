@@ -112,8 +112,8 @@ try {
 
 function chooseQuestions() {
   const pools = [
-    ...objectiveBase.map((question, index) => [question, ...objectiveVariants[index].map(version => [question[0], ...version])]),
-    ...subjectiveBase.map((question, index) => [question, ...subjectiveVariants[index].map(version => [question[0], ...version])])
+    ...objectiveBase.map((question, index) => [question, ...objectiveVariants[index].concat(globalThis.mth202Relations?.objective[index] ?? []).map(version => [question[0], ...version])]),
+    ...subjectiveBase.map((question, index) => [question, ...subjectiveVariants[index].concat(globalThis.mth202Relations?.subjective[index] ?? []).map(version => [question[0], ...version])])
   ];
   const versions = pools.map((pool, index) => {
     const alternatives = pool.map((_, version) => version).filter(version => version !== lastVersions[index]);
