@@ -10,6 +10,7 @@
   <script defer src="mth202-sets.js"></script>
   <script defer src="mth202-sequences.js"></script>
   <script defer src="mth202-logic-extra.js"></script>
+  <script defer src="mth202-full.js"></script>
   <script defer src="mth202-logic.js"></script>
 </head>
 <body>
@@ -23,26 +24,27 @@
   <main id="main">
     <section class="report-head">
       <div>
-        <p class="eyebrow">FALL 2026 · UNDERGRADUATE SAMPLE</p>
-        <h1>MTH202 Midterm</h1>
-        <div class="facts"><span><b>1–22</b> lectures</span><span><b>38</b> marks</span><span><b>60</b> minutes</span></div>
+        <p class="eyebrow" id="mth-kicker">FALL 2026 · UNDERGRADUATE SAMPLE</p>
+        <h1 id="mth-title">MTH202 Midterm</h1>
+        <div class="facts"><span><b id="mth-scope">1–22</b> lectures</span><span><b id="mth-marks">38</b> marks</span><span><b id="mth-minutes">60</b> minutes</span></div>
       </div>
     </section>
     <section class="panel question" id="midterm-intro">
       <h2>Before you start</h2>
-      <p><strong>Section A · 22 marks.</strong> There are 27 MCQs. Answer as many as you can. Your best 22 count toward the score.</p>
-      <p><strong>Section B · 16 marks.</strong> Choose up to two of the three 3-mark questions and up to two of the three 5-mark questions.</p>
-      <p>Topics include logic, sets, relations, functions, sequences, series and recursion. The timer begins when you start. The page submits when time runs out.</p>
-      <div class="pager"><button class="primary" id="midterm-start" type="button">Start the 60-minute test</button></div>
+      <p data-midterm><strong>Section A · 22 marks.</strong> There are 27 MCQs. Answer as many as you can. Your best 22 count toward the score.</p>
+      <p data-midterm><strong>Section B · 16 marks.</strong> Choose up to two of the three 3-mark questions and up to two of the three 5-mark questions.</p>
+      <p data-midterm>Topics include logic, sets, relations, functions, sequences, series and recursion. The timer begins when you start. The page submits when time runs out.</p>
+      <p id="full-intro" hidden>Answer one multiple-choice question from each of the 45 lectures. You have 90 minutes. After submission, you can review every answer and explanation.</p>
+      <div class="pager"><button class="primary" id="midterm-start" type="button">Start the 60-minute test</button><a class="secondary" id="mth-mode-link" href="?scope=full">Full-handout practice</a></div>
     </section>
     <form id="logic-test" hidden>
       <div class="timer-box"><span>TIME LEFT</span><strong id="midterm-timer" role="timer">60:00</strong></div>
       <section class="review-chapter">
-        <div class="chapter-heading"><h2 id="objective-title" tabindex="-1">Section A · Objective</h2><strong>22 marks</strong></div>
+        <div class="chapter-heading"><h2 id="objective-title" tabindex="-1">Section A · Objective</h2><strong id="objective-marks">22 marks</strong></div>
         <div id="objective-questions" class="questions"></div>
       </section>
       <section class="review-chapter">
-        <div class="chapter-heading"><h2>Section B · Subjective</h2><strong>16 marks</strong></div>
+        <div data-midterm class="chapter-heading"><h2>Section B · Subjective</h2><strong>16 marks</strong></div>
         <div id="subjective-questions" class="questions"></div>
       </section>
       <div class="pager"><button class="primary" type="submit">Submit and review</button></div>
@@ -52,7 +54,7 @@
         <div>
           <h2 id="logic-review-title" tabindex="-1">Answer review</h2>
           <p id="logic-score" role="status"></p>
-          <p>Self-mark Section B using the worked solutions for the questions you attempted, up to 16 marks.</p>
+          <p data-midterm>Self-mark Section B using the worked solutions for the questions you attempted, up to 16 marks.</p>
         </div>
       </div>
       <div id="logic-solutions"></div>
@@ -60,6 +62,6 @@
     </section>
     <noscript><p>This test uses JavaScript to display the questions and review your answers.</p></noscript>
   </main>
-  <footer>Topic scope based on Virtual University of Pakistan MTH202 handouts, Lectures 1–22.</footer>
+  <footer id="mth-source">Topic scope based on Virtual University of Pakistan MTH202 handouts, Lectures 1–22.</footer>
 </body>
 </html>

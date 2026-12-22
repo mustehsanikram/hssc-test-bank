@@ -23,7 +23,7 @@ const objectiveBase = [
   ["Recursion II","If F₀ = 0, F₁ = 1 and Fₙ = Fₙ₋₁ + Fₙ₋₂, what is F₆?",["8","5","13","21"],0,"The sequence from F₀ is 0, 1, 1, 2, 3, 5, 8."],
   ["Argument counterexamples","Which row disproves p → q, q, therefore p?",["p=T, q=T","p=T, q=F","p=F, q=F","p=F, q=T"],3,"At p=F and q=T, the implication and q are true, but the conclusion p is false."],
   ["Three-set counting","Given |A|=18, |B|=16, |C|=14, pairwise intersections 6, 5 and 4, and triple intersection 2, what is |A ∪ B ∪ C|?",["31","33","35","39"],2,"Add the three totals, subtract the three pairwise intersections, then add the triple intersection back: 48 − 15 + 2 = 35."],
-  ["Transitivity","On {1, 2, 3}, R contains only (1,2) and (2,3). Which single pair must be added to make R transitive?",["(1,3)","(3,1)","(2,2)","(3,3)"],0,"The pairs (1,2) and (2,3) form a two-step chain, so transitivity requires (1,3). That addition creates no new two-step chain."],
+  ["Transitivity and relation composition","On {1, 2, 3}, R contains only (1,2) and (2,3). Which single pair must be added to make R transitive?",["(1,3)","(3,1)","(2,2)","(3,3)"],0,"The pairs (1,2) and (2,3) form a two-step chain, so transitivity requires (1,3). That addition creates no new two-step chain."],
   ["Scalar multiplication of functions","Let f(x) = x² + 1 for real x and c = 2. What is (cf)(x)?",["2x² − 1","2","2x² + 2","x² + 1"],2,"Multiply the output of f by c. Then (cf)(x) = c·f(x) = 2(x² + 1) = 2x² + 2. The 2 multiplies both x² and 1."],
   ["Recursive sequences","Given a₀ = 2 and aₙ = aₙ₋₁ + 2n for n ≥ 1, which gives aₙ?",["2n + 2","n² + 2","n(n−1)+2","n(n+1)+2"],3,"Unroll the recurrence: aₙ = 2 + 2(1 + 2 + … + n) = 2 + n(n+1)."]
 ];
@@ -76,9 +76,11 @@ const subjectiveVariants = [
   [["Shift a recurrence","Let a₀=2 and aₙ=2aₙ₋₁+1. Find a₁,a₂, a closed form, and the sum from a₀ to a₃.","a₁=5,a₂=11 (1). Shift by 1 so aₙ+1=2(aₙ₋₁+1) (1), hence aₙ=3·2ⁿ−1 (1). Sum the four powers of 2 to get 15 (1). Total 45−4=41 (1)."],["Recursion and geometric sums","Let a₀=1 and aₙ=3aₙ₋₁+2. Find a₁,a₂, a closed form, and the sum from a₀ to a₃.","a₁=5,a₂=17 (1). Shift by 1 so aₙ+1=3(aₙ₋₁+1) (1), hence aₙ=2·3ⁿ−1 (1). The sum of four powers of 3 is 40 (1), giving 80−4=76 (1)."]]
 ];
 
-const objectiveLimit = 22;
+const fullMode = new URLSearchParams(location.search).get('scope') === 'full';
+const fullLectures = globalThis.mth202FullLectures;
+const objectiveLimit = fullMode ? 45 : 22;
 const attemptsPerCategory = 2;
-const testDuration = 60 * 60 * 1000;
+const testDuration = (fullMode ? 90 : 60) * 60 * 1000;
 const form = document.querySelector('#logic-test');
 const intro = document.querySelector('#midterm-intro');
 const start = document.querySelector('#midterm-start');
@@ -101,7 +103,7 @@ function add(parent, tag, value, className) {
 let objective;
 let subjective;
 let lastVersions = [];
-const versionStorageKey = 'mth202-midterm-last-versions';
+const versionStorageKey = fullMode ? 'mth202-full-last-versions' : 'mth202-midterm-last-versions';
 
 try {
   const saved = JSON.parse(localStorage.getItem(versionStorageKey));
@@ -111,10 +113,12 @@ try {
 }
 
 function chooseQuestions() {
-  const pools = [
-    ...objectiveBase.map((question, index) => [question, ...objectiveVariants[index].concat(globalThis.mth202Relations?.objective[index] ?? [], globalThis.mth202Sets?.objective[index] ?? [], globalThis.mth202Sequences?.objective[index] ?? [], globalThis.mth202LogicExtras?.objective[index] ?? []).map(version => [question[0], ...version])]),
-    ...subjectiveBase.map((question, index) => [question, ...subjectiveVariants[index].concat(globalThis.mth202Relations?.subjective[index] ?? [], globalThis.mth202Sets?.subjective[index] ?? [], globalThis.mth202Sequences?.subjective[index] ?? [], globalThis.mth202LogicExtras?.subjective[index] ?? []).map(version => [question[0], ...version])])
+  const objectivePools = [
+    ...objectiveBase.slice(0, fullMode ? 22 : objectiveBase.length).map((question, index) => [question, ...objectiveVariants[index].concat(globalThis.mth202Relations?.objective[index] ?? [], globalThis.mth202Sets?.objective[index] ?? [], globalThis.mth202Sequences?.objective[index] ?? [], globalThis.mth202LogicExtras?.objective[index] ?? []).map(version => [question[0], ...version])]),
+    ...(fullMode ? fullLectures.map(([topic, ...variants]) => variants.map(version => [topic, ...version])) : [])
   ];
+  const pools = [...objectivePools];
+  if (!fullMode) pools.push(...subjectiveBase.map((question, index) => [question, ...subjectiveVariants[index].concat(globalThis.mth202Relations?.subjective[index] ?? [], globalThis.mth202Sets?.subjective[index] ?? [], globalThis.mth202Sequences?.subjective[index] ?? [], globalThis.mth202LogicExtras?.subjective[index] ?? []).map(version => [question[0], ...version])]));
   const versions = pools.map((pool, index) => {
     const alternatives = pool.map((_, version) => version).filter(version => version !== lastVersions[index]);
     return alternatives[Math.floor(Math.random() * alternatives.length)];
@@ -126,8 +130,8 @@ function chooseQuestions() {
     // The next attempt in this tab still uses the in-memory selection.
   }
   const selected = pools.map((pool, index) => pool[versions[index]]);
-  objective = selected.slice(0, objectiveBase.length);
-  subjective = selected.slice(objectiveBase.length);
+  objective = selected.slice(0, objectivePools.length);
+  subjective = selected.slice(objectivePools.length);
 }
 
 function renderQuestions() {
@@ -202,7 +206,7 @@ function finish(expired) {
   let correct = 0;
   solutions.replaceChildren();
   const objectiveReview = add(solutions, 'section', undefined, 'review-chapter');
-  add(objectiveReview, 'h3', 'Section A · Objective review');
+  add(objectiveReview, 'h3', fullMode ? 'Worked answers by lecture' : 'Section A · Objective review');
   objective.forEach(([topic, prompt, options, key, explanation], index) => {
     const response = responses.get('objective-' + index);
     const answered = response !== null;
@@ -218,7 +222,7 @@ function finish(expired) {
     add(card, 'p', explanation);
   });
   const writtenReview = add(solutions, 'section', undefined, 'review-chapter');
-  add(writtenReview, 'h3', 'Section B · Subjective review');
+  if (subjective.length) add(writtenReview, 'h3', 'Section B · Subjective review');
   for (const marks of [3, 5]) {
     subjective.filter(question => question[0] === marks).forEach(([, topic, prompt, solution], index) => {
       const response = responses.get('written-' + marks + '-' + index);
@@ -230,10 +234,35 @@ function finish(expired) {
     });
   }
   document.querySelector('#logic-score').textContent =
-    (expired ? 'Time expired. ' : '') + 'Objective score: ' + Math.min(correct, objectiveLimit) + '/22 (' + correct + ' of 27 correct).';
+    (expired ? 'Time expired. ' : '') + 'Objective score: ' + Math.min(correct, objectiveLimit) + '/' + objectiveLimit + ' (' + correct + ' of ' + objective.length + ' correct).';
   form.hidden = true;
   review.hidden = false;
   document.querySelector('#logic-review-title').focus();
+}
+
+if (fullMode) {
+  const labels = {
+    'mth-kicker': 'UNDERGRADUATE PRACTICE',
+    'mth-title': 'MTH202 Full-Handout Practice',
+    'mth-scope': '1–45',
+    'mth-marks': '45',
+    'mth-minutes': '90',
+    'objective-title': 'One question per lecture',
+    'objective-marks': '45 marks',
+    'mth-source': 'Virtual University of Pakistan MTH202 handouts, Lectures 1–45.',
+    'midterm-start': 'Start the 90-minute practice',
+    'mth-mode-link': 'Fall 2026 sample midterm'
+  };
+  document.title = labels['mth-title'];
+  for (const [id, label] of Object.entries(labels)) document.getElementById(id).textContent = label;
+  document.querySelectorAll('[data-midterm]').forEach(element => { element.hidden = true; });
+  const fullIntro = document.querySelector('#full-intro');
+  fullIntro.hidden = false;
+  document.querySelector('#mth-mode-link').href = location.pathname;
+  if (fullLectures?.length !== 23) {
+    start.disabled = true;
+    fullIntro.textContent = 'The full-handout question bank is unavailable. The sample midterm is still available.';
+  }
 }
 
 start.addEventListener('click', () => {

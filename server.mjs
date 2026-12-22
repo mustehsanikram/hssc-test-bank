@@ -49,6 +49,7 @@ const assets = {
   '/mth202-sets.js': ['mth202-sets.js', 'text/javascript; charset=utf-8'],
   '/mth202-sequences.js': ['mth202-sequences.js', 'text/javascript; charset=utf-8'],
   '/mth202-logic-extra.js': ['mth202-logic-extra.js', 'text/javascript; charset=utf-8'],
+  '/mth202-full.js': ['mth202-full.js', 'text/javascript; charset=utf-8'],
   '/mth202-logic.js': ['mth202-logic.js', 'text/javascript; charset=utf-8'],
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
@@ -746,7 +747,12 @@ const assetArchives = new Map([
   ['mth202-logic-extra.js', 'MTH202_LOGIC_GZIP']
 ]);
 
+const mth202Assets = process.env.MTH202_PRACTICE_ASSETS_GZIP
+  ? JSON.parse(readPaperArchive(Buffer.from(process.env.MTH202_PRACTICE_ASSETS_GZIP, 'base64')).toString('utf8'))
+  : {};
+
 function readAsset(file) {
+  if (Object.hasOwn(mth202Assets, file)) return mth202Assets[file];
   const setting = assetArchives.get(file);
   const archive = setting && process.env[setting];
   if (archive) return readPaperArchive(Buffer.from(archive, 'base64'));
