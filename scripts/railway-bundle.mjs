@@ -5,7 +5,7 @@ const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8').replace(/\r\n/g, '\n');
 const exam = JSON.parse(read('exam.json'));
 const variants = JSON.parse(read('variants.json'));
-const assets = Object.fromEntries(['index.html', 'styles.css', 'app.js', 'mth202-logic.html', 'mth202-logic.js'].map(file => [file, read('wwwroot/' + file)]));
+const assets = Object.fromEntries(['index.html', 'styles.css', 'app.js', 'mth202-logic.html'].map(file => [file, read('wwwroot/' + file)]));
 const payload = brotliCompressSync(JSON.stringify({ exam, variants, assets })).toString('base64');
 const source = read('server.mjs');
 const replacements = new Map([
