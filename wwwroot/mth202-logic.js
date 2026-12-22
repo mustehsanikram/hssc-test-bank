@@ -78,7 +78,7 @@ const subjectiveVariants = [
 
 const fullMode = new URLSearchParams(location.search).get('scope') === 'full';
 const fullLectures = globalThis.mth202FullLectures;
-const objectiveLimit = fullMode ? 45 : 22;
+const objectiveLimit = fullMode ? 23 : 22;
 const attemptsPerCategory = 2;
 const testDuration = (fullMode ? 90 : 60) * 60 * 1000;
 const form = document.querySelector('#logic-test');
@@ -103,7 +103,7 @@ function add(parent, tag, value, className) {
 let objective;
 let subjective;
 let lastVersions = [];
-const versionStorageKey = fullMode ? 'mth202-full-last-versions' : 'mth202-midterm-last-versions';
+const versionStorageKey = fullMode ? 'mth202-full-term-last-versions' : 'mth202-midterm-last-versions';
 
 try {
   const saved = JSON.parse(localStorage.getItem(versionStorageKey));
@@ -113,10 +113,17 @@ try {
 }
 
 function chooseQuestions() {
-  const objectivePools = [
-    ...objectiveBase.slice(0, fullMode ? 22 : objectiveBase.length).map((question, index) => [question, ...objectiveVariants[index].concat(globalThis.mth202Relations?.objective[index] ?? [], globalThis.mth202Sets?.objective[index] ?? [], globalThis.mth202Sequences?.objective[index] ?? [], globalThis.mth202LogicExtras?.objective[index] ?? []).map(version => [question[0], ...version])]),
-    ...(fullMode ? fullLectures.map(([topic, ...variants]) => variants.map(version => [topic, ...version])) : [])
-  ];
+  const objectivePools = fullMode
+    ? fullLectures.map(([topic, ...variants]) => variants.map(version => [topic, ...version]))
+    : objectiveBase.map((question, index) => [
+      question,
+      ...objectiveVariants[index].concat(
+        globalThis.mth202Relations?.objective[index] ?? [],
+        globalThis.mth202Sets?.objective[index] ?? [],
+        globalThis.mth202Sequences?.objective[index] ?? [],
+        globalThis.mth202LogicExtras?.objective[index] ?? []
+      ).map(version => [question[0], ...version])
+    ]);
   const pools = [...objectivePools];
   if (!fullMode) pools.push(...subjectiveBase.map((question, index) => [question, ...subjectiveVariants[index].concat(globalThis.mth202Relations?.subjective[index] ?? [], globalThis.mth202Sets?.subjective[index] ?? [], globalThis.mth202Sequences?.subjective[index] ?? [], globalThis.mth202LogicExtras?.subjective[index] ?? []).map(version => [question[0], ...version])]));
   const versions = pools.map((pool, index) => {
@@ -138,9 +145,9 @@ function renderQuestions() {
   objectiveList.replaceChildren();
   subjectiveList.replaceChildren();
   objective.forEach(([topic, prompt, options], index) => {
-    const number = index + 1;
+    const number = index + (fullMode ? 23 : 1);
     const card = add(objectiveList, 'article', undefined, 'panel question');
-    const heading = add(card, 'h3', number + '. ' + topic);
+    const heading = add(card, 'h3', (fullMode ? 'Lecture ' : '') + number + '. ' + topic);
     heading.id = 'objective-' + number;
     add(card, 'p', prompt);
     const choices = add(card, 'div', undefined, 'options');
@@ -165,7 +172,7 @@ function renderQuestions() {
       const [, topic, prompt] = question;
       const card = add(category, 'article', undefined, 'panel question');
       const name = 'written-' + marks + '-' + index;
-      const heading = add(card, 'h4', (index + 1) + '. ' + topic);
+      const heading = add(card, 'h4', (fullMode ? 'Lecture ' : '') + (index + (fullMode ? 23 : 1)) + '. ' + topic);
       heading.id = name;
       add(card, 'p', prompt);
       const label = add(card, 'label');
@@ -213,7 +220,7 @@ function finish(expired) {
     const isCorrect = answered && Number(response) === key;
     if (isCorrect) correct++;
     const card = add(objectiveReview, 'article', undefined, 'panel question written-review');
-    add(card, 'h4', (index + 1) + '. ' + topic);
+    add(card, 'h4', (fullMode ? 'Lecture ' : '') + (index + (fullMode ? 23 : 1)) + '. ' + topic);
     add(card, 'p', prompt);
     const state = isCorrect ? 'correct' : answered ? 'wrong' : 'incomplete';
     add(card, 'span', isCorrect ? 'Correct' : answered ? 'Incorrect' : 'Unanswered', 'badge ' + state);
@@ -243,13 +250,13 @@ function finish(expired) {
 if (fullMode) {
   const labels = {
     'mth-kicker': 'UNDERGRADUATE PRACTICE',
-    'mth-title': 'MTH202 Full-Handout Practice',
-    'mth-scope': '1–45',
-    'mth-marks': '45',
+    'mth-title': 'MTH202 Full-Term Practice',
+    'mth-scope': '23–45',
+    'mth-marks': '23',
     'mth-minutes': '90',
     'objective-title': 'One question per lecture',
-    'objective-marks': '45 marks',
-    'mth-source': 'Virtual University of Pakistan MTH202 handouts, Lectures 1–45.',
+    'objective-marks': '23 marks',
+    'mth-source': 'Virtual University of Pakistan MTH202 handouts, Lectures 23–45.',
     'midterm-start': 'Start the 90-minute practice',
     'mth-mode-link': 'Fall 2026 sample midterm'
   };
@@ -261,7 +268,7 @@ if (fullMode) {
   document.querySelector('#mth-mode-link').href = location.pathname;
   if (fullLectures?.length !== 23) {
     start.disabled = true;
-    fullIntro.textContent = 'The full-handout question bank is unavailable. The sample midterm is still available.';
+    fullIntro.textContent = 'The full-term question bank is unavailable. The sample midterm is still available.';
   }
 }
 
