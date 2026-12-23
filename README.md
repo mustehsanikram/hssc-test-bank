@@ -115,7 +115,35 @@ The separate undergraduate practice page at /mth202-logic covers Lectures 1-22. 
 
 ### Full-term practice
 
-Open /mth202-logic?scope=full or select Full-term practice on the sample midterm. The 90-minute practice offers one rotating MCQ per lecture for Lectures 23-45, with a score out of 23 and a worked explanation for every answer. The two modes track previous question choices separately.
+Open /mth202-logic?scope=full or select Full-term practice on the sample midterm. The 90-minute practice offers one rotating MCQ per lecture for Lectures 23-45, with a score out of 23 and a worked explanation for every answer. Full-term practice tracks each lecture separately in the current browser. It draws every question in that lecture before starting another cycle, and the first question in the new cycle differs from the previous one. The midterm tracks its choices separately.
+
+Topics are mapped to the [VU MTH202 course outline](https://ocw.vu.edu.pk/CourseOverview.aspx?course=MTH202) and the [MTH202 handout](https://studylib.net/doc/28058448/discrete-notes-vu).
+
+| Lecture | Question coverage |
+| --- | --- |
+| 23 | Induction basis and step, sums, factorial sums, generalized De Morgan law, recursive sequences |
+| 24 | Induction for divisibility and for inequalities |
+| 25 | Direct proof, divisibility and rational numbers, counterexamples |
+| 26 | Indirect proof by contradiction and by contraposition |
+| 27 | Tracing, preconditions and postconditions, loop invariants, termination |
+| 28 | Product loops, quotient and remainder, Euclidean algorithm for GCD |
+| 29 | Sum and product rules, disjoint cases, restricted digits |
+| 30 | Factorials, ordered samples with repetition, permutations without repetition |
+| 31 | Combinations without repetition, complementary choices, selections with repetition |
+| 32 | Labeled and unlabeled partitions, permutations with repeated items |
+| 33 | Tree diagrams, two- and three-set inclusion–exclusion |
+| 34 | Pigeonhole principle, generalized thresholds, floor and ceiling |
+| 35 | Sample spaces, valid probabilities, equally likely outcomes |
+| 36 | Complements, disjoint and overlapping events, two- and three-event addition laws |
+| 37 | Conditional probability, multiplication rule, independence, sampling without replacement |
+| 38 | Discrete distributions, expected value, variance |
+| 39 | Vertices, edges, adjacency, degree, loops, parallel edges, complete and bipartite graphs |
+| 40 | Walks, trails, paths, connectivity, Euler and Hamilton circuits |
+| 41 | Adjacency and incidence matrices, walk counts from matrix powers |
+| 42 | Isomorphism mappings, invariants, composition and connectivity |
+| 43 | Connected planar drawings, Euler’s formula, planar bounds, proper coloring and the four-color theorem |
+| 44 | Forests, unique paths, rooted trees, binary trees and expression trees |
+| 45 | Spanning trees, the matrix-tree theorem, minimum spanning trees, Kruskal’s and Prim’s algorithms |
 
 For Railway, set MTH202_PRACTICE_ASSETS_GZIP to a gzip-compressed, base64-encoded JSON object with the filenames mth202-logic.js and mth202-full.js as keys and their full source text as values. Use the existing MTH202_RELATIONS_GZIP setting for the relation asset, which also contains Cartesian products, inverses and relation composition.
 

@@ -103,11 +103,17 @@ function add(parent, tag, value, className) {
 let objective;
 let subjective;
 let lastVersions = [];
+let fullCycleVersions = [];
 const versionStorageKey = fullMode ? 'mth202-full-term-last-versions' : 'mth202-midterm-last-versions';
 
 try {
   const saved = JSON.parse(localStorage.getItem(versionStorageKey));
-  if (Array.isArray(saved)) lastVersions = saved;
+  if (Array.isArray(saved)) {
+    lastVersions = saved;
+  } else if (fullMode && Array.isArray(saved?.last) && Array.isArray(saved?.cycle)) {
+    lastVersions = saved.last;
+    fullCycleVersions = saved.cycle;
+  }
 } catch {
   // Private browsing or blocked storage can leave selection in memory only.
 }
@@ -127,12 +133,28 @@ function chooseQuestions() {
   const pools = [...objectivePools];
   if (!fullMode) pools.push(...subjectiveBase.map((question, index) => [question, ...subjectiveVariants[index].concat(globalThis.mth202Relations?.subjective[index] ?? [], globalThis.mth202Sets?.subjective[index] ?? [], globalThis.mth202Sequences?.subjective[index] ?? [], globalThis.mth202LogicExtras?.subjective[index] ?? []).map(version => [question[0], ...version])]));
   const versions = pools.map((pool, index) => {
-    const alternatives = pool.map((_, version) => version).filter(version => version !== lastVersions[index]);
-    return alternatives[Math.floor(Math.random() * alternatives.length)];
+    const allVersions = pool.map((_, version) => version);
+    if (!fullMode) {
+      const alternatives = allVersions.filter(version => version !== lastVersions[index]);
+      return alternatives[Math.floor(Math.random() * alternatives.length)];
+    }
+
+    let seen = Array.isArray(fullCycleVersions[index]) ? fullCycleVersions[index] : [];
+    let remaining = allVersions.filter(version => !seen.includes(version));
+    if (remaining.length === 0) {
+      seen = [];
+      remaining = allVersions;
+    }
+    const alternatives = remaining.filter(version => version !== lastVersions[index]);
+    const choices = alternatives.length ? alternatives : remaining;
+    const selected = choices[Math.floor(Math.random() * choices.length)];
+    fullCycleVersions[index] = [...seen, selected];
+    return selected;
   });
   lastVersions = versions;
   try {
-    localStorage.setItem(versionStorageKey, JSON.stringify(versions));
+    const saved = fullMode ? { last: versions, cycle: fullCycleVersions } : versions;
+    localStorage.setItem(versionStorageKey, JSON.stringify(saved));
   } catch {
     // The next attempt in this tab still uses the in-memory selection.
   }
@@ -265,6 +287,7 @@ if (fullMode) {
   document.querySelectorAll('[data-midterm]').forEach(element => { element.hidden = true; });
   const fullIntro = document.querySelector('#full-intro');
   fullIntro.hidden = false;
+  fullIntro.textContent += ' Retakes rotate through each lecture’s question bank.';
   document.querySelector('#mth-mode-link').href = location.pathname;
   if (fullLectures?.length !== 23) {
     start.disabled = true;
