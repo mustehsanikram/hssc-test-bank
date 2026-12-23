@@ -145,7 +145,13 @@ Topics are mapped to the [VU MTH202 course outline](https://ocw.vu.edu.pk/Course
 | 44 | Forests, unique paths, rooted trees, binary trees and expression trees |
 | 45 | Spanning trees, the matrix-tree theorem, minimum spanning trees, Kruskal’s and Prim’s algorithms |
 
-For Railway, set MTH202_PRACTICE_ASSETS_GZIP to a gzip-compressed, base64-encoded JSON object with the filenames mth202-logic.js and mth202-full.js as keys and their full source text as values. Use the existing MTH202_RELATIONS_GZIP setting for the relation asset, which also contains Cartesian products, inverses and relation composition.
+The production Railway Function splits these assets to fit the per-variable limit. Set `MTH202_LOGIC_GZIP` to the gzip-compressed, base64-encoded concatenation of `mth202-logic-extra.js` and `mth202-full.js`, in that order with a newline between them. Set `MTH202_PRACTICE_ASSETS_GZIP` to a gzip-compressed, base64-encoded JSON object containing the full source of `mth202-logic.js` and a comment in place of `mth202-full.js`. The full-term bank then loads through the logic-extra script before the practice script runs. Keep the existing `MTH202_RELATIONS_GZIP` for Cartesian products, inverses and relation composition.
+
+### Final-term mock exam
+
+Select **Final-term mock** from either MTH202 practice page or open `/mth202-logic?scope=final`. The 90-minute, 50-mark practice format covers Lectures 23–45. Section A has one MCQ per lecture for 23 marks. Section B has six written questions worth 27 marks. Both sections progress from easy to hardest.
+
+Every retake changes all 29 questions. The mock tracks its rotation separately from the other MTH202 modes. Submitting or reaching the time limit shows the MCQ score, the worked answers and the point-by-point guide for self-marking the written work.
 
 ## Interactive English assessment
 
