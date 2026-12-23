@@ -1787,6 +1787,30 @@ globalThis.mth202FinalWritten = [
       "The mean is E[X]=(2+6)/2=4 (1 mark).\n" +
       "The squared deviations from 4 are (2−4)²=4 and (6−4)²=4 (1 mark).\n" +
       "Their probability-weighted average is Var(X)=(1/2)·4+(1/2)·4=4 (1 mark)."
+    ],
+    [
+      "Eight runners finish a race with no ties. How many different orders are possible for the first three places? Explain why the same three runners can give more than one outcome.",
+      "Choose the first-place runner in 8 ways, the second in 7 ways, and the third in 6 ways (1 mark).\n" +
+      "The product rule gives 8·7·6=336 finishing orders (1 mark).\n" +
+      "Swapping the places of two runners changes who receives each place, so order matters (1 mark)."
+    ],
+    [
+      "A committee of three is chosen from seven students, with no roles assigned. Find the number of committees by starting with the ordered count.",
+      "There are 7·6·5=210 ordered lists of three distinct students (1 mark).\n" +
+      "Each committee appears in 3!=6 orders, because its members have no assigned roles (1 mark).\n" +
+      "The number of committees is 210/6=35 (1 mark)."
+    ],
+    [
+      "Between 1 and 30 inclusive, how many integers are divisible by 3 or 5? Explain how you handle integers that meet both conditions.",
+      "There are ⌊30/3⌋=10 multiples of 3 and ⌊30/5⌋=6 multiples of 5 (1 mark).\n" +
+      "Integers divisible by both are multiples of 15. There are two, 15 and 30 (1 mark).\n" +
+      "They were counted twice in 10+6, so subtract them once to get 14 (1 mark)."
+    ],
+    [
+      "A class has 25 students. What is the largest number of students you can guarantee share a birth month? Give a distribution showing why you cannot guarantee more.",
+      "With at most two students per month, 12 months could hold at most 24 students (1 mark).\n" +
+      "So at least one birth month has three or more students (1 mark).\n" +
+      "A distribution of three students in one month and two in each of the other eleven has 25 students and no month with four, so the guarantee is exactly three (1 mark)."
     ]
   ]],
   [3, "Algorithms, counting, probability and graphs · Lectures 27–45", [
@@ -1858,6 +1882,30 @@ globalThis.mth202FinalWritten = [
       "Compute E[X]=−1/4+1/2+3/4=1 (1 mark).\n" +
       "Compute E[X²]=1/4+1/2+9/4=3 (1 mark).\n" +
       "Subtract the square of the mean: Var(X)=3−1²=2 (1 mark)."
+    ],
+    [
+      "Six distinct books are arranged in a row. Two specified books must be adjacent. Count the arrangements and explain how you account for the order of the adjacent books.",
+      "Treat the two specified books as one block. The block and the four other books give five objects (1 mark).\n" +
+      "Arrange these objects in 5!=120 ways (1 mark).\n" +
+      "There are two orders within the block, giving 2·120=240 valid arrangements (1 mark)."
+    ],
+    [
+      "Choose a four-person team from five beginners and four experienced players. How many teams have at least one experienced player? Show why subtracting the unwanted case works.",
+      "There are C(9,4)=126 teams when experience is unrestricted (1 mark).\n" +
+      "The only unwanted teams have no experienced player, so their four members are chosen from the five beginners in C(5,4)=5 ways (1 mark).\n" +
+      "Subtract the unwanted teams to get 126−5=121 valid teams (1 mark)."
+    ],
+    [
+      "Of 48 students, 21 take art, 19 take music and 16 take drama. There are 8 in art and music, 7 in art and drama, 6 in music and drama, and 3 in all three. Each pairwise count includes the three-way overlap. How many take at least one course, and how many take none?",
+      "Add the single-course counts: 21+19+16=56 (1 mark).\n" +
+      "Subtract the pairwise counts and add back the triple overlap, which otherwise has net count zero. The union is 56−8−7−6+3=38 (1 mark).\n" +
+      "The other 48−38=10 students take none of the courses (1 mark)."
+    ],
+    [
+      "What is the smallest number of integers selected from {1,2,…,20} that guarantees a pair with sum 21? Prove that one fewer can fail.",
+      "Partition the integers into ten disjoint pairs (1,20),(2,19),…, (10,11), each with sum 21 (1 mark).\n" +
+      "With 11 choices and ten pairs, the pigeonhole principle forces two choices into the same pair (1 mark).\n" +
+      "Choosing all of 1 through 10 gives ten integers whose distinct pairs sum to at most 19. So 11 is the minimum (1 mark)."
     ]
   ]],
   [6, "Induction proof · Lectures 23–24", [
@@ -1894,7 +1942,7 @@ globalThis.mth202FinalWritten = [
       "Simplifying gives 4·2ᵏ⁺¹−3, the claim at k+1 (1 mark). Induction completes the proof (1 mark)."
     ]
   ]],
-  [6, "Probability and random variables · Lectures 35–38", [
+  [6, "Counting, probability and random variables ? Lectures 29?38", [
     ["A bag contains three red and two blue counters. Draw two without replacement and let X count the red counters. Find P(X=0), P(X=1), P(X=2), E[X] and P(X=2 | X≥1).","The ten unordered pairs are equally likely (1 mark).\nP(X=0)=1/10, P(X=1)=6/10 and P(X=2)=3/10, using blue pairs, mixed pairs and red pairs respectively (3 marks).\nE[X]=0·1/10+1·6/10+2·3/10=6/5 (1 mark).\nP(X=2 | X≥1)=(3/10)/(9/10)=1/3 (1 mark)."],
     ["A bag contains two green and four yellow counters. Draw two without replacement and let X count the green counters. Find the distribution of X, E[X] and P(X=2 | X≥1).","There are C(6,2)=15 equally likely pairs (1 mark).\nP(X=0)=6/15, P(X=1)=8/15 and P(X=2)=1/15, using C(4,2), 2·4 and C(2,2) (3 marks).\nE[X]=8/15+2/15=2/3 (1 mark).\nP(X=2 | X≥1)=(1/15)/(9/15)=1/9 (1 mark)."],
     ["Toss a fair coin three times independently. Let X count the heads. Find the distribution of X, E[X] and P(X≥2 | X≥1).","There are 8 equally likely ordered outcomes (1 mark).\nThe counts for X=0,1,2,3 are 1,3,3,1. Divide by 8 for the distribution (3 marks).\nE[X]=(0+3+6+3)/8=3/2 (1 mark).\nP(X≥2 | X≥1)=(4/8)/(7/8)=4/7 (1 mark)."],
@@ -1988,6 +2036,65 @@ globalThis.mth202FinalWritten = [
       "The second moment is (4·1+9·2+16·3)/6=35/3 (1 mark).\n" +
       "The variance is 35/3−(10/3)²=5/9 (1 mark).\n" +
       "Given X≥3, five pairs are possible and three have X=4, so the conditional probability is 3/5 (1 mark)."
+    ],
+    [
+      "The seven tiles in BALLOON are shuffled uniformly. Count the distinct letter arrangements, then count the arrangements in which the two Ls are adjacent. Find the probability the Ls are adjacent.",
+      "The seven positions contain two identical Ls and two identical Os. The number of distinct arrangements is 7!/(2!·2!)=1260 (2 marks).\n" +
+      "If the Ls are adjacent, combine them into one LL object. There are six objects and the two Os are still identical, so the count is 6!/2!=360 (2 marks).\n" +
+      "Every distinct arrangement has the same probability, since each comes from 2!·2! permutations of labelled tiles (1 mark).\n" +
+      "The probability is 360/1260=2/7 (1 mark)."
+    ],
+    [
+      "Seven distinct people are seated uniformly in a row. Count the arrangements in which Mira and Noor are adjacent but neither sits next to Sami. Find the probability of this event.",
+      "Treat Mira and Noor as a block. With five other people, there are six objects and two internal orders, giving 2·6!=1440 arrangements with the pair adjacent (2 marks).\n" +
+      "The unwanted arrangements have Sami immediately before or after the block. Merge Sami and the block, giving five objects. Sami can be at either end and the pair has two orders, for 2·2·5!=480 arrangements (2 marks).\n" +
+      "The desired count is 1440−480=960 (1 mark).\n" +
+      "Out of 7! equally likely orders the probability is 960/5040=4/21 (1 mark)."
+    ],
+    [
+      "A four-person team is selected uniformly from five programmers and four designers. Given that the team has at least one person from each group, find the probability that it has exactly two programmers.",
+      "There are C(9,4)=126 equally likely teams before conditioning (1 mark).\n" +
+      "Remove C(5,4)=5 all-programmer teams and C(4,4)=1 all-designer team. This leaves 120 mixed teams (2 marks).\n" +
+      "Exactly two programmers requires two designers. The count is C(5,2)·C(4,2)=10·6=60 (2 marks).\n" +
+      "Among mixed teams, the probability is 60/120=1/2 (1 mark)."
+    ],
+    [
+      "A box contains six red, four blue, and three green counters. Four are drawn together without replacement. Count the selections containing every color, and find the probability that red is the color drawn twice given that every color appears.",
+      "With four draws and all three colors represented, the counts must be 2,1,1 in some order (1 mark).\n" +
+      "Double red gives C(6,2)·4·3=180 selections (1 mark).\n" +
+      "Double blue gives 6·C(4,2)·3=108, and double green gives 6·4·C(3,2)=72 (2 marks).\n" +
+      "The cases are disjoint and total 180+108+72=360 (1 mark).\n" +
+      "The conditional probability is 180/360=1/2 because each set of four counters is equally likely (1 mark)."
+    ],
+    [
+      "Choose one integer uniformly from 1 to 120. Count those divisible by at least one of 2, 3, and 5. Then find the conditional probability that the chosen integer is divisible by exactly one of those numbers, given that it is divisible by at least one.",
+      "The single counts are 60,40,24. The pairwise overlaps count multiples of 6,10,15, giving 20,12,8. The triple overlap has ⌊120/30⌋=4 (2 marks).\n" +
+      "Inclusion–exclusion gives 60+40+24−20−12−8+4=88 integers in the union (1 mark).\n" +
+      "Exactly two divisors occur for 20+12+8−3·4=28 integers. Subtract the four triple cases and the 28 double cases from the union to get 56 with exactly one divisor from the list (2 marks).\n" +
+      "The conditional probability is 56/88=7/11 (1 mark)."
+    ],
+    [
+      "Five students return to the classroom and sit uniformly at random in their five assigned seats, one student per seat. How many seatings leave nobody in their own seat? Use inclusion–exclusion and give the probability.",
+      "Let Aᵢ be the event that student i sits in their own seat. Fixing a chosen set of k students leaves (5−k)! seatings of the other students (2 marks).\n" +
+      "For no fixed seats, subtract the single-event counts from 5!, add the pair intersections, and continue with alternating signs (1 mark).\n" +
+      "The count is 5!−5·4!+10·3!−10·2!+5·1!−1·0!=120−120+60−20+5−1=44 (2 marks).\n" +
+      "There are 120 equally likely seatings, so the probability is 44/120=11/30 (1 mark)."
+    ],
+    [
+      "Six distinct integers are selected from {1,2,…,15}. Is a pair with the same remainder modulo 4 guaranteed? Determine the minimum number of selections that guarantees at least three with the same remainder, and find the probability that a uniformly selected two-element subset already has a repeated remainder.",
+      "There are four remainder classes, so six integers guarantee two in the same class by the pigeonhole principle (1 mark).\n" +
+      "Nine selections guarantee at least three in a class, since four classes can contain at most eight integers if each holds at most two (1 mark).\n" +
+      "Eight can fail by choosing two integers in each class, for example 1 through 8, so nine is minimal (1 mark).\n" +
+      "The class sizes are 3,4,4,4, giving C(3,2)+3C(4,2)=21 same-remainder pairs (2 marks).\n" +
+      "There are C(15,2)=105 pairs in total, so the probability is 21/105=1/5 (1 mark)."
+    ],
+    [
+      "Six balls are placed uniformly and independently into three labelled boxes. Find the minimum number of balls that must share a box, and prove the minimum is sharp. Then count the assignments in which no box contains more than that minimum, and give their probability.",
+      "If every box held at most one ball, there would be at most three balls. More generally, ⌈6/3⌉=2 balls are guaranteed in some box (1 mark).\n" +
+      "The distribution (2,2,2) is possible and has no box with three, so the guarantee is exact (1 mark).\n" +
+      "If no box exceeds two, all three boxes must hold exactly two. Choose the two balls for the first box, then two for the second, leaving the third box fixed (1 mark).\n" +
+      "The count is C(6,2)·C(4,2)·C(2,2)=15·6·1=90 (2 marks).\n" +
+      "Each of six balls has three independent choices. The probability is 90/3⁶=10/81 (1 mark)."
     ]
   ]],
   [6, "Graph theory and spanning trees · Lectures 39–45", [
