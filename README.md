@@ -149,7 +149,7 @@ The production Railway Function splits these assets to fit the per-variable limi
 
 ### Final-term mock exam
 
-Select **Final-term mock** from either MTH202 practice page or open `/mth202-logic?scope=final`. The 90-minute, 50-mark practice format covers Lectures 23–45. Section A has one MCQ per lecture for 23 marks. Section B has six written questions worth 27 marks. Both sections progress from easy to hardest.
+Select **Final-term mock** from either MTH202 practice page or open `/mth202-logic?scope=final`. The 90-minute, 50-mark practice format covers Lectures 23–45. Section A has one MCQ per lecture for 23 marks. Section B has six written questions worth 27 marks. Both sections progress from easy to hardest. The written bank contains 40 variants, including induction proofs, counting and pigeonhole arguments, conditional probability and variance, graph matrices and coloring, and minimum spanning trees.
 
 Every retake changes all 29 questions. The mock tracks its rotation separately from the other MTH202 modes. Submitting or reaching the time limit shows the MCQ score, the worked answers and the point-by-point guide for self-marking the written work.
 
