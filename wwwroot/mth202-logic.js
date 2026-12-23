@@ -101,7 +101,7 @@ const finalWritten = [
       "The same step then reaches 3, 5, 7, and all later odd integers. Together the two chains cover every n≥2 (1 mark)."
     ]
   ]],
-  [3, "Counting, sample spaces and graphs · Lectures 29–35 and 39", [
+  [3, "Counting, sample spaces and graphs · Lectures 29–35 and 39–45", [
     ["A class can choose one of 4 workshops and then one of 3 time slots. How many workshop–slot pairs exist? If 13 learners each choose one pair, what repetition is guaranteed?","By the product rule there are 4·3=12 pairs (1 mark).\nUse the 12 pairs as pigeonholes and the 13 learners as pigeons (1 mark).\nAt least two learners choose the same pair because 13 exceeds 12 (1 mark)."],
     ["A badge uses one of 5 shapes and one of 4 colors. How many distinct badges exist? What is the minimum number of badges needed to guarantee at least two identical badges? Justify the minimum.","There are 5·4=20 distinct badges (1 mark).\nWith 20 badges it is possible to choose each type once (1 mark).\nWith 21 badges, the pigeonhole principle forces a repeated type (1 mark)."],
     ["Eight students can each choose one of 3 project topics. What is the largest number of students that the count alone guarantees have chosen the same topic? Show that your guarantee cannot be improved.","If at most two students chose each topic, there would be at most 3·2=6 students (1 mark).\nThus some topic has at least ⌈8/3⌉=3 students (1 mark).\nA distribution of 3,3,2 attains that bound, so four are not guaranteed (1 mark)."],
@@ -128,9 +128,33 @@ const finalWritten = [
       "An edge is an unordered pair of distinct vertices, giving C(5,2)=10 edges (1 mark).\n" +
       "Each vertex has degree 4 because it neighbors all four other vertices (1 mark).\n" +
       "The degree sum is 5·4=20. Each edge contributes twice, so the degree sum confirms 20/2=10 edges (1 mark)."
+    ],
+    [
+      "An undirected graph has edges AB, BC, CD, DE, EA, and AC. Find its odd-degree vertices, give an Euler trail, and give a Hamilton path.",
+      "A and C each have degree 3. B, D, and E have degree 2, so A and C are the two odd-degree vertices (1 mark).\n" +
+      "A–B–C–D–E–A–C uses every edge once. It is an Euler trail from A to C (1 mark).\n" +
+      "A–B–C–D–E visits every vertex once, so it is a Hamilton path (1 mark)."
+    ],
+    [
+      "Draw a pentagon ABCDE and add diagonals AC and AD inside it. Explain why this drawing is planar. Find the number of faces, including the outside face, and the number of bounded faces.",
+      "Draw a convex pentagon. The two diagonals share endpoint A and have no interior crossing, so the drawing is planar (1 mark).\n" +
+      "With V=5 and E=7, Euler’s formula V−E+F=2 gives F=4 (1 mark).\n" +
+      "One face is outside the pentagon. The remaining three are bounded (1 mark)."
+    ],
+    [
+      "Vertices A,B,C,D,E,F form a six-cycle in that order. Add vertex G with a single edge BG. Give a proper coloring using the fewest colors and justify the minimum.",
+      "Color A,C,E,G with color 1 and B,D,F with color 2 (1 mark).\n" +
+      "Every cycle edge joins opposite colors, and BG also joins opposite colors. Thus the coloring is proper (1 mark).\n" +
+      "The endpoints of any edge, such as AB, require distinct colors, so two is the minimum (1 mark)."
+    ],
+    [
+      "The graph has edges AB, BC, CA, and CD. Give a spanning tree, name the edge that must occur in every spanning tree, and find how many spanning trees the graph has.",
+      "One spanning tree uses AB, BC, and CD. It reaches all four vertices without a cycle (1 mark).\n" +
+      "CD is the only edge incident to D, so every spanning tree must include it (1 mark).\n" +
+      "Exactly one of the three triangle edges must be removed. Each choice leaves a spanning tree, giving three in total (1 mark)."
     ]
   ]],
-  [3, "Algorithms and counting · Lectures 27–34", [
+  [3, "Algorithms, counting and graphs · Lectures 27–34 and 39–45", [
     ["Find gcd(78,30) by repeated division. Identify the last nonzero remainder and explain why it gives the gcd.","78=2·30+18 and 30=1·18+12 (1 mark).\n18=1·12+6 and 12=2·6+0 (1 mark).\nReplacing a pair by its divisor and remainder preserves common divisors, so the last nonzero remainder, 6, is the gcd (1 mark)."],
     ["Write −41=6q+r with 0≤r<6. Then use repeated division to find gcd(41,6).","−41=6(−7)+1, so q=−7 and r=1 (1 mark).\nFor the positive inputs, 41=6·6+5 and 6=1·5+1 (1 mark).\nThen 5=5·1+0, so the last nonzero remainder and gcd is 1 (1 mark)."],
     ["Find gcd(105,45) by repeated division. Explain why replacing 105 by the first remainder leaves the common divisors unchanged.","105=2·45+15 (1 mark).\n45=3·15+0, so gcd(105,45)=15 (1 mark).\nA common divisor of 105 and 45 divides 15=105−2·45. Conversely, a common divisor of 45 and 15 divides 105=2·45+15 (1 mark)."],
@@ -151,6 +175,30 @@ const finalWritten = [
       "There are six remainder classes. Four per class can account for at most 6·4=24 integers (1 mark).\n" +
       "A set of 25 therefore forces at least five in one class (1 mark).\n" +
       "The integers 0 through 23 give exactly four in every class, so 24 do not suffice (1 mark)."
+    ],
+    [
+      "Two four-cycles A–B–C–D–A and A–E–F–G–A share only A. Give an Euler circuit and a Hamilton path. Explain why there is no Hamilton circuit.",
+      "A–B–C–D–A–E–F–G–A traverses each of the eight edges exactly once and returns to A (1 mark).\n" +
+      "D–C–B–A–E–F–G traverses distinct vertices and visits all seven, so it is a Hamilton path (1 mark).\n" +
+      "Removing A separates the cycles into two components. Removing A from any Hamilton circuit would leave a path through all six other vertices, which is impossible across the two components (1 mark)."
+    ],
+    [
+      "A connected simple bipartite graph has 7 vertices and 11 edges, and every edge belongs to a cycle. If the graph were planar, how many faces would it have? Use the possible face lengths to decide whether a planar drawing exists.",
+      "Euler’s formula would give F=2−7+11=6 (1 mark).\n" +
+      "Each face would have boundary length at least four. A bipartite graph has no odd cycle, and the graph has neither parallel edges nor bridges that could give a face boundary of length two (1 mark).\n" +
+      "Six faces would need at least 4·6=24 edge incidences, but counting each edge on its two sides gives only 2·11=22. The graph is nonplanar (1 mark)."
+    ],
+    [
+      "A wheel consists of the four-cycle A–B–C–D–A and a hub O adjacent to the four rim vertices. Find its chromatic number. Give a coloring and explain why two colors cannot work.",
+      "A and C can share color 1, while B and D share color 2 (1 mark).\n" +
+      "Use color 3 on O. Every rim edge joins different colors, and O differs from every rim vertex (1 mark).\n" +
+      "The triangle O–A–B–O needs three colors, so the chromatic number is exactly three (1 mark)."
+    ],
+    [
+      "Let T be a spanning tree of a connected simple graph. Explain how adding an edge xy outside T can produce a different spanning tree, and state what this implies when the original graph is itself a tree.",
+      "T has a unique path from x to y. Adding xy closes exactly one cycle with that path (1 mark).\n" +
+      "Delete any other edge of that cycle. The remaining cycle edges still connect the removed edge’s endpoints, so the new subgraph stays connected. The only cycle is gone, giving a different spanning tree (1 mark).\n" +
+      "If the original graph is a tree, every edge is needed for connectivity, so the graph itself is its unique spanning tree (1 mark)."
     ]
   ]],
   [6, "Induction proof · Lectures 23–24", [
@@ -249,6 +297,62 @@ const finalWritten = [
       "For example, {AB, AC, CD} and {AB, BC, CD} both reach all vertices with three edges and no cycle (2 marks).\n" +
       "A spanning tree must attach D using an edge costing at least 3, and its other two edges each cost at least 1. The lower bound is 5 and each proposed tree attains it (3 marks).\n" +
       "AB, AC and BC together close the triangle A–B–C–A, so they cannot all belong to a spanning tree (1 mark)."
+    ],
+    [
+      "In K₂,₄ the two parts are {A,B} and {1,2,3,4}. Does the graph have an Euler circuit? Give one if possible. Decide whether it has a Hamilton path or a Hamilton circuit, and justify your answer from the part sizes.",
+      "A and B each have degree 4, and each of 1,2,3,4 has degree 2. All degrees are even and the graph is connected (1 mark).\n" +
+      "A–1–B–2–A–3–B–4–A traverses the eight edges exactly once and returns to A (2 marks).\n" +
+      "Every path alternates between the two parts, so the numbers of vertices used from the two parts can differ by at most one (1 mark).\n" +
+      "A Hamilton path would have counts 2 and 4, which differ by two. Thus there is no Hamilton path, and consequently no Hamilton circuit (2 marks)."
+    ],
+    [
+      "A connected undirected graph has edges AB, BC, CD, DE, EA, BD, and CF. Decide whether it has an Euler trail, a Hamilton path, and a Hamilton circuit. Give an example of any such path or circuit that exists.",
+      "A and E have degree 2, B,C,D each have degree 3, and F has degree 1 (1 mark).\n" +
+      "There are four odd-degree vertices. An Euler trail permits at most two, so none exists (2 marks).\n" +
+      "F–C–B–A–E–D uses only listed edges and visits all six vertices once, so it is a Hamilton path (2 marks).\n" +
+      "F has only one incident edge, whereas a Hamilton circuit requires two distinct incident edges at each vertex. Thus there is no Hamilton circuit (1 mark)."
+    ],
+    [
+      "Take K₅ and remove edge DE. Describe a planar drawing using triangle ABC and the positions of D and E. Compute the face count, including the outside face, and show that every face is triangular.",
+      "Draw triangle ABC and place D inside with three noncrossing edges to A,B,C (1 mark).\n" +
+      "Put E outside and draw its three edges to A,B,C in the exterior without crossings. For example, put E below side AB, connect it directly to A and B, and route EC around one side of the triangle (2 marks).\n" +
+      "V=5 and E=9, so Euler’s formula gives F=2−5+9=6 (1 mark).\n" +
+      "Every face has length at least three because the graph is simple and has no bridges. The face lengths sum to 2·9=18, exactly 3·6, so every face has length three (2 marks)."
+    ],
+    [
+      "A connected planar drawing of a simple graph has 12 vertices, all of degree three. Every face has boundary length four or six, including the outer face. Find the number of faces of each length.",
+      "The degree sum is 12·3=36. Each edge is counted at both endpoints, so E=18 (1 mark).\n" +
+      "Euler’s formula gives F=2−12+18=8 (1 mark).\n" +
+      "Let x count the length-four faces and y the length-six faces. Then x+y=8 and 4x+6y=2·18=36 (2 marks).\n" +
+      "Subtract 4(x+y)=32 from the second equation to get 2y=4, so y=2 (1 mark).\n" +
+      "Then x=8−2=6. There are six length-four faces and two length-six faces (1 mark)."
+    ],
+    [
+      "A wheel has rim A–B–C–D–E–A and a hub O adjacent to every rim vertex. Prove its chromatic number and give an explicit coloring that attains it.",
+      "Alternating two colors along A,B,C,D,E would make A and E the same color even though EA is an edge. Hence the odd rim needs at least three colors (2 marks).\n" +
+      "O is adjacent to every rim vertex, so it cannot reuse any color present on the rim. At least four colors are needed (2 marks).\n" +
+      "Use colors 1,2,1,2,3 on A,B,C,D,E respectively and color 4 on O. All adjacent vertices then have different colors, so the minimum is four (2 marks)."
+    ],
+    [
+      "Start from K₃,₃ with parts {A,B,C} and {X,Y,Z}, then add the edge AB. Find the new graph’s chromatic number. Can deleting any single original cross-edge restore bipartiteness? Explain.",
+      "A–B–X–A is a triangle, so at least three colors are necessary (1 mark).\n" +
+      "Assign colors 1,2,1 to A,B,C and color 3 to X,Y,Z. All cross-edges and the new edge AB are properly colored, giving exactly three colors (2 marks).\n" +
+      "Before deletion, AB forms a triangle with each of X,Y,Z. Any one cross-edge can disrupt at most one of these triangles (2 marks).\n" +
+      "At least one odd cycle remains after any such deletion, so bipartiteness cannot be restored by deleting one cross-edge (1 mark)."
+    ],
+    [
+      "The only edges of a weighted undirected graph are AB=2, BC=3, AC=4, CE=5, DE=6, BD=7, AE=8, and CD=9. Run Kruskal’s algorithm and Prim’s algorithm starting at D. Give both edge orders and the common total weight.",
+      "Kruskal accepts AB, then BC. It skips AC because A–B–C already connects A to C (2 marks).\n" +
+      "Kruskal then accepts CE and DE, completing the four-edge spanning tree (1 mark).\n" +
+      "Prim starts with DE, the lightest edge leaving D. From {D,E} it takes EC, then from {D,E,C} it takes CB, and finally BA to reach A (2 marks).\n" +
+      "Both runs use the same four edges and the weight is 2+3+5+6=16 (1 mark)."
+    ],
+    [
+      "Take K₄ on vertices A,B,C,D and delete CD. Write the Laplacian and use the matrix-tree theorem to count spanning trees by deleting row and column D. Show the determinant calculation.",
+      "In order A,B,C,D the degrees are 3,3,2,2. Put these on the diagonal and −1 at adjacent off-diagonal entries. The rows are [3,−1,−1,−1], [−1,3,−1,−1], [−1,−1,2,0], and [−1,−1,0,2] (2 marks).\n" +
+      "Deleting row and column D leaves [[3,−1,−1],[−1,3,−1],[−1,−1,2]] (1 mark).\n" +
+      "Expanding along its first row gives 3(6−1)+(−2−1)−(1+3)=15−3−4=8 (2 marks).\n" +
+      "The diagonal cofactor equals the number of spanning trees by the matrix-tree theorem, so the graph has eight spanning trees (1 mark)."
     ]
   ]]
 ];
