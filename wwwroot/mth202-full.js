@@ -1710,6 +1710,30 @@ globalThis.mth202FinalWritten = [
       "Starting at 2, the proof reaches 2, 4, 6, and every subsequent even integer (1 mark).\n" +
       "Verify P(3) as a separate base case for the odd integers (1 mark).\n" +
       "The same step then reaches 3, 5, 7, and all later odd integers. Together the two chains cover every n≥2 (1 mark)."
+    ],
+    [
+      "To prove that 5 divides 6ⁿ−1 for every integer n≥1, check the base case and express 6ᵏ⁺¹−1 in terms of 6ᵏ−1. Finish the induction step.",
+      "At n=1, 6−1=5, which is divisible by 5 (1 mark).\n" +
+      "Assume 5 divides 6ᵏ−1 for an arbitrary k≥1. Rewrite 6ᵏ⁺¹−1=6(6ᵏ−1)+5 (1 mark).\n" +
+      "The first term is a multiple of 5 by the hypothesis, and the second is 5. Their sum is divisible by 5, completing the step (1 mark)."
+    ],
+    [
+      "Show by induction that n²≥2n for every integer n≥2. In the step, compare the amount added to the two sides when n increases from k to k+1.",
+      "At n=2, both sides are 4 (1 mark).\n" +
+      "Assume k²≥2k for an arbitrary k≥2. The square increases by 2k+1 and the right side increases by 2 (1 mark).\n" +
+      "Since 2k+1≥2, (k+1)²=k²+2k+1≥2k+2=2(k+1). This proves the next case (1 mark)."
+    ],
+    [
+      "Let a₀=2 and aₙ₊₁=aₙ+2(n+1). Check aₙ=2+n(n+1) at n=0, then prove the step from k to k+1.",
+      "The formula gives a₀=2+0·1=2 as required (1 mark).\n" +
+      "Assume aₖ=2+k(k+1). The recurrence adds 2(k+1), so aₖ₊₁=2+k(k+1)+2(k+1) (1 mark).\n" +
+      "Factor to obtain 2+(k+1)(k+2), exactly the formula at k+1 (1 mark)."
+    ],
+    [
+      "For n≥1, let Sₙ=3+9+15+⋯+(6n−3). Prove by induction that Sₙ=3n² and use the formula to state a divisor of every Sₙ.",
+      "For n=1, S₁=3=3·1² (1 mark).\n" +
+      "If Sₖ=3k², add the next term 6(k+1)−3=6k+3. Then Sₖ₊₁=3k²+6k+3=3(k+1)² (1 mark).\n" +
+      "Induction gives Sₙ=3n² for all n≥1, so every Sₙ is divisible by 3 (1 mark)."
     ]
   ]],
   [3, "Counting, sample spaces, probability and graphs · Lectures 29–45", [
@@ -1940,9 +1964,40 @@ globalThis.mth202FinalWritten = [
       "Assume aₖ=4·2ᵏ−3 for an arbitrary integer k≥0 (1 mark).\n" +
       "By the recurrence, aₖ₊₁=2(4·2ᵏ−3)+3 (2 marks).\n" +
       "Simplifying gives 4·2ᵏ⁺¹−3, the claim at k+1 (1 mark). Induction completes the proof (1 mark)."
+    ],
+    [
+      "Prove by induction on k≥0 that 7 divides 8²ᵏ⁺¹+6²ᵏ⁺¹. Explain how the induction step accounts for advancing the odd exponent by two.",
+      "At k=0, the sum is 8+6=14 (1 mark).\n" +
+      "Assume 8²ᵏ⁺¹+6²ᵏ⁺¹=7m for some integer m (1 mark).\n" +
+      "Increasing k by one multiplies the two terms by 64 and 36 respectively (1 mark).\n" +
+      "The next sum is 64(8²ᵏ⁺¹+6²ᵏ⁺¹)−28·6²ᵏ⁺¹ (2 marks).\n" +
+      "Substituting the hypothesis gives 7(64m−4·6²ᵏ⁺¹), a multiple of 7 (1 mark)."
+    ],
+    [
+      "Prove by induction that n!≥2ⁿ⁻¹ for every integer n≥1. Identify exactly when equality holds.",
+      "At n=1, 1!=1=2⁰ (1 mark).\n" +
+      "Assume k!≥2ᵏ⁻¹ for an arbitrary k≥1 (1 mark).\n" +
+      "Then (k+1)!=(k+1)k!≥(k+1)2ᵏ⁻¹≥2·2ᵏ⁻¹=2ᵏ, since k+1≥2 (2 marks).\n" +
+      "For k≥2 the multiplier k+1 exceeds 2, so the inequality is strict from n=3 onward (1 mark).\n" +
+      "At n=2, 2!=2=2¹. Thus equality holds only at n=1 and n=2 (1 mark)."
+    ],
+    [
+      "A sequence satisfies a₁=3 and aₙ₊₁=3aₙ−2 for n≥1. Prove by induction that aₙ=1+2·3ⁿ⁻¹. Show where the constant term arises in the step.",
+      "At n=1, the formula gives 1+2·3⁰=3 (1 mark).\n" +
+      "Assume aₖ=1+2·3ᵏ⁻¹ for an arbitrary k≥1 (1 mark).\n" +
+      "Substitute into the recurrence: aₖ₊₁=3(1+2·3ᵏ⁻¹)−2 (2 marks).\n" +
+      "The constant is 3−2=1 and the power term is 2·3ᵏ (1 mark).\n" +
+      "This is the formula at k+1, so induction completes the proof (1 mark)."
+    ],
+    [
+      "Let b₀=1, b₁=3, and bₙ₊₂=2bₙ₊₁−bₙ. Prove by a two-step induction that bₙ=2n+1 for all n≥0. Explain why the recurrence requires two initial values.",
+      "At n=0 and n=1, the formula gives 1 and 3 respectively, matching both initial values (2 marks).\n" +
+      "Assume bₖ=2k+1 and bₖ₊₁=2k+3 (1 mark).\n" +
+      "Then bₖ₊₂=2(2k+3)−(2k+1)=2k+5=2(k+2)+1 (2 marks).\n" +
+      "Both previous terms are needed to obtain the next one. The two checked bases start the overlapping pairs used in the induction (1 mark)."
     ]
   ]],
-  [6, "Counting, probability and random variables ? Lectures 29?38", [
+  [6, "Induction, counting and probability · Lectures 23–24 and 29–38", [
     ["A bag contains three red and two blue counters. Draw two without replacement and let X count the red counters. Find P(X=0), P(X=1), P(X=2), E[X] and P(X=2 | X≥1).","The ten unordered pairs are equally likely (1 mark).\nP(X=0)=1/10, P(X=1)=6/10 and P(X=2)=3/10, using blue pairs, mixed pairs and red pairs respectively (3 marks).\nE[X]=0·1/10+1·6/10+2·3/10=6/5 (1 mark).\nP(X=2 | X≥1)=(3/10)/(9/10)=1/3 (1 mark)."],
     ["A bag contains two green and four yellow counters. Draw two without replacement and let X count the green counters. Find the distribution of X, E[X] and P(X=2 | X≥1).","There are C(6,2)=15 equally likely pairs (1 mark).\nP(X=0)=6/15, P(X=1)=8/15 and P(X=2)=1/15, using C(4,2), 2·4 and C(2,2) (3 marks).\nE[X]=8/15+2/15=2/3 (1 mark).\nP(X=2 | X≥1)=(1/15)/(9/15)=1/9 (1 mark)."],
     ["Toss a fair coin three times independently. Let X count the heads. Find the distribution of X, E[X] and P(X≥2 | X≥1).","There are 8 equally likely ordered outcomes (1 mark).\nThe counts for X=0,1,2,3 are 1,3,3,1. Divide by 8 for the distribution (3 marks).\nE[X]=(0+3+6+3)/8=3/2 (1 mark).\nP(X≥2 | X≥1)=(4/8)/(7/8)=4/7 (1 mark)."],
@@ -2095,6 +2150,66 @@ globalThis.mth202FinalWritten = [
       "If no box exceeds two, all three boxes must hold exactly two. Choose the two balls for the first box, then two for the second, leaving the third box fixed (1 mark).\n" +
       "The count is C(6,2)·C(4,2)·C(2,2)=15·6·1=90 (2 marks).\n" +
       "Each of six balls has three independent choices. The probability is 90/3⁶=10/81 (1 mark)."
+    ],
+    [
+      "Use induction to prove that 5 divides n⁵−n for every integer n≥0. In the inductive step, expand the difference between consecutive expressions and identify the factor of 5.",
+      "At n=0, 0⁵−0=0 is divisible by 5 (1 mark).\n" +
+      "Assume 5 divides k⁵−k for some arbitrary k≥0 (1 mark).\n" +
+      "Subtract: [(k+1)⁵−(k+1)]−[k⁵−k]=5k⁴+10k³+10k²+5k, using the binomial expansion (2 marks).\n" +
+      "This is 5(k⁴+2k³+2k²+k), a multiple of 5 (1 mark).\n" +
+      "The next expression is the sum of k⁵−k and that multiple, so the inductive step holds (1 mark)."
+    ],
+    [
+      "Let P(n)=n(n+1)(n+2)(n+3). Use induction to prove that 24 divides P(n) for every integer n≥1. Factor P(k+1)−P(k) before applying the hypothesis.",
+      "P(1)=1·2·3·4=24 (1 mark).\n" +
+      "Assume 24 divides P(k) for an arbitrary k≥1 (1 mark).\n" +
+      "The difference factors as (k+1)(k+2)(k+3)[(k+4)−k]=4(k+1)(k+2)(k+3) (2 marks).\n" +
+      "The three consecutive factors include a multiple of 3 and an even number, so their product is divisible by 6 (1 mark).\n" +
+      "The difference is therefore divisible by 24. Adding it to P(k) gives a multiple of 24 at k+1 (1 mark)."
+    ],
+    [
+      "For x≥0, prove by induction on the integer n≥1 that (1+x)ⁿ≥1+nx. Explain for which x and n equality holds.",
+      "At n=1, both sides are 1+x (1 mark).\n" +
+      "Assume (1+x)ᵏ≥1+kx and multiply by the positive number 1+x (1 mark).\n" +
+      "Then (1+x)ᵏ⁺¹≥(1+kx)(1+x)=1+(k+1)x+kx² (2 marks).\n" +
+      "Discard the nonnegative term kx² to get the desired bound at k+1 (1 mark).\n" +
+      "If x>0 and k≥1, kx²>0, so the bound is strict for n≥2. It is equality when n=1 or x=0 (1 mark)."
+    ],
+    [
+      "Prove by induction that 2ⁿ≥n³ for every integer n≥10. Show explicitly how the ratio (k+1)³/k³ can be bounded in the inductive step.",
+      "At n=10, 2¹⁰=1024≥1000=10³ (1 mark).\n" +
+      "Assume 2ᵏ≥k³ for an arbitrary k≥10, so 2ᵏ⁺¹≥2k³ (1 mark).\n" +
+      "Because k≥10, (k+1)³/k³=(1+1/k)³≤(11/10)³=1331/1000 (2 marks).\n" +
+      "Since 1331/1000<2, (k+1)³<2k³ (1 mark).\n" +
+      "Combine the inequalities to obtain 2ᵏ⁺¹≥(k+1)³ and conclude by induction (1 mark)."
+    ],
+    [
+      "Let a₀=2, a₁=5, and aₙ₊₂=5aₙ₊₁−6aₙ. Use two-step induction to prove aₙ=2ⁿ+3ⁿ for every n≥0.",
+      "At n=0 and n=1, the formula gives 1+1=2 and 2+3=5 respectively (2 marks).\n" +
+      "Assume the formula at both k and k+1. Substitute both into the recurrence (1 mark).\n" +
+      "This gives 5(2ᵏ⁺¹+3ᵏ⁺¹)−6(2ᵏ+3ᵏ)=(10−6)2ᵏ+(15−6)3ᵏ (2 marks).\n" +
+      "The result is 4·2ᵏ+9·3ᵏ=2ᵏ⁺²+3ᵏ⁺², proving the next case (1 mark)."
+    ],
+    [
+      "Let aₙ count binary strings of length n with no consecutive 1s. Derive a recurrence and prove by two-step induction that aₙ≥(3/2)ⁿ for n≥0. Give the corresponding lower bound on the probability for a uniformly chosen length-n string.",
+      "There is one empty string and there are two one-bit strings, so a₀=1 and a₁=2. Both satisfy the bound (1 mark).\n" +
+      "For n≥2, a valid string ends in 0 or in 01. Removing the final 0 or 01 gives a valid shorter string with an arbitrary valid prefix, so aₙ=aₙ₋₁+aₙ₋₂ (2 marks).\n" +
+      "Using the two previous bounds, aₖ₊₂≥(3/2)ᵏ⁺¹+(3/2)ᵏ=(5/2)(3/2)ᵏ≥(3/2)ᵏ⁺² because 5/2≥9/4 (2 marks).\n" +
+      "There are 2ⁿ equally likely strings, so the probability is aₙ/2ⁿ≥(3/4)ⁿ (1 mark)."
+    ],
+    [
+      "Let eₙ count length-n strings over {0,1,2} with an even number of 1s. Derive a recurrence by considering the last digit. Then prove by induction that eₙ=(3ⁿ+1)/2 and give the probability of an even count for a uniformly chosen string.",
+      "The empty string has zero 1s, so e₀=1=(3⁰+1)/2 (1 mark).\n" +
+      "Appending 0 or 2 to an even-count string preserves parity. Appending 1 to an odd-count string makes it even. Hence eₖ₊₁=2eₖ+(3ᵏ−eₖ)=eₖ+3ᵏ (2 marks).\n" +
+      "Substitute the inductive claim to get eₖ₊₁=(3ᵏ+1)/2+3ᵏ=(3ᵏ⁺¹+1)/2 (2 marks).\n" +
+      "Divide by all 3ⁿ equally likely strings. The probability is (3ⁿ+1)/(2·3ⁿ) (1 mark)."
+    ],
+    [
+      "Let a₀=0 and aₙ₊₁=4aₙ+6. Prove by induction that aₙ=2(4ⁿ−1). Then give a separate induction using only the recurrence to show that every aₙ is divisible by 6.",
+      "At n=0, 2(4⁰−1)=0, as required (1 mark).\n" +
+      "Assume aₖ=2(4ᵏ−1). Then aₖ₊₁=4·2(4ᵏ−1)+6=8·4ᵏ−2=2(4ᵏ⁺¹−1), completing the first induction (2 marks).\n" +
+      "For divisibility, a₀=0 is a multiple of 6 (1 mark).\n" +
+      "If aₖ=6m for an integer m, the recurrence gives aₖ₊₁=4·6m+6=6(4m+1). Thus the next term is a multiple of 6 (2 marks)."
     ]
   ]],
   [6, "Graph theory and spanning trees · Lectures 39–45", [
