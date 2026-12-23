@@ -76,11 +76,66 @@ const subjectiveVariants = [
   [["Shift a recurrence","Let a₀=2 and aₙ=2aₙ₋₁+1. Find a₁,a₂, a closed form, and the sum from a₀ to a₃.","a₁=5,a₂=11 (1). Shift by 1 so aₙ+1=2(aₙ₋₁+1) (1), hence aₙ=3·2ⁿ−1 (1). Sum the four powers of 2 to get 15 (1). Total 45−4=41 (1)."],["Recursion and geometric sums","Let a₀=1 and aₙ=3aₙ₋₁+2. Find a₁,a₂, a closed form, and the sum from a₀ to a₃.","a₁=5,a₂=17 (1). Shift by 1 so aₙ+1=3(aₙ₋₁+1) (1), hence aₙ=2·3ⁿ−1 (1). The sum of four powers of 3 is 40 (1), giving 80−4=76 (1)."]]
 ];
 
-const fullMode = new URLSearchParams(location.search).get('scope') === 'full';
+// Draw one written question from each pool, in increasing difficulty.
+const finalWritten = [
+  [3, "Direct proof and counterexamples · Lectures 25–26", [
+    ["Prove that the sum of three odd integers is odd. Give one counterexample to the statement that the sum of three integers is always odd.","Write the three odd integers as 2a+1, 2b+1 and 2c+1 for integers a,b,c (1 mark).\nTheir sum is 2(a+b+c+1)+1, so it is odd (1 mark).\nAs a counterexample to the broader claim, 2+4+6=12 is even (1 mark)."],
+    ["Prove that the product of an even integer and any integer is even. Give a counterexample to the claim that the product of any two integers is even.","Write the even factor as 2k for some integer k, and call the other factor m (1 mark).\nThen (2k)m=2(km); km is an integer, so the product is even (1 mark).\nFor the broader claim take 3·5=15, which is odd (1 mark)."],
+    ["Prove that the difference of two odd integers is even. Give a counterexample to the claim that the difference of any two integers is even.","Write the odd integers as 2a+1 and 2b+1 (1 mark).\nTheir difference is 2(a−b), an integer multiple of 2 (1 mark).\nFor the broader claim take 5−2=3, which is odd (1 mark)."]
+  ]],
+  [3, "Counting and pigeonhole · Lectures 29–34", [
+    ["A class can choose one of 4 workshops and then one of 3 time slots. How many workshop–slot pairs exist? If 13 learners each choose one pair, what repetition is guaranteed?","By the product rule there are 4·3=12 pairs (1 mark).\nUse the 12 pairs as pigeonholes and the 13 learners as pigeons (1 mark).\nAt least two learners choose the same pair because 13 exceeds 12 (1 mark)."],
+    ["A badge uses one of 5 shapes and one of 4 colors. How many distinct badges exist? What is the minimum number of badges needed to guarantee at least two identical badges? Justify the minimum.","There are 5·4=20 distinct badges (1 mark).\nWith 20 badges it is possible to choose each type once (1 mark).\nWith 21 badges, the pigeonhole principle forces a repeated type (1 mark)."],
+    ["Eight students can each choose one of 3 project topics. What is the largest number of students that the count alone guarantees have chosen the same topic? Show that your guarantee cannot be improved.","If at most two students chose each topic, there would be at most 3·2=6 students (1 mark).\nThus some topic has at least ⌈8/3⌉=3 students (1 mark).\nA distribution of 3,3,2 attains that bound, so four are not guaranteed (1 mark)."]
+  ]],
+  [3, "Division and the Euclidean algorithm · Lectures 27–28", [
+    ["Find gcd(78,30) by repeated division. Identify the last nonzero remainder and explain why it gives the gcd.","78=2·30+18 and 30=1·18+12 (1 mark).\n18=1·12+6 and 12=2·6+0 (1 mark).\nReplacing a pair by its divisor and remainder preserves common divisors, so the last nonzero remainder, 6, is the gcd (1 mark)."],
+    ["Write −41=6q+r with 0≤r<6. Then use repeated division to find gcd(41,6).","−41=6(−7)+1, so q=−7 and r=1 (1 mark).\nFor the positive inputs, 41=6·6+5 and 6=1·5+1 (1 mark).\nThen 5=5·1+0, so the last nonzero remainder and gcd is 1 (1 mark)."],
+    ["Find gcd(105,45) by repeated division. Explain why replacing 105 by the first remainder leaves the common divisors unchanged.","105=2·45+15 (1 mark).\n45=3·15+0, so gcd(105,45)=15 (1 mark).\nA common divisor of 105 and 45 divides 15=105−2·45. Conversely, a common divisor of 45 and 15 divides 105=2·45+15 (1 mark)."]
+  ]],
+  [6, "Induction proof · Lectures 23–24", [
+    ["Use mathematical induction to prove 4+8+12+⋯+4n=2n(n+1) for every integer n≥1. Identify the base case, the hypothesis and the next term.","At n=1 the left side is 4 and the right side is 2·1·2=4 (1 mark).\nAssume the identity holds at an arbitrary integer k≥1 (1 mark).\nThe next term is 4(k+1), giving 2k(k+1)+4(k+1) (2 marks).\nFactor to get 2(k+1)(k+2), the required formula at k+1 (1 mark). Induction completes the proof (1 mark)."],
+    ["Use mathematical induction to show that 8 divides 9ⁿ−1 for every integer n≥1. Show the algebra in the induction step.","At n=1, 9−1=8 (1 mark).\nAssume 9ᵏ−1=8m for an integer m and some k≥1 (1 mark).\nRewrite 9ᵏ⁺¹−1=9(9ᵏ−1)+8 (2 marks).\nThis equals 8(9m+1), a multiple of 8 (1 mark). Hence the claim follows by induction (1 mark)."],
+    ["Use mathematical induction to prove 3ⁿ≥2n+1 for every integer n≥0.","At n=0, 3⁰=1=2·0+1 (1 mark).\nAssume 3ᵏ≥2k+1 for an arbitrary integer k≥0 (1 mark).\nThen 3ᵏ⁺¹=3·3ᵏ≥6k+3 (2 marks).\nSince 6k+3≥2k+3=2(k+1)+1 for k≥0, the next case holds (1 mark). Induction completes the proof (1 mark)."]
+  ]],
+  [6, "Conditional probability and random variables · Lectures 35–38", [
+    ["A bag contains three red and two blue counters. Draw two without replacement and let X count the red counters. Find P(X=0), P(X=1), P(X=2), E[X] and P(X=2 | X≥1).","The ten unordered pairs are equally likely (1 mark).\nP(X=0)=1/10, P(X=1)=6/10 and P(X=2)=3/10, using blue pairs, mixed pairs and red pairs respectively (3 marks).\nE[X]=0·1/10+1·6/10+2·3/10=6/5 (1 mark).\nP(X=2 | X≥1)=(3/10)/(9/10)=1/3 (1 mark)."],
+    ["A bag contains two green and four yellow counters. Draw two without replacement and let X count the green counters. Find the distribution of X, E[X] and P(X=2 | X≥1).","There are C(6,2)=15 equally likely pairs (1 mark).\nP(X=0)=6/15, P(X=1)=8/15 and P(X=2)=1/15, using C(4,2), 2·4 and C(2,2) (3 marks).\nE[X]=8/15+2/15=2/3 (1 mark).\nP(X=2 | X≥1)=(1/15)/(9/15)=1/9 (1 mark)."],
+    ["Toss a fair coin three times independently. Let X count the heads. Find the distribution of X, E[X] and P(X≥2 | X≥1).","There are 8 equally likely ordered outcomes (1 mark).\nThe counts for X=0,1,2,3 are 1,3,3,1. Divide by 8 for the distribution (3 marks).\nE[X]=(0+3+6+3)/8=3/2 (1 mark).\nP(X≥2 | X≥1)=(4/8)/(7/8)=4/7 (1 mark)."]
+  ]],
+  [6, "Minimum spanning trees · Lectures 39–45", [
+    ["An undirected graph has AB=1, BC=2, AC=3, CD=4 and BD=6 as its only weighted edges. Run Kruskal’s algorithm. Give the edges in order, explain the first rejection, and find the total weight.","The weight order is AB, BC, AC, CD, BD (1 mark).\nAccept AB and BC, reject AC because it closes A–B–C–A, then accept CD (3 marks).\nThe three accepted edges reach all four vertices without a cycle (1 mark).\nTotal weight is 1+2+4=7 (1 mark)."],
+    ["A graph has weighted edges AB=2, AC=6, BC=3, BD=7, CD=4 and AD=8. Use Prim’s algorithm from A. List the cuts you consider, the edges added, and the total weight.","From {A}, the cheapest outgoing edge is AB of weight 2 (1 mark).\nFrom {A,B}, compare AC=6, AD=8, BC=3 and BD=7: select BC (2 marks).\nFrom {A,B,C}, compare AD=8, BD=7 and CD=4: select CD (2 marks).\nThe resulting spanning tree has weight 2+3+4=9 (1 mark)."],
+    ["A connected graph has weighted edges AB=1, BC=3, AC=4, BD=5, CD=6, DE=7 and CE=8. Use Kruskal’s algorithm to find a minimum spanning tree. Explain why two edges are skipped before the tree is complete.","Accept AB (1) and BC (3); AC (4) closes the cycle A–B–C–A, so skip it (2 marks).\nAccept BD (5); skip CD (6) because it closes B–C–D–B (2 marks).\nAccept DE (7), which brings in E, and stop after four accepted edges for five vertices (1 mark).\nThe total weight is 1+3+5+7=16 (1 mark)."]
+  ]]
+];
+
+// Lecture number followed by the zero-based question variants at that difficulty.
+const finalObjectiveGroups = [
+  ['Easy', [
+    [23, 0, 1, 2], [25, 0, 1, 3], [29, 0, 1, 3], [30, 0, 2, 3],
+    [34, 0, 1, 2], [35, 0, 1, 2], [39, 0, 1, 6], [44, 0, 1, 2]
+  ]],
+  ['Intermediate', [
+    [26, 2, 3, 4], [27, 1, 4, 5], [33, 3, 5, 7], [36, 0, 3, 4],
+    [37, 3, 4, 5], [38, 1, 3, 5], [41, 2, 3, 4], [42, 2, 3, 5]
+  ]],
+  ['Hardest', [
+    [24, 3, 4, 5], [28, 3, 4, 5], [31, 5, 6, 7], [32, 1, 2, 3],
+    [40, 3, 4, 5], [43, 3, 4, 5], [45, 3, 4, 5]
+  ]]
+];
+const finalWrittenGroups = ['Easy', 'Intermediate', 'Hardest'];
+
+const scope = new URLSearchParams(location.search).get('scope');
+const fullMode = scope === 'full';
+const finalMode = scope === 'final';
+const lateTerm = fullMode || finalMode;
 const fullLectures = globalThis.mth202FullLectures;
-const objectiveLimit = fullMode ? 23 : 22;
+const finalWrittenMarks = finalWritten.reduce((total, [marks]) => total + marks, 0);
+const objectiveLimit = lateTerm ? 23 : 22;
 const attemptsPerCategory = 2;
-const testDuration = (fullMode ? 90 : 60) * 60 * 1000;
+const testDuration = (lateTerm ? 90 : 60) * 60 * 1000;
 const form = document.querySelector('#logic-test');
 const intro = document.querySelector('#midterm-intro');
 const start = document.querySelector('#midterm-start');
@@ -103,43 +158,68 @@ function add(parent, tag, value, className) {
 let objective;
 let subjective;
 let lastVersions = [];
-let fullCycleVersions = [];
-const versionStorageKey = fullMode ? 'mth202-full-term-last-versions' : 'mth202-midterm-last-versions';
+let cycleVersions = [];
+const versionStorageKey = finalMode ? 'mth202-final-mock-versions'
+  : fullMode ? 'mth202-full-term-last-versions' : 'mth202-midterm-last-versions';
 
 try {
   const saved = JSON.parse(localStorage.getItem(versionStorageKey));
   if (Array.isArray(saved)) {
     lastVersions = saved;
-  } else if (fullMode && Array.isArray(saved?.last) && Array.isArray(saved?.cycle)) {
+  } else if (lateTerm && Array.isArray(saved?.last) && Array.isArray(saved?.cycle)) {
     lastVersions = saved.last;
-    fullCycleVersions = saved.cycle;
+    cycleVersions = saved.cycle;
   }
 } catch {
   // Private browsing or blocked storage can leave selection in memory only.
 }
 
+function getObjectivePools() {
+  if (finalMode) {
+    return finalObjectiveGroups.flatMap(([difficulty, lectures]) => lectures.map(([lecture, ...indices]) => {
+      const [topic, ...variants] = fullLectures[lecture - 23];
+      return indices.map(index => [topic, ...variants[index], lecture, difficulty]);
+    }));
+  }
+  if (fullMode) {
+    return fullLectures.map(([topic, ...variants]) => variants.map(version => [topic, ...version]));
+  }
+  return objectiveBase.map((question, index) => [
+    question,
+    ...objectiveVariants[index].concat(
+      globalThis.mth202Relations?.objective[index] ?? [],
+      globalThis.mth202Sets?.objective[index] ?? [],
+      globalThis.mth202Sequences?.objective[index] ?? [],
+      globalThis.mth202LogicExtras?.objective[index] ?? []
+    ).map(version => [question[0], ...version])
+  ]);
+}
+
 function chooseQuestions() {
-  const objectivePools = fullMode
-    ? fullLectures.map(([topic, ...variants]) => variants.map(version => [topic, ...version]))
-    : objectiveBase.map((question, index) => [
-      question,
-      ...objectiveVariants[index].concat(
-        globalThis.mth202Relations?.objective[index] ?? [],
-        globalThis.mth202Sets?.objective[index] ?? [],
-        globalThis.mth202Sequences?.objective[index] ?? [],
-        globalThis.mth202LogicExtras?.objective[index] ?? []
-      ).map(version => [question[0], ...version])
-    ]);
+  const objectivePools = getObjectivePools();
   const pools = [...objectivePools];
-  if (!fullMode) pools.push(...subjectiveBase.map((question, index) => [question, ...subjectiveVariants[index].concat(globalThis.mth202Relations?.subjective[index] ?? [], globalThis.mth202Sets?.subjective[index] ?? [], globalThis.mth202Sequences?.subjective[index] ?? [], globalThis.mth202LogicExtras?.subjective[index] ?? []).map(version => [question[0], ...version])]));
+  if (finalMode) {
+    pools.push(...finalWritten.map(([marks, topic, variants]) =>
+      variants.map(([prompt, solution]) => [marks, topic, prompt, solution])));
+  } else if (!fullMode) {
+    pools.push(...subjectiveBase.map((question, index) => [
+      question,
+      ...subjectiveVariants[index].concat(
+        globalThis.mth202Relations?.subjective[index] ?? [],
+        globalThis.mth202Sets?.subjective[index] ?? [],
+        globalThis.mth202Sequences?.subjective[index] ?? [],
+        globalThis.mth202LogicExtras?.subjective[index] ?? []
+      ).map(version => [question[0], ...version])
+    ]));
+  }
   const versions = pools.map((pool, index) => {
     const allVersions = pool.map((_, version) => version);
-    if (!fullMode) {
+    if (!lateTerm) {
       const alternatives = allVersions.filter(version => version !== lastVersions[index]);
       return alternatives[Math.floor(Math.random() * alternatives.length)];
     }
 
-    let seen = Array.isArray(fullCycleVersions[index]) ? fullCycleVersions[index] : [];
+    let seen = Array.isArray(cycleVersions[index]) ? cycleVersions[index] : [];
     let remaining = allVersions.filter(version => !seen.includes(version));
     if (remaining.length === 0) {
       seen = [];
@@ -148,12 +228,12 @@ function chooseQuestions() {
     const alternatives = remaining.filter(version => version !== lastVersions[index]);
     const choices = alternatives.length ? alternatives : remaining;
     const selected = choices[Math.floor(Math.random() * choices.length)];
-    fullCycleVersions[index] = [...seen, selected];
+    cycleVersions[index] = [...seen, selected];
     return selected;
   });
   lastVersions = versions;
   try {
-    const saved = fullMode ? { last: versions, cycle: fullCycleVersions } : versions;
+    const saved = lateTerm ? { last: versions, cycle: cycleVersions } : versions;
     localStorage.setItem(versionStorageKey, JSON.stringify(saved));
   } catch {
     // The next attempt in this tab still uses the in-memory selection.
@@ -163,14 +243,40 @@ function chooseQuestions() {
   subjective = selected.slice(objectivePools.length);
 }
 
+function objectiveTitle(topic, index, lecture) {
+  if (finalMode) return (index + 1) + '. ' + topic + ' · Lecture ' + lecture;
+  return fullMode ? 'Lecture ' + (index + 23) + '. ' + topic : (index + 1) + '. ' + topic;
+}
+
+function addFinalWrittenQuestions() {
+  subjective.forEach(([marks, topic, prompt], index) => {
+    if (index % 2 === 0) add(subjectiveList, 'h3', finalWrittenGroups[index / 2]);
+    const card = add(subjectiveList, 'article', undefined, 'panel question');
+    const heading = add(card, 'h4', (index + 1) + '. ' + topic + ' · ' + marks + ' marks');
+    const promptElement = add(card, 'p', prompt);
+    const field = add(card, 'textarea');
+    field.name = 'final-written-' + index;
+    field.rows = 5;
+    field.maxLength = 4000;
+    heading.id = field.name + '-heading';
+    promptElement.id = field.name + '-prompt';
+    field.setAttribute('aria-labelledby', heading.id);
+    field.setAttribute('aria-describedby', promptElement.id);
+  });
+}
+
 function renderQuestions() {
   objectiveList.replaceChildren();
   subjectiveList.replaceChildren();
-  objective.forEach(([topic, prompt, options], index) => {
-    const number = index + (fullMode ? 23 : 1);
+  let currentDifficulty;
+  objective.forEach(([topic, prompt, options, , , lecture, difficulty], index) => {
+    if (finalMode && difficulty !== currentDifficulty) {
+      add(objectiveList, 'h3', difficulty);
+      currentDifficulty = difficulty;
+    }
     const card = add(objectiveList, 'article', undefined, 'panel question');
-    const heading = add(card, 'h3', (fullMode ? 'Lecture ' : '') + number + '. ' + topic);
-    heading.id = 'objective-' + number;
+    const heading = add(card, finalMode ? 'h4' : 'h3', objectiveTitle(topic, index, lecture));
+    heading.id = 'objective-' + (index + (fullMode ? 23 : 1));
     add(card, 'p', prompt);
     const choices = add(card, 'div', undefined, 'options');
     choices.setAttribute('role', 'radiogroup');
@@ -185,6 +291,12 @@ function renderQuestions() {
     });
   });
 
+  if (finalMode) {
+    addFinalWrittenQuestions();
+    return;
+  }
+  if (fullMode) return;
+
   for (const marks of [3, 5]) {
     const category = add(subjectiveList, 'section', undefined, 'questions');
     add(category, 'h3', marks + ' marks per question');
@@ -194,7 +306,7 @@ function renderQuestions() {
       const [, topic, prompt] = question;
       const card = add(category, 'article', undefined, 'panel question');
       const name = 'written-' + marks + '-' + index;
-      const heading = add(card, 'h4', (fullMode ? 'Lecture ' : '') + (index + (fullMode ? 23 : 1)) + '. ' + topic);
+      const heading = add(card, 'h4', (index + 1) + '. ' + topic);
       heading.id = name;
       add(card, 'p', prompt);
       const label = add(card, 'label');
@@ -236,13 +348,13 @@ function finish(expired) {
   solutions.replaceChildren();
   const objectiveReview = add(solutions, 'section', undefined, 'review-chapter');
   add(objectiveReview, 'h3', fullMode ? 'Worked answers by lecture' : 'Section A · Objective review');
-  objective.forEach(([topic, prompt, options, key, explanation], index) => {
+  objective.forEach(([topic, prompt, options, key, explanation, lecture], index) => {
     const response = responses.get('objective-' + index);
     const answered = response !== null;
     const isCorrect = answered && Number(response) === key;
     if (isCorrect) correct++;
     const card = add(objectiveReview, 'article', undefined, 'panel question written-review');
-    add(card, 'h4', (fullMode ? 'Lecture ' : '') + (index + (fullMode ? 23 : 1)) + '. ' + topic);
+    add(card, 'h4', objectiveTitle(topic, index, lecture));
     add(card, 'p', prompt);
     const state = isCorrect ? 'correct' : answered ? 'wrong' : 'incomplete';
     add(card, 'span', isCorrect ? 'Correct' : answered ? 'Incorrect' : 'Unanswered', 'badge ' + state);
@@ -250,15 +362,22 @@ function finish(expired) {
     add(card, 'p', 'Correct answer: ' + options[key]);
     add(card, 'p', explanation);
   });
-  const writtenReview = add(solutions, 'section', undefined, 'review-chapter');
-  if (subjective.length) add(writtenReview, 'h3', 'Section B · Subjective review');
-  for (const marks of [3, 5]) {
-    subjective.filter(question => question[0] === marks).forEach(([, topic, prompt, solution], index) => {
-      const response = responses.get('written-' + marks + '-' + index);
+  if (subjective.length) {
+    const writtenReview = add(solutions, 'section', undefined, 'review-chapter');
+    add(writtenReview, 'h3', finalMode ? 'Section B · Written review' : 'Section B · Subjective review');
+    const marksSeen = new Map();
+    subjective.forEach(([marks, topic, prompt, solution], index) => {
+      const withinCategory = marksSeen.get(marks) ?? 0;
+      marksSeen.set(marks, withinCategory + 1);
+      const name = finalMode ? 'final-written-' + index : 'written-' + marks + '-' + withinCategory;
+      const response = responses.get(name);
       const card = add(writtenReview, 'article', undefined, 'panel question written-review');
       add(card, 'h4', topic + ' · ' + marks + ' marks');
       add(card, 'p', prompt);
-      add(card, 'p', response?.trim() || (response === null ? 'Not selected.' : 'Selected but left unanswered.'), 'written-text response-text');
+      if (finalMode) add(card, 'h5', 'Your answer');
+      const blank = finalMode ? 'Unanswered.' : response === null ? 'Not selected.' : 'Selected but left unanswered.';
+      add(card, 'p', response?.trim() || blank, 'written-text response-text');
+      if (finalMode) add(card, 'h5', 'Worked solution and marking guide');
       add(card, 'p', solution, 'written-text');
     });
   }
@@ -269,17 +388,21 @@ function finish(expired) {
   document.querySelector('#logic-review-title').focus();
 }
 
-if (fullMode) {
+const modeLink = document.querySelector('#mth-mode-link');
+const extraModeLink = add(modeLink.parentElement, 'a', finalMode ? 'Full-term practice' : 'Final-term mock', 'secondary');
+extraModeLink.href = finalMode ? '?scope=full' : '?scope=final';
+
+if (lateTerm) {
   const labels = {
     'mth-kicker': 'UNDERGRADUATE PRACTICE',
-    'mth-title': 'MTH202 Full-Term Practice',
+    'mth-title': finalMode ? 'MTH202 Final-Term Mock Exam' : 'MTH202 Full-Term Practice',
     'mth-scope': '23–45',
-    'mth-marks': '23',
+    'mth-marks': String(finalMode ? objectiveLimit + finalWrittenMarks : objectiveLimit),
     'mth-minutes': '90',
-    'objective-title': 'One question per lecture',
+    'objective-title': finalMode ? 'Section A · Multiple choice' : 'One question per lecture',
     'objective-marks': '23 marks',
     'mth-source': 'Virtual University of Pakistan MTH202 handouts, Lectures 23–45.',
-    'midterm-start': 'Start the 90-minute practice',
+    'midterm-start': finalMode ? 'Start the 90-minute mock' : 'Start the 90-minute practice',
     'mth-mode-link': 'Fall 2026 sample midterm'
   };
   document.title = labels['mth-title'];
@@ -287,8 +410,19 @@ if (fullMode) {
   document.querySelectorAll('[data-midterm]').forEach(element => { element.hidden = true; });
   const fullIntro = document.querySelector('#full-intro');
   fullIntro.hidden = false;
-  fullIntro.textContent += ' Retakes rotate through each lecture’s question bank.';
-  document.querySelector('#mth-mode-link').href = location.pathname;
+  if (finalMode) {
+    fullIntro.textContent = 'Answer 23 multiple-choice questions and six written questions. Each section progresses from easy to hardest. The timer starts when you begin, and time expiry submits your answers.';
+    const writtenHeading = form.querySelector('[data-midterm]');
+    writtenHeading.querySelector('h2').textContent = 'Section B · Written questions';
+    writtenHeading.querySelector('strong').textContent = finalWrittenMarks + ' marks';
+    writtenHeading.hidden = false;
+    const writtenScoreNote = review.querySelector('[data-midterm]');
+    writtenScoreNote.textContent = 'The score above covers Section A. Use the worked solutions to self-mark Section B out of ' + finalWrittenMarks + '.';
+    writtenScoreNote.hidden = false;
+  } else {
+    fullIntro.textContent += ' Retakes rotate through each lecture’s question bank.';
+  }
+  modeLink.href = location.pathname;
   if (fullLectures?.length !== 23) {
     start.disabled = true;
     fullIntro.textContent = 'The full-term question bank is unavailable. The sample midterm is still available.';
