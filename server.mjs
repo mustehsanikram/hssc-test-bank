@@ -34,7 +34,8 @@ const physicsPapers = process.env.PHYSICS_PAPERS_GZIP
 const physicsMock = process.env.PHYSICS_MOCK_PAPER_GZIP
   ? JSON.parse(readPaperArchive(Buffer.from(process.env.PHYSICS_MOCK_PAPER_GZIP, 'base64')).toString('utf8'))
   : readRecord(join(data, 'physics-full-mock.json'));
-const papers = [collegePaper, englishPaper, computerSciencePaper, pythonOrderPaper, pythonConditionalsPaper, ...physicsPapers, physicsMock].filter(Boolean);
+const sendUpPapers = JSON.parse(readFileSync(join(root, 'send-up-papers.json'), 'utf8'));
+const papers = [collegePaper, englishPaper, computerSciencePaper, pythonOrderPaper, pythonConditionalsPaper, ...physicsPapers, physicsMock, ...sendUpPapers].filter(Boolean);
 const questions = exam.flatMap(chapter => chapter.questions);
 const totalMarks = questions.flatMap(question => question.fields).reduce((sum, field) => sum + field.marks, 0);
 const durationMinutes = 90;
@@ -331,14 +332,17 @@ function equivalent(given, expected) {
 
 function writtenReport(attempt, examiner) {
   const hasAnyResponse = writtenQuestions(attempt).some(question => hasResponse(attempt, question.id));
-  const reveal = examiner || attempt.markedAt || !hasAnyResponse;
+  const reveal = examiner || attempt.assessment.reviewOnSubmit || attempt.markedAt || !hasAnyResponse;
   const chapters = attempt.paper.map(chapter => ({ title: chapter.title, questions: chapter.questions.map(question => {
-    const { id, label, prompt, marks, guide, ur, difficulty, kind, mistakes, missing } = question;
-    const grading = attempt.grades?.[id];
+    const { id, label, prompt, marks, guide, ur, difficulty, kind, mistakes, missing, correctOption } = question;
     const responded = hasResponse(attempt, id);
+    const autoMarked = typeof correctOption === 'string';
+    const grading = autoMarked && responded
+      ? { points: attempt.answers[id] === correctOption ? marks : 0 }
+      : attempt.grades?.[id];
     const status = !responded ? 'incomplete' : !grading ? 'pending' : grading.points === marks ? 'correct' : (grading.outcome ?? 'wrong');
     return { id, label, prompt, marks, difficulty, kind, status, given: attempt.answers[id] ?? '', photo: Boolean(attempt.photos?.[id]),
-      earned: grading?.points ?? (responded ? null : 0), feedback: grading?.feedback,
+      earned: grading?.points ?? (responded ? null : 0), feedback: grading?.feedback, autoMarked,
       guide: reveal ? guide : undefined, ur: reveal ? ur : undefined,
       studyTip: reveal ? (status === 'wrong' ? mistakes : status === 'incomplete' ? missing : undefined) : undefined };
   }) }));
@@ -524,7 +528,7 @@ async function markWritten(request, response) {
   if (!store || typeof input?.attemptId !== 'string') return json(response, {}, 404);
   const { records, archived, attempt } = findAttempt(store, input.attemptId);
   if (!attempt?.submittedAt || !isWritten(attempt)) return json(response, {}, 404);
-  const answered = writtenQuestions(attempt).filter(question => hasResponse(attempt, question.id));
+  const answered = writtenQuestions(attempt).filter(question => question.correctOption === undefined && hasResponse(attempt, question.id));
   const grades = {};
   for (const question of answered) {
     const { points, feedback, outcome = 'wrong' } = input.grades?.[question.id] ?? {};
@@ -572,8 +576,8 @@ const server = createServer(async (request, response) => {
         mobileSignInCountry: auth?.phoneStudent ? auth.country : undefined,
         registration: studentAccounts.publicOptions,
         ...(role === 'student' && {
-          assessments: papers.map(({ id, title, date, durationMinutes, totalMarks, chapters, grading, subject }) => ({
-            id, title, date, durationMinutes, totalMarks, grading,
+          assessments: papers.map(({ id, title, date, durationMinutes, totalMarks, chapters, grading, subject, pacing }) => ({
+            id, title, date, durationMinutes, totalMarks, grading, pacing,
             subject: subject ?? (grading === 'examiner' ? 'english' : 'mathematics'),
             questionCount: chapters.reduce((count, chapter) => count + chapter.questions.length, 0)
           })),
