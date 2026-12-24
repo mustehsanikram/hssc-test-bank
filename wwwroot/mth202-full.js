@@ -1734,6 +1734,30 @@ globalThis.mth202FinalWritten = [
       "For n=1, S₁=3=3·1² (1 mark).\n" +
       "If Sₖ=3k², add the next term 6(k+1)−3=6k+3. Then Sₖ₊₁=3k²+6k+3=3(k+1)² (1 mark).\n" +
       "Induction gives Sₙ=3n² for all n≥1, so every Sₙ is divisible by 3 (1 mark)."
+    ],
+    [
+      "Give a direct proof that if integers a and b are both divisible by 4, then a+b is divisible by 4.",
+      "Write a=4r and b=4s for integers r and s (1 mark).\n" +
+      "Then a+b=4r+4s=4(r+s) (1 mark).\n" +
+      "Since r+s is an integer, a+b is a multiple of 4 (1 mark)."
+    ],
+    [
+      "Use contradiction to show that two consecutive integers cannot both be even.",
+      "Suppose n and n+1 are both even. Then n=2r and n+1=2s for integers r and s (1 mark).\n" +
+      "Subtract the equations to get 1=2(s−r) (1 mark).\n" +
+      "The right side is even but 1 is odd. The contradiction rules out two consecutive even integers (1 mark)."
+    ],
+    [
+      "Prove by contraposition that if n² is odd, then the integer n is odd. State the contrapositive before proving it.",
+      "The contrapositive is: if n is even, then n² is even (1 mark).\n" +
+      "Write n=2k for an integer k. Then n²=4k²=2(2k²), which is even (1 mark).\n" +
+      "An implication and its contrapositive are logically equivalent, so the original claim follows (1 mark)."
+    ],
+    [
+      "Disprove the claim that n²+n+3 is prime for every positive integer n. Show that your example meets the hypothesis and fails the conclusion.",
+      "Choose n=2, which is a positive integer (1 mark).\n" +
+      "Then n²+n+3=2²+2+3=9 (1 mark).\n" +
+      "Since 9=3·3, the result is composite. This one admissible value disproves the universal claim (1 mark)."
     ]
   ]],
   [3, "Counting, sample spaces, probability and graphs · Lectures 29–45", [
@@ -1932,7 +1956,7 @@ globalThis.mth202FinalWritten = [
       "Choosing all of 1 through 10 gives ten integers whose distinct pairs sum to at most 19. So 11 is the minimum (1 mark)."
     ]
   ]],
-  [6, "Induction proof · Lectures 23–24", [
+  [6, "Induction and other proof methods · Lectures 23–26", [
     ["Use mathematical induction to prove 4+8+12+⋯+4n=2n(n+1) for every integer n≥1. Identify the base case, the hypothesis and the next term.","At n=1 the left side is 4 and the right side is 2·1·2=4 (1 mark).\nAssume the identity holds at an arbitrary integer k≥1 (1 mark).\nThe next term is 4(k+1), giving 2k(k+1)+4(k+1) (2 marks).\nFactor to get 2(k+1)(k+2), the required formula at k+1 (1 mark). Induction completes the proof (1 mark)."],
     ["Use mathematical induction to show that 8 divides 9ⁿ−1 for every integer n≥1. Show the algebra in the induction step.","At n=1, 9−1=8 (1 mark).\nAssume 9ᵏ−1=8m for an integer m and some k≥1 (1 mark).\nRewrite 9ᵏ⁺¹−1=9(9ᵏ−1)+8 (2 marks).\nThis equals 8(9m+1), a multiple of 8 (1 mark). Hence the claim follows by induction (1 mark)."],
     ["Use mathematical induction to prove 3ⁿ≥2n+1 for every integer n≥0.","At n=0, 3⁰=1=2·0+1 (1 mark).\nAssume 3ᵏ≥2k+1 for an arbitrary integer k≥0 (1 mark).\nThen 3ᵏ⁺¹=3·3ᵏ≥6k+3 (2 marks).\nSince 6k+3≥2k+3=2(k+1)+1 for k≥0, the next case holds (1 mark). Induction completes the proof (1 mark)."],
@@ -1995,9 +2019,39 @@ globalThis.mth202FinalWritten = [
       "Assume bₖ=2k+1 and bₖ₊₁=2k+3 (1 mark).\n" +
       "Then bₖ₊₂=2(2k+3)−(2k+1)=2k+5=2(k+2)+1 (2 marks).\n" +
       "Both previous terms are needed to obtain the next one. The two checked bases start the overlapping pairs used in the induction (1 mark)."
+    ],
+    [
+      "Use a direct proof to show that any two rational numbers x<y have a rational number strictly between them. Exhibit one number and prove both strict inequalities.",
+      "Set m=(x+y)/2 (1 mark).\n" +
+      "Writing x=a/b and y=c/d gives m=(ad+bc)/(2bd), with integer numerator and nonzero integer denominator (2 marks).\n" +
+      "Since m−x=(y−x)/2>0, we have x<m (1 mark).\n" +
+      "Since y−m=(y−x)/2>0, we also have m<y (1 mark).\n" +
+      "Thus m is rational and lies strictly between x and y (1 mark)."
+    ],
+    [
+      "Prove by contradiction that √3 is irrational. Justify the step from divisibility of a square by 3 to divisibility of its base by 3.",
+      "Suppose √3=a/b with integers a,b, b>0, and no common factor greater than 1 (1 mark).\n" +
+      "Squaring gives a²=3b² (1 mark).\n" +
+      "A number with remainder 1 or 2 modulo 3 has square remainder 1. So 3 dividing a² forces 3 to divide a (2 marks).\n" +
+      "Write a=3k. Then 9k²=3b² and b²=3k². The same remainder argument gives 3 dividing b (1 mark).\n" +
+      "Both numerator and denominator are divisible by 3, contradicting the choice of a reduced fraction (1 mark)."
+    ],
+    [
+      "Prove by contraposition that if 4 divides n² for an integer n, then n is even. Then decide whether the converse is true and justify your answer.",
+      "The contrapositive is: if n is odd, then 4 does not divide n² (1 mark).\n" +
+      "Write n=2k+1 for an integer k (1 mark).\n" +
+      "Then n²=4k²+4k+1=4(k²+k)+1, leaving remainder 1 upon division by 4 (2 marks).\n" +
+      "This proves the contrapositive and hence the original implication (1 mark).\n" +
+      "The converse is true: for even n=2k, n²=4k² is divisible by 4 (1 mark)."
+    ],
+    [
+      "The claim “if a divides bc, then a divides b or a divides c” is asserted for integers a≥2 and positive integers b,c. Find a counterexample with the smallest possible a. Prove that no smaller a works.",
+      "Take a=4 and b=c=2. The product is 4, so 4 divides bc, but 4 divides neither factor (2 marks).\n" +
+      "For a=2, if neither factor is divisible by 2, both are odd and their product is odd. Thus a=2 cannot give a counterexample (2 marks).\n" +
+      "For a=3, nonzero remainders modulo 3 are 1 and 2. Their pairwise products have remainder 1 or 2, so the product is not divisible by 3 when neither factor is (2 marks)."
     ]
   ]],
-  [6, "Induction, counting and probability · Lectures 23–24 and 29–38", [
+  [6, "Proof methods, counting and probability · Lectures 23–26 and 29–38", [
     ["A bag contains three red and two blue counters. Draw two without replacement and let X count the red counters. Find P(X=0), P(X=1), P(X=2), E[X] and P(X=2 | X≥1).","The ten unordered pairs are equally likely (1 mark).\nP(X=0)=1/10, P(X=1)=6/10 and P(X=2)=3/10, using blue pairs, mixed pairs and red pairs respectively (3 marks).\nE[X]=0·1/10+1·6/10+2·3/10=6/5 (1 mark).\nP(X=2 | X≥1)=(3/10)/(9/10)=1/3 (1 mark)."],
     ["A bag contains two green and four yellow counters. Draw two without replacement and let X count the green counters. Find the distribution of X, E[X] and P(X=2 | X≥1).","There are C(6,2)=15 equally likely pairs (1 mark).\nP(X=0)=6/15, P(X=1)=8/15 and P(X=2)=1/15, using C(4,2), 2·4 and C(2,2) (3 marks).\nE[X]=8/15+2/15=2/3 (1 mark).\nP(X=2 | X≥1)=(1/15)/(9/15)=1/9 (1 mark)."],
     ["Toss a fair coin three times independently. Let X count the heads. Find the distribution of X, E[X] and P(X≥2 | X≥1).","There are 8 equally likely ordered outcomes (1 mark).\nThe counts for X=0,1,2,3 are 1,3,3,1. Divide by 8 for the distribution (3 marks).\nE[X]=(0+3+6+3)/8=3/2 (1 mark).\nP(X≥2 | X≥1)=(4/8)/(7/8)=4/7 (1 mark)."],
@@ -2210,6 +2264,65 @@ globalThis.mth202FinalWritten = [
       "Assume aₖ=2(4ᵏ−1). Then aₖ₊₁=4·2(4ᵏ−1)+6=8·4ᵏ−2=2(4ᵏ⁺¹−1), completing the first induction (2 marks).\n" +
       "For divisibility, a₀=0 is a multiple of 6 (1 mark).\n" +
       "If aₖ=6m for an integer m, the recurrence gives aₖ₊₁=4·6m+6=6(4m+1). Thus the next term is a multiple of 6 (2 marks)."
+    ],
+    [
+      "Use a direct proof that √(ab)≤(a+b)/2 for nonnegative real numbers a,b. Then apply it to show (abcd)^(1/4)≤(a+b+c+d)/4 for nonnegative a,b,c,d.",
+      "Expanding (√a−√b)²≥0 gives a+b≥2√(ab) (2 marks).\n" +
+      "Apply the two-number bound to a,b and to c,d to obtain √(ab)≤(a+b)/2 and √(cd)≤(c+d)/2 (2 marks).\n" +
+      "Apply it once more to the nonnegative numbers √(ab) and √(cd). It gives (abcd)^(1/4)≤[√(ab)+√(cd)]/2 (1 mark).\n" +
+      "The two previous bounds give [√(ab)+√(cd)]/2≤(a+b+c+d)/4, completing the proof (1 mark)."
+    ],
+    [
+      "Prove directly that if 6 divides a−b for integers a,b, then 18 divides a³−b³. Give a counterexample to the stronger conclusion that 36 always divides a³−b³.",
+      "Write a=b+6k for an integer k (1 mark).\n" +
+      "Expand (b+6k)³−b³ to get 18kb²+108k²b+216k³ (2 marks).\n" +
+      "This is 18(kb²+6k²b+12k³), a multiple of 18 (1 mark).\n" +
+      "Take a=7 and b=1, so a−b=6 satisfies the hypothesis (1 mark).\n" +
+      "Their cube difference is 342=18·19. Since 19 is odd, 342 is not divisible by 36 (1 mark)."
+    ],
+    [
+      "Let r be rational and x irrational. Use contradiction to prove that r+x is irrational and that rx is irrational when r≠0. Give a counterexample to the product claim when r=0.",
+      "Suppose r+x is rational (1 mark).\n" +
+      "Then x=(r+x)−r is the difference of two rational numbers, so x would be rational. This contradicts the hypothesis (2 marks).\n" +
+      "For the product, suppose rx is rational and r≠0. Then x=(rx)/r is a quotient of rational numbers with nonzero divisor, again contradicting irrationality (2 marks).\n" +
+      "For r=0 and x=√2, the product is 0, which is rational (1 mark)."
+    ],
+    [
+      "Prove by contradiction that for every positive integer n, neither n(n+1) nor n(n+2) is a perfect square. Use two consecutive integer squares to bound both products.",
+      "For n≥1, n²<n(n+1)<n(n+2), since the increases are n>0 (2 marks).\n" +
+      "Also n(n+2)=n²+2n=(n+1)²−1, so both products are strictly between n² and (n+1)² (2 marks).\n" +
+      "Suppose either equals m² for a nonnegative integer m. Strict increase of squares on nonnegative integers would force n<m<n+1 (1 mark).\n" +
+      "There is no integer strictly between consecutive integers, giving the required contradiction for both products (1 mark)."
+    ],
+    [
+      "Use contraposition to prove that if 3 divides a²+b² for integers a,b, then 3 divides both a and b. Treat the two possible cases in which the desired conclusion fails.",
+      "The contrapositive states that if at least one of a,b is not divisible by 3, then 3 does not divide a²+b² (1 mark).\n" +
+      "An integer divisible by 3 has square remainder 0. For either nonzero remainder 1 or 2, the square has remainder 1 (2 marks).\n" +
+      "If exactly one integer is not divisible by 3, the sum of squares has remainder 1 (1 mark).\n" +
+      "If neither is divisible by 3, the sum has remainder 2 (1 mark).\n" +
+      "Neither remainder is zero, proving the contrapositive and hence the original claim (1 mark)."
+    ],
+    [
+      "Use contraposition to prove that if a²−b² is odd for integers a,b, then both a+b and a−b are odd. Prove the converse as well.",
+      "The negation of the conclusion is that at least one of a+b and a−b is even (2 marks).\n" +
+      "Factor a²−b²=(a+b)(a−b) (1 mark).\n" +
+      "An even factor makes the product even, so a²−b² is not odd. This proves the contrapositive (1 mark).\n" +
+      "For the converse, write the two odd factors as 2r+1 and 2s+1 (1 mark).\n" +
+      "Their product is 2(2rs+r+s)+1, so a²−b² is odd (1 mark)."
+    ],
+    [
+      "Disprove “for all real x,y, x²≤y² implies x≤y” with a counterexample where both numbers are negative. Replace the conclusion with a true statement involving absolute values and prove it.",
+      "Take x=−2 and y=−3. Their squares are 4 and 9, so x²≤y², but −2>−3 (2 marks).\n" +
+      "A correct conclusion is |x|≤|y| (1 mark).\n" +
+      "If |x|>|y|, then |x|−|y|>0 and |x|+|y|>0 (1 mark).\n" +
+      "Their product is x²−y²>0, contradicting x²≤y². Hence |x|≤|y| follows (2 marks)."
+    ],
+    [
+      "Disprove the claim “n²+n+41 is prime for every positive integer n” by choosing n so that the expression is visibly a multiple of 41 greater than 41. Then give an infinite family of counterexamples and prove it works.",
+      "Choose n=41, a positive integer. Then 41²+41+41=41·43, so the expression is composite (2 marks).\n" +
+      "More generally choose n=41k for any positive integer k (1 mark).\n" +
+      "Substitution gives (41k)²+41k+41=41(41k²+k+1) (2 marks).\n" +
+      "Both factors exceed 1 for every k≥1, and distinct k give distinct n. This produces infinitely many counterexamples (1 mark)."
     ]
   ]],
   [6, "Graph theory and spanning trees · Lectures 39–45", [
