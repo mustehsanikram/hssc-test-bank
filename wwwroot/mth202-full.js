@@ -1760,7 +1760,7 @@ globalThis.mth202FinalWritten = [
       "Since 9=3·3, the result is composite. This one admissible value disproves the universal claim (1 mark)."
     ]
   ]],
-  [3, "Counting, sample spaces, probability and graphs · Lectures 29–45", [
+  [3, "Algorithms, counting, probability and graphs · Lectures 27–45", [
     ["A class can choose one of 4 workshops and then one of 3 time slots. How many workshop–slot pairs exist? If 13 learners each choose one pair, what repetition is guaranteed?","By the product rule there are 4·3=12 pairs (1 mark).\nUse the 12 pairs as pigeonholes and the 13 learners as pigeons (1 mark).\nAt least two learners choose the same pair because 13 exceeds 12 (1 mark)."],
     ["A badge uses one of 5 shapes and one of 4 colors. How many distinct badges exist? What is the minimum number of badges needed to guarantee at least two identical badges? Justify the minimum.","There are 5·4=20 distinct badges (1 mark).\nWith 20 badges it is possible to choose each type once (1 mark).\nWith 21 badges, the pigeonhole principle forces a repeated type (1 mark)."],
     ["Eight students can each choose one of 3 project topics. What is the largest number of students that the count alone guarantees have chosen the same topic? Show that your guarantee cannot be improved.","If at most two students chose each topic, there would be at most 3·2=6 students (1 mark).\nThus some topic has at least ⌈8/3⌉=3 students (1 mark).\nA distribution of 3,3,2 attains that bound, so four are not guaranteed (1 mark)."],
@@ -1859,6 +1859,30 @@ globalThis.mth202FinalWritten = [
       "With at most two students per month, 12 months could hold at most 24 students (1 mark).\n" +
       "So at least one birth month has three or more students (1 mark).\n" +
       "A distribution of three students in one month and two in each of the other eleven has 25 students and no month with four, so the guarantee is exactly three (1 mark)."
+    ],
+    [
+      "Start with i=0 and total=0. Repeat three times: increase i by 1, then add 4 to total. List the state after each iteration and state a loop invariant relating total to i.",
+      "The states (i,total) after the iterations are (1,4), (2,8), and (3,12) (1 mark).\n" +
+      "At the start and after every iteration, total=4i (1 mark).\n" +
+      "It holds initially because 0=4·0. Increasing i by 1 and total by 4 preserves the equality (1 mark)."
+    ],
+    [
+      "Use the division algorithm to write 58=9q+r with 0≤r<9. Find q and r and explain why increasing q by one would fail.",
+      "The largest multiple of 9 at most 58 is 9·6=54, so q=6 (1 mark).\n" +
+      "The remainder is 58−54=4, and 0≤4<9 (1 mark).\n" +
+      "Using q=7 gives 58−63=−5, which is outside the required range (1 mark)."
+    ],
+    [
+      "Use the Euclidean algorithm to find gcd(52,20). Show every division and identify which remainder gives the answer.",
+      "52=2·20+12 (1 mark).\n" +
+      "20=1·12+8 and 12=1·8+4 (1 mark).\n" +
+      "The final division is 8=2·4+0. The last nonzero remainder is 4, so gcd(52,20)=4 (1 mark)."
+    ],
+    [
+      "Start with x=14 and q=0. While x≥4, replace x by x−4 and q by q+1. Give the final pair (q,x) and explain what stays constant.",
+      "The successive x values after subtraction are 10, 6, and 2. The loop stops at (q,x)=(3,2) (1 mark).\n" +
+      "The value 4q+x stays equal to 14. Each step adds 4 to 4q and subtracts 4 from x (1 mark).\n" +
+      "At termination 0≤x<4, so 14=4·3+2 is the quotient–remainder form (1 mark)."
     ]
   ]],
   [3, "Algorithms, counting, probability and graphs · Lectures 27–45", [
@@ -1954,6 +1978,30 @@ globalThis.mth202FinalWritten = [
       "Partition the integers into ten disjoint pairs (1,20),(2,19),…, (10,11), each with sum 21 (1 mark).\n" +
       "With 11 choices and ten pairs, the pigeonhole principle forces two choices into the same pair (1 mark).\n" +
       "Choosing all of 1 through 10 gives ten integers whose distinct pairs sum to at most 19. So 11 is the minimum (1 mark)."
+    ],
+    [
+      "To count positive entries in a list, start with i=0 and count=0. At each iteration inspect the next entry, increase count if the entry is positive, and advance i by one. State the invariant and explain why it holds at the start, after an iteration, and at the end.",
+      "The invariant is that count equals the number of positive entries among the first i elements. With i=0, the empty prefix has zero positive entries (1 mark).\n" +
+      "The next entry adds either one or zero to that number. The update adds exactly the same amount to count and then increases i (1 mark).\n" +
+      "When i equals the length of the list, the prefix is the whole list, so count is the required answer (1 mark)."
+    ],
+    [
+      "Find q and r with −74=9q+r and 0≤r<9. Explain why truncating −74/9 toward zero gives the wrong quotient for this form.",
+      "Truncation gives q=−8, so r=−74−9(−8)=−2, which is negative (1 mark).\n" +
+      "Using the next lower integer q=−9 gives r=−74+81=7 (1 mark).\n" +
+      "The equation −74=9(−9)+7 and the bound 0≤7<9 verify the result (1 mark)."
+    ],
+    [
+      "Use the Euclidean algorithm to find gcd(138,54). Explain why the first replacement of (138,54) by (54,30) preserves the common divisors.",
+      "138=2·54+30 (1 mark).\n" +
+      "A common divisor of 138 and 54 divides 30=138−2·54. Conversely, a common divisor of 54 and 30 divides 138=2·54+30 (1 mark).\n" +
+      "Continue with 54=1·30+24, 30=1·24+6, and 24=4·6+0. The gcd is 6 (1 mark)."
+    ],
+    [
+      "An algorithm for finding the maximum starts with best=0 and scans the list [−7,−2,−5], keeping the larger of best and the current entry. Trace the result, fix the initialization for any nonempty list, and state the corrected loop invariant.",
+      "All entries are negative, so best stays 0, even though the list’s maximum is −2 (1 mark).\n" +
+      "Set best to the first entry and scan from the second entry. On this list best goes from −7 to −2 and stays −2 (1 mark).\n" +
+      "After any processed prefix, best equals the largest value in that prefix. Each update takes the larger of the old prefix maximum and the new entry, preserving the invariant (1 mark)."
     ]
   ]],
   [6, "Induction and other proof methods · Lectures 23–26", [
@@ -2051,7 +2099,7 @@ globalThis.mth202FinalWritten = [
       "For a=3, nonzero remainders modulo 3 are 1 and 2. Their pairwise products have remainder 1 or 2, so the product is not divisible by 3 when neither factor is (2 marks)."
     ]
   ]],
-  [6, "Proof methods, counting and probability · Lectures 23–26 and 29–38", [
+  [6, "Proof methods, algorithms, counting and probability · Lectures 23–38", [
     ["A bag contains three red and two blue counters. Draw two without replacement and let X count the red counters. Find P(X=0), P(X=1), P(X=2), E[X] and P(X=2 | X≥1).","The ten unordered pairs are equally likely (1 mark).\nP(X=0)=1/10, P(X=1)=6/10 and P(X=2)=3/10, using blue pairs, mixed pairs and red pairs respectively (3 marks).\nE[X]=0·1/10+1·6/10+2·3/10=6/5 (1 mark).\nP(X=2 | X≥1)=(3/10)/(9/10)=1/3 (1 mark)."],
     ["A bag contains two green and four yellow counters. Draw two without replacement and let X count the green counters. Find the distribution of X, E[X] and P(X=2 | X≥1).","There are C(6,2)=15 equally likely pairs (1 mark).\nP(X=0)=6/15, P(X=1)=8/15 and P(X=2)=1/15, using C(4,2), 2·4 and C(2,2) (3 marks).\nE[X]=8/15+2/15=2/3 (1 mark).\nP(X=2 | X≥1)=(1/15)/(9/15)=1/9 (1 mark)."],
     ["Toss a fair coin three times independently. Let X count the heads. Find the distribution of X, E[X] and P(X≥2 | X≥1).","There are 8 equally likely ordered outcomes (1 mark).\nThe counts for X=0,1,2,3 are 1,3,3,1. Divide by 8 for the distribution (3 marks).\nE[X]=(0+3+6+3)/8=3/2 (1 mark).\nP(X≥2 | X≥1)=(4/8)/(7/8)=4/7 (1 mark)."],
@@ -2323,6 +2371,38 @@ globalThis.mth202FinalWritten = [
       "More generally choose n=41k for any positive integer k (1 mark).\n" +
       "Substitution gives (41k)²+41k+41=41(41k²+k+1) (2 marks).\n" +
       "Both factors exceed 1 for every k≥1, and distinct k give distinct n. This produces infinitely many counterexamples (1 mark)."
+    ],
+    [
+      "Given an integer n≥0, start with i=0 and s=0. While i<n, first set s←s+2i+1 and then set i←i+1. Prove that the loop terminates and that it returns s=n². State and prove the invariant.",
+      "At the start of every iteration, and at termination, the invariant is 0≤i≤n and s=i² (1 mark).\n" +
+      "Initially i=0 and s=0, so the invariant holds (1 mark).\n" +
+      "If it holds for the old i, then the new s is i²+2i+1=(i+1)². The new i is i+1, still at most n because the loop guard was true (2 marks).\n" +
+      "The nonnegative integer n−i decreases by one in each iteration, so the loop terminates (1 mark).\n" +
+      "At termination i≥n and the invariant gives i≤n, hence i=n and s=n² (1 mark)."
+    ],
+    [
+      "For an integer a and positive integer d, prove the uniqueness of q,r in a=dq+r with 0≤r<d. Then find the quotient and remainder for −83 divided by 7 and for −83+3·7 divided by 7, using the first result to obtain the second.",
+      "Suppose a=dq+r=dq′+r′ with both remainders in [0,d). Then d(q−q′)=r′−r (1 mark).\n" +
+      "The integer r′−r has absolute value less than d, and it is a multiple of d. It must be zero (2 marks).\n" +
+      "Thus r=r′ and q=q′ because d>0 (1 mark).\n" +
+      "Since −83=7(−12)+1, the first pair is (−12,1) (1 mark).\n" +
+      "Adding three divisors increases the quotient by 3 and leaves the valid remainder unchanged. The second pair is (−9,1) (1 mark)."
+    ],
+    [
+      "The Euclidean algorithm updates (a,b) to (b,r), where a=qb+r and 0≤r<b, until b=0. Prove that the gcd stays constant and that the algorithm terminates for positive initial integers. Then find gcd(252,198).",
+      "Any common divisor of a and b divides r=a−qb (1 mark).\n" +
+      "Any common divisor of b and r divides a=qb+r, so the common divisors and gcd are invariant under the update (1 mark).\n" +
+      "At each step the second entry decreases from b to r≥0. It reaches zero, and gcd(a,0)=a gives the answer from the last nonzero entry (2 marks).\n" +
+      "The divisions are 252=1·198+54, 198=3·54+36, and 54=1·36+18 (1 mark).\n" +
+      "Finally 36=2·18+0, so gcd(252,198)=18 (1 mark)."
+    ],
+    [
+      "For an integer dividend a and positive integer divisor d, initialize q=0,r=a. While r<0, set (q,r)←(q−1,r+d). Then while r≥d, set (q,r)←(q+1,r−d). Give a common invariant, justify termination and the final remainder bounds, and trace a=−19,d=4.",
+      "The common invariant is a=dq+r. It holds at initialization since q=0 and r=a (1 mark).\n" +
+      "In the first loop, dq falls by d and r rises by d. In the second, dq rises by d and r falls by d. Each update preserves the total (2 marks).\n" +
+      "The first loop increases a negative r by a positive integer until r≥0. The second decreases r by d while r≥d, so it stops without making r negative (1 mark).\n" +
+      "The result therefore satisfies 0≤r<d as well as a=dq+r (1 mark).\n" +
+      "For −19 and 4, the first loop visits remainders −15, −11, −7, −3, and 1. The second loop does not run, and (q,r)=(−5,1) (1 mark)."
     ]
   ]],
   [6, "Graph theory and spanning trees · Lectures 39–45", [
