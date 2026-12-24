@@ -1907,6 +1907,30 @@ globalThis.mth202FinalWritten = [
       "The first row joins P to Q and R, and the entry for Q,R is zero (1 mark).\n" +
       "The edges are PQ and PR. The matching entries below the diagonal describe the same edges (1 mark).\n" +
       "The row sums yield degree 2 for P and degree 1 each for Q and R (1 mark)."
+    ],
+    [
+      "A forest has 10 vertices and 7 edges. Find its number of connected components. Explain why a forest with c components has c fewer edges than vertices.",
+      "Each component is a tree, so a component with v vertices has v−1 edges, including a one-vertex component (1 mark).\n" +
+      "Adding the edge counts subtracts 1 for each component, so E=V−c (1 mark).\n" +
+      "Therefore c=10−7=3 (1 mark)."
+    ],
+    [
+      "A tree has edges RA, RB, AC, AD, and BE and is rooted at R. Find the parent of E, the leaves, and the height. Use the number of edges from the root as the depth.",
+      "The route from R to E is R–B–E, so E’s parent is B (1 mark).\n" +
+      "The vertices with no children are C, D, and E (1 mark).\n" +
+      "These leaves are all at depth 2, and no vertex is deeper. The height is 2 (1 mark)."
+    ],
+    [
+      "A full binary tree has four internal vertices. Every internal vertex has exactly two children. Use the edge count to find the total number of vertices and the number of leaves.",
+      "The four internal vertices contribute two child edges each, giving E=8 (1 mark).\n" +
+      "A tree has one more vertex than edge, so V=9 (1 mark).\n" +
+      "Subtract the four internal vertices to get 9−4=5 leaves (1 mark)."
+    ],
+    [
+      "Describe the expression tree for 8−(2×3) using the root and the ordered children of each operator. Evaluate the expression by working up from the leaves.",
+      "The root is −, with left child 8 and a right subtree rooted at × (1 mark).\n" +
+      "The × node has left child 2 and right child 3, giving 6 (1 mark).\n" +
+      "The root subtracts its right result from its left result: 8−6=2 (1 mark)."
     ]
   ]],
   [3, "Algorithms, counting, probability and graphs · Lectures 27–45", [
@@ -2050,6 +2074,30 @@ globalThis.mth202FinalWritten = [
       "The new indices refer to Z, X, and Y in both dimensions because each entry describes a pair of vertices (1 mark).\n" +
       "Z and X are both adjacent to Y, while Z and X are not adjacent to each other (1 mark).\n" +
       "The reordered rows are [0,0,1], [0,0,1], and [1,1,0] (1 mark)."
+    ],
+    [
+      "A forest has three tree components of sizes 2, 4, and 5. Find the edge count, then determine the minimum number of edges to add to create a single tree. Explain how to add them without a cycle.",
+      "The components have 1, 3, and 4 edges, for a total of 8 (1 mark).\n" +
+      "Each edge between two different components reduces the component count by one, so at least 3−1=2 new edges are needed (1 mark).\n" +
+      "Connect the first component to the second, then connect the third to the merged component. Each edge joins vertices with no previous path between them, so the result is connected and acyclic (1 mark)."
+    ],
+    [
+      "Root the tree with edges RA, RB, AC, AD, CE, and BF at R. List the ancestors of E excluding E. Find the deepest common ancestor of E and D and give the distance between them in edges.",
+      "The root-to-E path is R–A–C–E, so E’s ancestors are R, A, and C (1 mark).\n" +
+      "The root-to-D path is R–A–D. The farthest common vertex from R on the two paths is A (1 mark).\n" +
+      "The unique path between E and D is E–C–A–D, which has length 3 (1 mark)."
+    ],
+    [
+      "A rooted binary tree has root R with left child A and right child B. A has children C and D, and B has only right child E. List the leaves, then decide whether the tree is full now and after removing E. A full binary tree has zero or two children at every vertex.",
+      "The leaves before the removal are C, D, and E (1 mark).\n" +
+      "The original tree is binary but not full, because B has exactly one child (1 mark).\n" +
+      "After removal, B has no children. R and A still have two children each, and B, C, and D have zero, so the new tree is full (1 mark)."
+    ],
+    [
+      "An expression tree has root ÷. Its left subtree has root + with children 6 and 2 in that order. Its right subtree has root − with children 5 and 3. Write the fully parenthesized expression, evaluate it, and state what happens if the root’s two subtrees are swapped.",
+      "The expression is (6+2)÷(5−3), because the left subtree supplies the numerator and the right subtree the denominator (1 mark).\n" +
+      "The subtrees give 8 and 2, so the value is 8÷2=4 (1 mark).\n" +
+      "Swapping the subtrees changes the value to 2÷8=1/4. Division depends on the operand order (1 mark)."
     ]
   ]],
   [6, "Induction and other proof methods · Lectures 23–26", [
@@ -2598,6 +2646,66 @@ globalThis.mth202FinalWritten.push(
       "Off the diagonal, the expression is 1−Mij. It gives a 1 exactly where G has no edge (1 mark).\n" +
       "The complement edges are AC, AD, and BD, forming the path C–A–D–B (2 marks).\n" +
       "Map A→C, B→A, C→D, D→B. The edges AB, BC, CD map to CA, AD, and DB, respectively, so the bijection preserves adjacency in both directions (2 marks)."
+    ],
+    [
+      "Prove by induction on the number of edges that every finite forest with V vertices, E edges, and c components satisfies E=V−c. Explain what happens to the component count when you remove an edge.",
+      "If E=0, each vertex is its own component, so c=V and E=V−c (1 mark).\n" +
+      "For E>0, remove an edge uv. If u and v still had a path between them, restoring uv would give a cycle, contradicting that the graph was a forest (2 marks).\n" +
+      "The component containing uv therefore splits into two, while the others are unaffected. The smaller forest has E−1 edges and c+1 components (1 mark).\n" +
+      "Apply the induction hypothesis to it: E−1=V−(c+1) (1 mark).\n" +
+      "Adding one to both sides gives E=V−c, as required (1 mark)."
+    ],
+    [
+      "A forest has four components. Every vertex has degree 1 or 3, and exactly seven vertices have degree 3. Find the number of degree-1 vertices and the total edge count. Explain how the component count enters your calculation.",
+      "Let L be the number of degree-1 vertices, so V=L+7 (1 mark).\n" +
+      "Since this is a forest with four components, E=V−4=L+3 (1 mark).\n" +
+      "The degree sum is L+3·7=L+21. Counting the two endpoints of each edge gives L+21=2E=2(L+3) (2 marks).\n" +
+      "Solving gives L=15 degree-1 vertices (1 mark).\n" +
+      "Then V=22 and E=22−4=18 (1 mark)."
+    ],
+    [
+      "A tree has edges AB, AC, BD, BE, CF, FG, and GH. When rooted at A, find its height and the deepest common ancestor of D and E. Root the same tree at G and give the new height and the parent of C. Justify both heights with paths.",
+      "With root A, the path A–C–F–G–H gives H depth 4. The other branch from A ends at D and E at depth 2, and the C-branch has no vertex deeper than H, so the height is 4 (2 marks).\n" +
+      "The paths A–B–D and A–B–E last share B. Therefore B is their deepest common ancestor (1 mark).\n" +
+      "With root G, the paths G–F–C–A–B–D and G–F–C–A–B–E each have length 5. The only other branch from G leads directly to H, so the new height is 5 (2 marks).\n" +
+      "The route from G to C is G–F–C, so C’s parent is F (1 mark)."
+    ],
+    [
+      "A full binary tree has nine leaves. What is the smallest possible height, measured in edges? Prove the lower bound and describe a full binary tree attaining that height.",
+      "A binary tree of height h has at most 2ʰ leaves. For height 0 there is one leaf. For greater height, each of the at most two child subtrees has height at most h−1 and hence at most 2ʰ⁻¹ leaves (2 marks).\n" +
+      "A height-3 tree can have at most 8 leaves, so nine leaves require height at least 4 (1 mark).\n" +
+      "Start with the full tree in which every leaf is at depth 3. It has eight leaves (1 mark).\n" +
+      "Replace one depth-3 leaf by an internal node with two leaf children. This changes the leaf count to 8−1+2=9 and creates depth 4 without any one-child vertex (2 marks)."
+    ],
+    [
+      "A finite rooted binary tree has five vertices with one child and six with two children. Use two ways of counting edges to find the number of leaves, the total number of vertices, and the number of edges.",
+      "Let L count leaves. The vertex count is V=L+5+6=L+11 (1 mark).\n" +
+      "Counting child edges gives E=5·1+6·2=17 (2 marks).\n" +
+      "Every nonroot vertex has exactly one edge to its parent, so E=V−1=L+10 (2 marks).\n" +
+      "Thus L=7 and V=18, with 17 edges (1 mark)."
+    ],
+    [
+      "Build and evaluate the binary expression tree from the postfix tokens 18 6 3 − ÷ 2 4 + ×. For each operator, the most recent subtree is its right child and the preceding subtree is its left child. Show the merges and the final expression.",
+      "On reading −, merge leaves 6 and 3 in that order to form (6−3) (1 mark).\n" +
+      "On reading ÷, its right subtree is (6−3) and its left leaf is 18, forming 18÷(6−3) (1 mark).\n" +
+      "Reading + merges leaves 2 and 4 into (2+4) (1 mark).\n" +
+      "The final × combines those two subtrees, giving (18÷(6−3))×(2+4) (2 marks).\n" +
+      "Evaluate upward: 6−3=3, 18÷3=6, and 2+4=6, so the product is 36 (1 mark)."
+    ],
+    [
+      "Compare the expression trees for (a−b)−(c−d) and a−(b−(c−d)). In each tree describe the left and right subtrees of the root. Evaluate both when a=15, b=8, c=4, and d=1. Explain why the results differ.",
+      "In the first tree, the root − has the left subtree (a−b) and the right subtree (c−d) (1 mark).\n" +
+      "In the second, the root − has left leaf a and right subtree (b−(c−d)) (1 mark).\n" +
+      "The first value is (15−8)−(4−1)=7−3=4 (1 mark).\n" +
+      "The second value is 15−(8−(4−1))=15−5=10 (1 mark).\n" +
+      "Both trees read the leaves in the same left-to-right order but group the subtraction operators differently. Subtraction is not associative, so changing grouping can change the value (2 marks)."
+    ],
+    [
+      "Describe the expression tree for ((a+b)×(a+b))−c. Count leaves, internal vertices, and edges when each occurrence of a subexpression has its own nodes. Then evaluate it at a=2,b=3,c=4.",
+      "The root − has a multiplication subtree on the left and leaf c on the right (1 mark).\n" +
+      "The multiplication has two separate + children. Each + has leaves a and b, giving five leaf occurrences in all, including c (2 marks).\n" +
+      "The four operator occurrences −, ×, +, + are the internal vertices. The tree has 9 vertices and 8 edges (2 marks).\n" +
+      "At the given values each addition gives 5, so the result is 5·5−4=21 (1 mark)."
     ]
   ]]
 );
