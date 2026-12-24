@@ -325,6 +325,15 @@ function syllabusDetails(subject, paper) {
     ['Branching', 'Use if, elif and else to choose an outcome. Use match with alternatives joined by | and an if guard to add a condition.']
   ] : pythonPractice ? [['Unit 3 · Programming Fundamentals', 'Ascending and descending sequences, loop steps and stopping boundaries.'], ['Total marks and overall percentage', 'Each question is worth 10 marks. Add the marks obtained and add the maximum marks. Divide the first total by the second and multiply by 100. For example, 100 + 90 + 80 = 270 out of 300, so the overall percentage is 90%.']] : math ? session.chapters.map((name, i) => [`Unit ${units[i]}`, name]) :
     computing ? computerScienceSyllabus : englishSyllabus;
+  if (paper.pacing) {
+    return '<h2>' + esc(paper.title) + '</h2><div class="facts"><span><b>' + esc(paper.durationMinutes) +
+      '</b> minutes</span><span><b>' + esc(paper.totalMarks) + '</b> marks</span><span><b>' +
+      esc(paper.questionCount) + '</b> questions</span></div>' +
+      '<h3>Time plan</h3><ol>' + paper.pacing.sections.map(minutes => '<li>' + minutes +
+        ' minutes</li>').join('') + '</ol><p>Reserve ' + paper.pacing.reviewMinutes +
+      ' minutes to check skipped questions, units and question numbers. The timer keeps running across sections.</p>' +
+      '<p>Worked answers appear after submission. The examiner awards written marks for the specific steps shown.</p>';
+  }
   const syllabusTitle = physics ? 'Physics units' : math ? 'Mathematics units' : computing ? 'Computer Science units' : 'English send-up syllabus';
   const format = physics ? 'Answer objective, short and structured questions. Show formulas, substitutions, reasoning and units for numericals. Type your work or upload a readable photo. The examiner marks your answers.' : conditionals ? 'Write and test three short programs. Use Python 3.10 or later for match/case.' : pythonPractice ? 'Write an ascending program, a descending program, and a marks calculator. Test your programs and explain your results. Type your code or upload a readable screenshot or photo.' : math
     ? (paper.date ? 'Section B has seven 4-mark questions. Section C has three 8-mark questions. Choose one OR option per question.' :
@@ -352,6 +361,7 @@ function identityForm(buttonLabel) {
       <label class="option"><input type="radio" name="subject" value="english"> English</label>
       <label class="option"><input type="radio" name="subject" value="physics"> Physics</label>
       <label class="option"><input type="radio" name="subject" value="computer-science"> Computer Science</label>
+      <label class="option"><input type="radio" name="subject" value="islamiat"> Islamiat</label>
     </fieldset>
     <div id="assessment-choice" hidden>
       <label for="assessment">Assessment</label>
@@ -503,7 +513,8 @@ function renderChapter(focus = true) {
       </aside>
       <section>
         <div class="section-head"><p class="eyebrow">${view.assessment ? esc(view.assessment.title) + (view.assessment.date ? ' · ' + paperDate(view.assessment.date) : '') : `UNIT ${units[currentChapter]} · CHAPTER ${currentChapter + 1} OF ${view.chapters.length}`}</p>
-        <h1>${esc(chapter.title)}</h1></div>
+        <h1>${esc(chapter.title)}</h1>
+        ${view.assessment?.pacing ? `<p>Suggested time for this section is ${view.assessment.pacing.sections[currentChapter]} minutes.</p>` : ''}</div>
         <p class="notice" id="notice" role="status"></p>
         <form id="restore-sign-in" class="panel question restore-sign-in" ${signInRequired ? '' : 'hidden'}>
           <h2>Sign in again to save your answers</h2>
@@ -568,17 +579,17 @@ function answerChoices(options, fieldId, number) {
 function writtenQuestionCard(question, number) {
   if (question.options) return `<article class="panel question" aria-labelledby="question-${number}">
     <div class="question-meta"><span>${esc(question.difficulty)}</span><span>${question.marks} mark</span></div>
-    <h2 id="question-${number}">${esc(question.prompt)}</h2>
+    <h2 id="question-${number}" dir="auto">${esc(question.prompt)}</h2>
     ${answerChoices(question.options, question.id, number)}
   </article>`;
   const photo = photos.has(question.id) ? esc(photoUrl(question.id, view.attemptId)) : '';
   return `<article class="panel question" aria-labelledby="question-${number}">
     <div class="question-meta"><span>${esc(question.difficulty)}</span><span>${question.marks} marks</span></div>
     <h2 id="question-${number}">${esc(question.label)}</h2>
-    <p class="written-text">${esc(question.prompt)}</p>
+    <p class="written-text" dir="auto">${esc(question.prompt)}</p>
     <label for="text-${question.id}">${question.kind === 'python' ? 'Enter your Python code and test results' : 'Type your answer'}</label>
     ${question.kind === 'python' ? `<p class="privacy-note" id="code-note-${question.id}">Write a program that works for any valid input. Include the requested test inputs and outputs with your solution.</p>` : ''}
-    <textarea id="text-${question.id}" data-answer="${question.id}" ${question.kind === 'python' ? `class="code-answer" rows="12" spellcheck="false" autocapitalize="off" aria-describedby="code-note-${question.id}"` : 'rows="5"'} maxlength="8000">${esc(answers[question.id])}</textarea>
+    <textarea dir="auto" id="text-${question.id}" data-answer="${question.id}" ${question.kind === 'python' ? `class="code-answer" rows="12" spellcheck="false" autocapitalize="off" aria-describedby="code-note-${question.id}"` : 'rows="5"'} maxlength="8000">${esc(answers[question.id])}</textarea>
     <label for="photo-${question.id}">${question.kind === 'python' ? 'Or upload a program screenshot or photo' : 'Or upload a photo of your handwritten answer'}</label>
     ${question.kind === 'python' ? '<p class="privacy-note">Include the full program and requested outputs. Check that every line and its indentation are readable in the saved image.</p>' : ''}
     <input id="photo-${question.id}" type="file" accept="image/jpeg,image/png,image/webp" data-photo="${question.id}">
@@ -945,14 +956,14 @@ function writtenReviewQuestion(question, report, examinerData) {
   return `<article class="panel question written-review">
     <div class="question-meta"><span>${esc(question.difficulty)}</span><span>${question.earned ?? 'Pending'} / ${question.marks}</span></div>
     <h3>${esc(question.label)}</h3>
-    <p class="written-text">${esc(question.prompt)}</p>
+    <p class="written-text" dir="auto">${esc(question.prompt)}</p>
     ${!examiner && labels[question.status] ? `<span class="badge ${question.status}">${labels[question.status]}</span>` : ''}
     ${question.given ? `<p class="written-text response-text${question.kind === 'python' ? ' code-answer' : ''}">${esc(question.given)}</p>` : ''}
     ${image ? `<a href="${esc(image)}" target="_blank" rel="noopener"><img class="answer-photo" src="${esc(image)}" alt="Handwritten response for ${esc(question.label)}" loading="lazy"></a>` : ''}
     ${!responded ? '<p>No response submitted.</p>' : ''}
     ${!examiner && question.studyTip ? `<p class="written-text"><strong>What to improve</strong><br>${esc(question.studyTip)}</p>` : ''}
-    ${question.guide ? `<details class="marking-guide" ${!examiner && pythonPracticeIds.has(report.assessment.id) ? 'open' : ''}><summary>Answer and marking guide</summary><p class="written-text${question.kind === 'python' ? ' code-answer' : ''}">${esc(question.guide)}</p><p lang="ur" dir="rtl">${esc(question.ur)}</p></details>` : ''}
-    ${examiner && responded ? `<fieldset class="written-mark" data-mark="${esc(question.id)}">
+    ${question.guide ? `<details class="marking-guide" ${!examiner && (report.assessment.reviewOnSubmit || pythonPracticeIds.has(report.assessment.id)) ? 'open' : ''}><summary>Answer and marking guide</summary><p dir="auto" class="written-text${question.kind === 'python' ? ' code-answer' : ''}">${esc(question.guide)}</p><p lang="ur" dir="rtl">${esc(question.ur)}</p></details>` : ''}
+    ${examiner && responded && !question.autoMarked ? `<fieldset class="written-mark" data-mark="${esc(question.id)}">
       <legend>Mark ${esc(question.label)}</legend>
       <label>Marks out of ${question.marks}<input name="points" type="number" min="0" max="${question.marks}" step="1" value="${question.earned ?? ''}" required></label>
       <label>Outcome if marks were deducted
@@ -971,7 +982,7 @@ function renderWrittenReport(report, examinerData) {
   const examiner = Boolean(examinerData);
   const practiceId = pythonPracticeIds.has(report.assessment.id) ? report.assessment.id : pythonPracticeId;
   const pythonPractice = !examiner && report.assessment.subject === 'computer-science' && session.assessments.find(paper => paper.id === practiceId);
-  const canMark = examiner && report.chapters.some(chapter => chapter.questions.some(question => question.given || question.photo));
+  const canMark = examiner && report.chapters.some(chapter => chapter.questions.some(question => !question.autoMarked && (question.given || question.photo)));
   const questions = report.chapters.map(chapter => `<section class="review-chapter"><div class="chapter-heading"><h2>${esc(chapter.title)}</h2></div>
     ${chapter.questions.map(question => writtenReviewQuestion(question, report, examinerData)).join('')}</section>`).join('');
   show(`<section class="report-head"><div><p class="eyebrow">${examiner ? 'EXAMINER DASHBOARD' : 'TEST COMPLETE'}</p>

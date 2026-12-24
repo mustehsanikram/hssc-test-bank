@@ -1,0 +1,784 @@
+[
+  {
+    "id": "physics-send-up-practice",
+    "subject": "physics",
+    "title": "HSSC-I Physics · Send-up Practice",
+    "durationMinutes": 80,
+    "totalMarks": 50,
+    "reviewOnSubmit": true,
+    "pacing": {
+      "sections": [
+        40,
+        35
+      ],
+      "reviewMinutes": 5
+    },
+    "chapters": [
+      {
+        "title": "Short questions",
+        "questions": [
+          {
+            "id": "phy-1",
+            "label": "Q 1 · Measurement uncertainty",
+            "marks": 4,
+            "difficulty": "Easy",
+            "ur": "غیر یقینی کو کسر میں لکھیں اور اکائی آخر میں دیں۔",
+            "prompt": "A wire has mass (2.50 ± 0.05) kg and length (0.50 ± 0.01) m. Find its linear mass density and its maximum percentage and absolute uncertainty.",
+            "guide": "1 mark for λ=m/L. 1 for 5.0 kg/m. 1 for 100(0.05/2.50+0.01/0.50)=4%. 1 for absolute uncertainty 0.20 kg/m and result (5.0 ± 0.2) kg/m.",
+            "variants": [
+              {
+                "prompt": "A circular plate has radius (0.200 ± 0.004) m. Find its area and maximum percentage and absolute uncertainty in area.",
+                "guide": "1 mark for A=πr². 1 for A≈0.1257 m². 1 for 2(0.004/0.200)×100=4%. 1 for absolute uncertainty ≈0.0050 m² and correctly rounded area (0.126 ± 0.005) m²."
+              }
+            ]
+          },
+          {
+            "id": "phy-2",
+            "label": "Q 2 · Vectors",
+            "marks": 4,
+            "difficulty": "Easy",
+            "ur": "ویکٹر جمع اور نقطی حاصلِ ضرب الگ الگ لکھیں۔",
+            "prompt": "Let A=(2,3,−1) and B=(−1,2,4). Find A+B and A·B, and classify each result.",
+            "guide": "2 marks for A+B=(1,5,3), a vector. 2 marks for A·B=−2+6−4=0, a scalar. Scalar means no direction.",
+            "variants": [
+              {
+                "prompt": "Let U=(3,−2,1) and V=(1,4,−2). Find U−V and U·V, and classify each result.",
+                "guide": "2 marks for U−V=(2,−6,3), a vector. 2 marks for U·V=3−8−2=−7, a scalar."
+              }
+            ]
+          },
+          {
+            "id": "phy-3",
+            "label": "Q 3 · Horizontal projectile",
+            "marks": 4,
+            "difficulty": "Moderate",
+            "ur": "افقی رفتار برقرار رہتی ہے۔ گرنے کا وقت عمودی حرکت سے نکالیں۔",
+            "prompt": "A package is released from a craft moving horizontally at 30 m/s, 45 m above level ground. Ignore drag and use g=10 m/s². How far before the ground target must the package be released? Explain.",
+            "guide": "1 mark for keeping horizontal speed 30 m/s. 1 for h=gt²/2 and t=3 s. 1 for x=30×3=90 m. 1 for release 90 m before the point along the path, since it advances while falling.",
+            "variants": [
+              {
+                "prompt": "A ball rolls horizontally off a ledge 20 m high at 12 m/s. Ignore drag and use g=10 m/s². Find its landing distance and explain why it does not land directly under the edge.",
+                "guide": "1 mark for zero initial vertical velocity. 1 for t=√(2h/g)=2 s. 1 for x=24 m. 1 for explaining that horizontal velocity remains 12 m/s in the absence of horizontal force."
+              }
+            ]
+          },
+          {
+            "id": "phy-4",
+            "label": "Q 4 · Angular momentum",
+            "marks": 4,
+            "difficulty": "Moderate",
+            "ur": "خطی مقدارِ حرکت p=mv اور v=rω استعمال کریں۔",
+            "prompt": "Derive L=Iω for a point mass in circular motion. State the angle between r and p and identify I.",
+            "guide": "1 mark for L=|r×p|=rp sin90°. 1 for p=mv. 1 for v=rω. 1 for L=mr²ω=Iω, with I=mr².",
+            "variants": [
+              {
+                "prompt": "A 0.30 kg particle moves tangentially at 4.0 m/s on a circle of radius 0.50 m. Calculate its angular momentum magnitude about the centre two ways.",
+                "guide": "1 mark for L=mrv=0.60 kg·m²/s. 1 for I=mr²=0.075 kg·m². 1 for ω=v/r=8.0 rad/s. 1 for Iω=0.60 kg·m²/s."
+              }
+            ]
+          },
+          {
+            "id": "phy-5",
+            "label": "Q 5 · Conservative and non-conservative forces",
+            "marks": 4,
+            "difficulty": "Moderate",
+            "ur": "راستے پر انحصار اور بند راستے کا کام واضح کریں۔",
+            "prompt": "Contrast conservative and non-conservative forces using path dependence and closed-loop work. Give an example of each.",
+            "guide": "1 mark for conservative work being path independent. 1 for zero closed-loop work. 1 for non-conservative work generally depending on the path and able to be nonzero around a loop. 1 for gravity and kinetic friction as suitable examples.",
+            "variants": [
+              {
+                "prompt": "A block is moved along two paths between the same heights. Compare the work done by gravity and kinetic friction when the path lengths differ and friction has constant magnitude.",
+                "guide": "1 mark for equal gravitational work. 1 for dependence on height change only. 1 for friction doing −f times distance. 1 for the longer path giving more negative frictional work."
+              }
+            ]
+          },
+          {
+            "id": "phy-6",
+            "label": "Q 6 · Fluids and the Magnus effect",
+            "marks": 4,
+            "difficulty": "Challenging",
+            "ur": "ہوا کا دباؤ اور سیال کے بہاؤ کا تسلسل الگ اصول ہیں۔",
+            "prompt": "Explain the sideways deflection of a spinning ball due to the Magnus effect. Then explain why water speeds up at a narrower outlet if the flow rate is fixed.",
+            "guide": "2 marks for an asymmetric airflow and pressure difference giving a sideways force on the spinning ball. 2 for A₁v₁=A₂v₂ at fixed flow and smaller area giving greater speed.",
+            "variants": [
+              {
+                "prompt": "Water flows steadily through a horizontal pipe whose area decreases from 8 to 2 cm². If the first speed is 1.5 m/s, find the second speed and state how pressure changes in ideal flow.",
+                "guide": "1 mark for continuity A₁v₁=A₂v₂. 1 for 6.0 m/s. 1 for Bernoulli at the same height. 1 for lower static pressure where speed increases."
+              }
+            ]
+          },
+          {
+            "id": "phy-7",
+            "label": "Q 7 · Centrifugation and circular motion",
+            "marks": 4,
+            "difficulty": "Challenging",
+            "ur": "مرکز کی طرف تعجیل اور باہر کی طرف ذرات کی علیحدگی میں فرق کریں۔",
+            "prompt": "Explain how a centrifuge separates a suspension, and state the direction of the centripetal acceleration.",
+            "guide": "1 mark for rapid rotation. 1 for denser suspended particles tending to collect farther from the axis relative to the liquid. 1 for separated fractions being collected. 1 for centripetal acceleration pointing toward the axis.",
+            "variants": [
+              {
+                "prompt": "Two samples are in a spinning centrifuge at twice and once a reference radius, with equal angular speed. Compare their centripetal accelerations and describe why a dense fraction collects at the outer end.",
+                "guide": "1 mark for a=ω²r. 1 for outer acceleration twice the inner. 2 for describing outward settling of the denser fraction relative to the carrier liquid during rotation."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Structured questions",
+        "questions": [
+          {
+            "id": "phy-8",
+            "label": "Q 8 · Artificial gravity and rotation",
+            "marks": 11,
+            "difficulty": "Toughest",
+            "ur": "مرکز مائل تعجیل سے دورانیہ اور تعدد اخذ کریں۔",
+            "prompt": "A cylindrical habitat of radius 40 m spins to simulate gravity at its rim. Derive the angular speed, period and frequency in terms of R and g, then calculate them for g=10 m/s². Identify the force accelerating the occupant inward.",
+            "guide": "2 marks for a=ω²R=g. 2 for ω=√(g/R), 2 for T=2π√(R/g), 2 for f=(1/2π)√(g/R). 2 for ω=0.50 rad/s, T≈12.6 s and f≈0.0796 Hz. 1 for the wall’s inward normal force.",
+            "variants": [
+              {
+                "prompt": "A rotating platform of radius 25 m should produce a rim acceleration of 4 m/s². Derive and calculate the tangential speed, angular speed, period and frequency. State how acceleration changes at half the radius if angular speed is unchanged.",
+                "guide": "2 marks for v=√(aR)=10 m/s. 2 for ω=v/R=0.40 rad/s. 2 for T=2π/ω≈15.7 s. 2 for f=1/T≈0.0637 Hz. 3 for a=ω²r and the half-radius acceleration 2 m/s², with units."
+              }
+            ]
+          },
+          {
+            "id": "phy-9",
+            "label": "Q 9 · Equation of continuity",
+            "marks": 11,
+            "difficulty": "Toughest",
+            "ur": "حجم فی سیکنڈ اور کمیت فی سیکنڈ کے فرق کو واضح کریں۔",
+            "prompt": "Derive the equation of continuity for steady flow using mass crossing two sections in the same time. Then use it to find v₂ and the volume flow rate for water if A₁=12 cm², v₁=0.50 m/s and A₂=3 cm².",
+            "guide": "2 marks for volume A v Δt. 2 for mass ρ A v Δt. 2 for conservation giving ρ₁A₁v₁=ρ₂A₂v₂. 1 for constant density giving A₁v₁=A₂v₂. 2 for v₂=2.0 m/s. 2 for Q=6.0×10⁻⁴ m³/s following conversion.",
+            "variants": [
+              {
+                "prompt": "Derive A₁v₁=A₂v₂ for steady incompressible flow. In a nozzle the diameter halves. Find the speed and volume flow rate when inlet diameter is 4.0 cm and inlet speed is 0.80 m/s.",
+                "guide": "3 marks for equal volumes in equal times and V=AvΔt. 2 for continuity and assumptions. 2 for area proportional to diameter squared, giving speed factor 4. 2 for outlet speed 3.2 m/s. 2 for Q=π(0.020 m)²(0.80 m/s)≈1.01×10⁻³ m³/s."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "grading": "examiner"
+  },
+  {
+    "id": "computer-science-send-up-practice",
+    "subject": "computer-science",
+    "title": "HSSC-I Computer Science · Send-up Practice",
+    "durationMinutes": 80,
+    "totalMarks": 50,
+    "reviewOnSubmit": true,
+    "pacing": {
+      "sections": [
+        35,
+        40
+      ],
+      "reviewMinutes": 5
+    },
+    "chapters": [
+      {
+        "title": "Short questions",
+        "questions": [
+          {
+            "id": "cs-send-1",
+            "label": "Q 1 · Python loops",
+            "marks": 4,
+            "difficulty": "Easy",
+            "ur": "رینج کی آخری حد شامل نہیں ہوتی۔",
+            "prompt": "Explain one purpose of a loop. Write a Python for loop that prints 1, 3, 5, 7, 9 on separate lines. State the output.",
+            "guide": "1 mark for repeating an operation without duplicate statements. 2 for `for n in range(1, 10, 2):` and indented `print(n)` or equivalent. 1 for the five correct output values.",
+            "variants": [
+              {
+                "prompt": "Explain one purpose of a loop. Write a Python for loop that prints 12, 9, 6, 3 on separate lines. State the output.",
+                "guide": "1 mark for repeating a block. 2 for `for n in range(12, 0, -3):` and indented `print(n)` or equivalent. 1 for the four correct output values."
+              }
+            ]
+          },
+          {
+            "id": "cs-send-2",
+            "label": "Q 2 · Operator precedence",
+            "marks": 4,
+            "difficulty": "Easy",
+            "ur": "قوسین، قوت، پھر صحیح تقسیم اور باقی کی ترتیب رکھیں۔",
+            "prompt": "Evaluate `30 + 3 * (8 - 4)**2 // (5**2 + 15) - 18 % 7`. Show the intermediate values.",
+            "guide": "1 mark for 4²=16 and 25+15=40. 1 for evaluating * and // from left to right: 48//40=1. 1 for 18%7=4. 1 for 30+1−4=27.",
+            "variants": [
+              {
+                "prompt": "Evaluate `20 + 5 * (7 - 3)**2 // (4**2 + 4) - 17 % 5`. Show the intermediate values.",
+                "guide": "1 mark for 4²=16 and 16+4=20. 1 for 80//20=4. 1 for 17%5=2. 1 for 20+4−2=22."
+              }
+            ]
+          },
+          {
+            "id": "cs-send-3",
+            "label": "Q 3 · Computational thinking",
+            "marks": 4,
+            "difficulty": "Moderate",
+            "ur": "مسئلہ توڑنا، مماثلت پہچاننا، اہم معلومات رکھنا اور مراحل لکھنا الگ مہارتیں ہیں۔",
+            "prompt": "A library wants a simple overdue-book checker. Give one concrete example each of decomposition, pattern recognition, abstraction, and algorithm design for that problem.",
+            "guide": "1 mark each: split into reading due dates, checking dates and reporting; recognize every loan follows the same overdue rule; retain dates and ignore cover colour; list steps to compute max(0, current date minus due date). Accept equivalent specific examples.",
+            "variants": [
+              {
+                "prompt": "A school wants to calculate a weekly attendance summary. Illustrate decomposition, pattern recognition, abstraction, and algorithm design in that context.",
+                "guide": "1 mark each: split input, counting and reporting; recognize the same present/absent entries repeat daily; keep status and ignore unrelated student details; count present records and divide by total sessions in ordered steps."
+              }
+            ]
+          },
+          {
+            "id": "cs-send-4",
+            "label": "Q 4 · Three-input truth table",
+            "marks": 4,
+            "difficulty": "Moderate",
+            "ur": "تمام آٹھ ترتیبیں لکھیں اور AND صرف تب ۱ دیں جب تمام متعلقہ شرطیں درست ہوں۔",
+            "prompt": "Make a truth table for F = (NOT X AND Y AND Z) OR (X AND Y AND Z). List all eight inputs in binary order and simplify F.",
+            "guide": "1 mark for eight rows 000–111. 1 for first product true only at 011. 1 for second product true only at 111. 1 for F=Y AND Z, with output 0,0,0,1,0,0,0,1.",
+            "variants": [
+              {
+                "prompt": "Make a truth table for F = (X AND NOT Y AND Z) OR (X AND Y AND Z). List all eight inputs in binary order and simplify F.",
+                "guide": "1 mark for eight rows. 1 for first product true only at 101. 1 for second product true only at 111. 1 for F=X AND Z, with output 0,0,0,0,0,1,0,1."
+              }
+            ]
+          },
+          {
+            "id": "cs-send-5",
+            "label": "Q 5 · Phishing recognition",
+            "marks": 4,
+            "difficulty": "Moderate",
+            "ur": "فشنگ کا نام، خطرے کی علامت، اور محفوظ ردعمل واضح لکھیں۔",
+            "prompt": "A text claims to be from the school and asks you to sign in via a shortened link immediately. Identify the threat, give one warning sign, and give two safe actions.",
+            "guide": "1 mark for phishing. 1 for a relevant sign such as urgency or hidden destination. 1 for avoiding the link and opening the known school portal separately. 1 for reporting or verifying with the school through a known contact.",
+            "variants": [
+              {
+                "prompt": "An unexpected message claims your library account will close unless you share a one-time code. Name the threat, give one warning sign, and give two safe actions.",
+                "guide": "1 mark for phishing or social engineering. 1 for requesting a one-time code or pressuring the recipient. 1 for never sharing the code. 1 for reporting or confirming through an official channel."
+              }
+            ]
+          },
+          {
+            "id": "cs-send-6",
+            "label": "Q 6 · Authentication and authorization",
+            "marks": 4,
+            "difficulty": "Challenging",
+            "ur": "شناخت کی تصدیق اور اجازت کی حد الگ لکھیں۔",
+            "prompt": "In a school portal, a pupil signs in but cannot edit grades. Explain authentication and authorization, giving one example of each from this case.",
+            "guide": "1 mark for identity verification. 1 for a credential checked at sign-in. 1 for determining allowed actions after identity is known. 1 for the pupil not being permitted to edit grades.",
+            "variants": [
+              {
+                "prompt": "A staff member proves their identity with two factors and can read but not delete reports. Identify authentication and authorization and explain each.",
+                "guide": "1 mark for identity verification. 1 for the two-factor sign-in example. 1 for assigning or checking allowed actions. 1 for allowing read access but denying delete access."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Programming and structured questions",
+        "questions": [
+          {
+            "id": "cs-send-7",
+            "label": "Q 7 · Python program",
+            "marks": 10,
+            "difficulty": "Toughest",
+            "ur": "تمام اندراجات لیں، مجموعہ اور فیصد نکالیں، اور مثال سے پروگرام جانچیں۔",
+            "prompt": "Write a Python program that reads four marks out of 25, calculates the total and percentage, and prints both. Give the output for 20, 25, 18, 22.",
+            "guide": "2 marks for reading four numeric values. 2 for using a terminating loop or equivalent. 2 for total 85. 2 for percentage 85/100×100=85%. 2 for labelled output and the correct test. No credit for hard-coded output.",
+            "variants": [
+              {
+                "prompt": "Write a Python program that reads five marks out of 20, calculates the total and percentage, and prints both. Give the output for 15, 16, 20, 18, 14.",
+                "guide": "2 marks for reading five numeric values. 2 for valid iteration or equivalent. 2 for summing to 83. 2 for percentage 83/100×100=83%. 2 for labelled output and correct test. No credit for hard-coded output."
+              }
+            ],
+            "kind": "python"
+          },
+          {
+            "id": "cs-send-8",
+            "label": "Q 8 · Sorting trace",
+            "marks": 8,
+            "difficulty": "Toughest",
+            "ur": "صرف ساتھ والے عناصر کا تقابل کریں۔ ہر چکر کے بعد پوری فہرست لکھیں۔",
+            "prompt": "Use ascending bubble sort on [85,60,25,70,40,15]. Scan left to right on each pass and skip the sorted suffix. Show the list after each pass.",
+            "guide": "1 mark for rule: swap adjacent entries only when left > right. 1 each for passes: [60,25,70,40,15,85]; [25,60,40,15,70,85]; [25,40,15,60,70,85]; [25,15,40,60,70,85]; [15,25,40,60,70,85]. 2 for explaining that each pass fixes the largest remaining value at the end.",
+            "variants": [
+              {
+                "prompt": "Use ascending bubble sort on [48,30,55,12,41,20]. Scan left to right and skip the sorted suffix. Show the list after each pass.",
+                "guide": "1 mark for correct swap rule. 1 each for passes: [30,48,12,41,20,55]; [30,12,41,20,48,55]; [12,30,20,41,48,55]; [12,20,30,41,48,55]; [12,20,30,41,48,55]. 2 for explaining the fixed suffix. An equivalent early stop on any no-swap pass earns credit."
+              }
+            ]
+          },
+          {
+            "id": "cs-send-9",
+            "label": "Q 9 · Karnaugh map",
+            "marks": 8,
+            "difficulty": "Toughest",
+            "ur": "کالم گری کوڈ میں رکھیں اور گروپ دو، چار یا آٹھ خانوں کے بنائیں۔",
+            "prompt": "Simplify F(A,B,C)=Σ(1,3,4,5,7) using a three-variable Karnaugh map. Use rows A=0,1 and columns BC=00,01,11,10. Show your groups and final expression.",
+            "guide": "2 marks for the Gray-code map. 2 for placing exactly the stated 1s. 2 for grouping {1,3,5,7} to give C and {4,5} to give A AND NOT B. 2 for F=C OR (A AND NOT B). Overlap is allowed.",
+            "variants": [
+              {
+                "prompt": "Simplify F(A,B,C)=Σ(0,2,4,6,7) using a three-variable Karnaugh map. Use rows A=0,1 and columns BC=00,01,11,10. Show your groups and final expression.",
+                "guide": "2 marks for the Gray-code map. 2 for correct minterms. 2 for grouping {0,2,4,6} across the wraparound columns and {6,7}. 2 for F=NOT C OR (A AND B)."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "grading": "examiner"
+  },
+  {
+    "id": "islamiat-send-up-practice",
+    "subject": "islamiat",
+    "title": "HSSC-I Islamiat · Send-up Practice",
+    "durationMinutes": 155,
+    "totalMarks": 50,
+    "reviewOnSubmit": true,
+    "pacing": {
+      "sections": [
+        20,
+        55,
+        55,
+        20
+      ],
+      "reviewMinutes": 5
+    },
+    "chapters": [
+      {
+        "title": "حصہ اول · معروضی سوالات",
+        "questions": [
+          {
+            "id": "isl-1-isl-obj-1",
+            "label": "سوال 1",
+            "marks": 1,
+            "difficulty": "Easy",
+            "prompt": "قرآن مجید کے صفاتی نام کس بات کو ظاہر کرتے ہیں؟",
+            "options": [
+              "اس کی عظمت",
+              "اس کا زمانۂ نزول",
+              "اس کی طباعت",
+              "اس کی خطاطی"
+            ],
+            "correctOption": "اس کی عظمت",
+            "guide": "درست جواب: اس کی عظمت۔",
+            "variants": [
+              {
+                "prompt": "قرآن کے لیے لفظ «ہُدًى» کس صفت کو ظاہر کرتا ہے؟",
+                "options": [
+                  "تجارت",
+                  "ہدایت",
+                  "سفر",
+                  "معیشت"
+                ],
+                "correctOption": "ہدایت",
+                "guide": "درست جواب: ہدایت۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-1-isl-obj-2",
+            "label": "سوال 2",
+            "marks": 1,
+            "difficulty": "Easy",
+            "prompt": "نبی اکرم ﷺ کی نبوت کا دائمی معجزہ کیا ہے؟",
+            "options": [
+              "واقعۂ اسراء",
+              "واقعۂ معراج",
+              "قرآن مجید",
+              "شق القمر"
+            ],
+            "correctOption": "قرآن مجید",
+            "guide": "درست جواب: قرآن مجید۔",
+            "variants": [
+              {
+                "prompt": "قرآن مجید کی تعلیم کو براہِ راست سمجھنے کے لیے کیا کرنا چاہیے؟",
+                "options": [
+                  "صرف عنوان دیکھنا",
+                  "صرف صفحات گننا",
+                  "صرف ایک لفظ پڑھنا",
+                  "ترجمہ اور مفہوم سمجھنا"
+                ],
+                "correctOption": "ترجمہ اور مفہوم سمجھنا",
+                "guide": "درست جواب: ترجمہ اور مفہوم سمجھنا۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-1-isl-obj-3",
+            "label": "سوال 3",
+            "marks": 1,
+            "difficulty": "Easy",
+            "prompt": "توحید پر ایمان رکھنے والے کو کیا کہتے ہیں؟",
+            "options": [
+              "موحد",
+              "صائم",
+              "مسافر",
+              "تاجر"
+            ],
+            "correctOption": "موحد",
+            "guide": "درست جواب: موحد۔",
+            "variants": [
+              {
+                "prompt": "توحید کا بنیادی مفہوم کیا ہے؟",
+                "options": [
+                  "اللہ تعالیٰ کو ایک ماننا",
+                  "ہر نبی کو معبود ماننا",
+                  "صرف عبادت کی جگہ بدلنا",
+                  "مختلف معبودوں کو ماننا"
+                ],
+                "correctOption": "اللہ تعالیٰ کو ایک ماننا",
+                "guide": "درست جواب: اللہ تعالیٰ کو ایک ماننا۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-1-isl-obj-4",
+            "label": "سوال 4",
+            "marks": 1,
+            "difficulty": "Easy",
+            "prompt": "کسی شخص کو ذمہ داری دیتے وقت کون سی خوبی اہم ہے؟",
+            "options": [
+              "ظاہری وجاہت",
+              "متعلقہ صلاحیت اور امانت",
+              "دولت",
+              "خاندانی تعلق"
+            ],
+            "correctOption": "متعلقہ صلاحیت اور امانت",
+            "guide": "درست جواب: متعلقہ صلاحیت اور امانت۔",
+            "variants": [
+              {
+                "prompt": "امانت داری کی مثال کون سی ہے؟",
+                "options": [
+                  "غلطی چھپانا",
+                  "ناپ میں کمی کرنا",
+                  "کسی کی چیز صحیح حالت میں واپس کرنا",
+                  "بغیر اجازت چیز لینا"
+                ],
+                "correctOption": "کسی کی چیز صحیح حالت میں واپس کرنا",
+                "guide": "درست جواب: کسی کی چیز صحیح حالت میں واپس کرنا۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-1-isl-obj-5",
+            "label": "سوال 5",
+            "marks": 1,
+            "difficulty": "Easy",
+            "prompt": "وقت پر نماز ادا کرنے سے کس عادت کو تقویت ملتی ہے؟",
+            "options": [
+              "غفلت",
+              "ٹال مٹول",
+              "وقت کی پابندی",
+              "نمود و نمائش"
+            ],
+            "correctOption": "وقت کی پابندی",
+            "guide": "درست جواب: وقت کی پابندی۔",
+            "variants": [
+              {
+                "prompt": "نماز کا بنیادی مقصد کیا ہے؟",
+                "options": [
+                  "شہرت حاصل کرنا",
+                  "اللہ تعالیٰ کی عبادت اور اس کا قرب",
+                  "لوگوں کی تعریف حاصل کرنا",
+                  "صرف جسمانی ورزش"
+                ],
+                "correctOption": "اللہ تعالیٰ کی عبادت اور اس کا قرب",
+                "guide": "درست جواب: اللہ تعالیٰ کی عبادت اور اس کا قرب۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-1-isl-obj-6",
+            "label": "سوال 6",
+            "marks": 1,
+            "difficulty": "Easy",
+            "prompt": "حج کے دوران جمرات پر کنکریاں کہاں ماری جاتی ہیں؟",
+            "options": [
+              "عرفات",
+              "مزدلفہ",
+              "صفا و مروہ",
+              "منیٰ"
+            ],
+            "correctOption": "منیٰ",
+            "guide": "درست جواب: منیٰ۔",
+            "variants": [
+              {
+                "prompt": "وقوفِ عرفہ کس عبادت کا رکن ہے؟",
+                "options": [
+                  "حج",
+                  "روزہ",
+                  "زکوٰۃ",
+                  "نمازِ جنازہ"
+                ],
+                "correctOption": "حج",
+                "guide": "درست جواب: حج۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-1-isl-obj-7",
+            "label": "سوال 7",
+            "marks": 1,
+            "difficulty": "Easy",
+            "prompt": "اجتماعی خیر خواہی سے معاشرے میں کون سا جذبہ مضبوط ہوتا ہے؟",
+            "options": [
+              "حسد",
+              "اخوت",
+              "لاتعلقی",
+              "غرور"
+            ],
+            "correctOption": "اخوت",
+            "guide": "درست جواب: اخوت۔",
+            "variants": [
+              {
+                "prompt": "احترامِ انسانیت کی عملی مثال کون سی ہے؟",
+                "options": [
+                  "محتاج کی تضحیک",
+                  "کسی کا حق روکنا",
+                  "ضرورت مند کی عزت کے ساتھ مدد",
+                  "ناانصافی کو نظر انداز کرنا"
+                ],
+                "correctOption": "ضرورت مند کی عزت کے ساتھ مدد",
+                "guide": "درست جواب: ضرورت مند کی عزت کے ساتھ مدد۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-1-isl-obj-8",
+            "label": "سوال 8",
+            "marks": 1,
+            "difficulty": "Easy",
+            "prompt": "خشوع کا تعلق نماز کی کس کیفیت سے ہے؟",
+            "options": [
+              "توجہ اور عاجزی",
+              "رفتار بڑھانے",
+              "آواز بلند کرنے",
+              "لوگوں کو دکھانے"
+            ],
+            "correctOption": "توجہ اور عاجزی",
+            "guide": "درست جواب: توجہ اور عاجزی۔",
+            "variants": [
+              {
+                "prompt": "نماز میں توجہ قائم رکھنے کا بہتر طریقہ کیا ہے؟",
+                "options": [
+                  "ادھر ادھر دیکھنا",
+                  "جلدی ختم کرنا",
+                  "گفتگو کرنا",
+                  "پڑھے جانے والے کلمات کے مفہوم پر توجہ دینا"
+                ],
+                "correctOption": "پڑھے جانے والے کلمات کے مفہوم پر توجہ دینا",
+                "guide": "درست جواب: پڑھے جانے والے کلمات کے مفہوم پر توجہ دینا۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-1-isl-obj-9",
+            "label": "سوال 9",
+            "marks": 1,
+            "difficulty": "Easy",
+            "prompt": "مصارفِ زکوٰۃ سے کیا مراد ہے؟",
+            "options": [
+              "زکوٰۃ کی تاریخیں",
+              "زکوٰۃ کی شرحیں",
+              "زکوٰۃ کے مستحق افراد یا مدات",
+              "نماز کے اوقات"
+            ],
+            "correctOption": "زکوٰۃ کے مستحق افراد یا مدات",
+            "guide": "درست جواب: زکوٰۃ کے مستحق افراد یا مدات۔",
+            "variants": [
+              {
+                "prompt": "مستحق کو زکوٰۃ دینے کا ایک معاشرتی فائدہ کیا ہے؟",
+                "options": [
+                  "ضرورت مند کی مدد",
+                  "دولت کی نمائش",
+                  "حسد پھیلانا",
+                  "آمدنی چھپانا"
+                ],
+                "correctOption": "ضرورت مند کی مدد",
+                "guide": "درست جواب: ضرورت مند کی مدد۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-1-isl-obj-10",
+            "label": "سوال 10",
+            "marks": 1,
+            "difficulty": "Easy",
+            "prompt": "حسنِ اخلاق کی مثال کون سی ہے؟",
+            "options": [
+              "بدزبانی",
+              "ظلم",
+              "دھوکہ دہی",
+              "نرمی اور دیانت داری"
+            ],
+            "correctOption": "نرمی اور دیانت داری",
+            "guide": "درست جواب: نرمی اور دیانت داری۔",
+            "variants": [
+              {
+                "prompt": "خرید و فروخت میں دھوکہ دہی سے بچنے کا درست طریقہ کیا ہے؟",
+                "options": [
+                  "عیب چھپانا",
+                  "سامان کی صحیح حالت بتانا",
+                  "غلط وزن دینا",
+                  "جھوٹی قسم کھانا"
+                ],
+                "correctOption": "سامان کی صحیح حالت بتانا",
+                "guide": "درست جواب: سامان کی صحیح حالت بتانا۔"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "حصہ دوم · مختصر سوالات",
+        "questions": [
+          {
+            "id": "isl-2-isl-2",
+            "label": "سوال 2 · ایمان اور ہدایت",
+            "marks": 3,
+            "difficulty": "Moderate",
+            "ur": "ہر نکتے کو الگ نمبر دیں۔",
+            "prompt": "فرشتوں کی تین خصوصیات لکھیں۔",
+            "guide": "ہر درست اور الگ خصوصیت پر ۱ نمبر۔ فرشتے اللہ کی مخلوق ہیں، اللہ کے احکام کی اطاعت کرتے ہیں، اور انہیں سونپے گئے فرائض انجام دیتے ہیں۔",
+            "variants": [
+              {
+                "prompt": "آسمانی ہدایت کے انسان پر تین اثرات لکھیں۔",
+                "guide": "ہر واضح اثر پر ۱ نمبر۔ درست عقیدے کی رہنمائی، اچھے اخلاق کی تربیت، اور حقوق و فرائض کی پہچان۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-2-isl-3",
+            "label": "سوال 3 · کتبِ سماویہ اور توحید",
+            "marks": 3,
+            "difficulty": "Moderate",
+            "ur": "جواب میں اصل دعویٰ اور دلیل واضح کریں۔",
+            "prompt": "کتبِ سماویہ کے نزول کے تین مشترک مقاصد تحریر کریں۔",
+            "guide": "ہر الگ مقصد پر ۱ نمبر۔ توحید کی تعلیم، زندگی میں درست اور غلط کی رہنمائی، اور اخلاقی و معاشرتی ذمہ داریوں کی وضاحت۔",
+            "variants": [
+              {
+                "prompt": "وجودِ باری تعالیٰ پر ایک دلیل تین مربوط جملوں میں لکھیں۔",
+                "guide": "۱ نمبر کسی واضح مشاہدے، مثلاً کائنات کے نظم، پر۔ ۱ نمبر مشاہدے کی وضاحت پر۔ ۱ نمبر مشاہدے اور دلیل کے نتیجے کے واضح ربط پر۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-2-isl-4",
+            "label": "سوال 4 · عبادت",
+            "marks": 3,
+            "difficulty": "Moderate",
+            "ur": "تین مختلف نکات لکھیں۔ عمومی جملہ کافی نہیں۔",
+            "prompt": "نماز میں خشوع و خضوع کی اہمیت پر تین نکات لکھیں۔",
+            "guide": "ہر متعلقہ نکتے پر ۱ نمبر۔ اللہ کی طرف دل کی توجہ، عاجزی کا اظہار، اور عبادت میں غفلت سے بچاؤ۔",
+            "variants": [
+              {
+                "prompt": "شبِ قدر کی اہمیت کے تین پہلو بیان کریں۔",
+                "guide": "ہر درست پہلو پر ۱ نمبر۔ قرآن کے نزول سے تعلق، ہزار مہینوں سے بہتر ہونا، اور عبادت و دعا کا خصوصی موقع۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-2-isl-5",
+            "label": "سوال 5 · استاد اور معاشرہ",
+            "marks": 3,
+            "difficulty": "Moderate",
+            "ur": "حقوق کو عملی مثال کے ذریعے واضح کریں۔",
+            "prompt": "اساتذہ کے تین حقوق لکھیں۔",
+            "guide": "ہر الگ اور درست حق پر ۱ نمبر۔ احترام سے مخاطب ہونا، تدریس کے دوران توجہ دینا، اور مناسب طریقے سے رہنمائی طلب کرنا۔",
+            "variants": [
+              {
+                "prompt": "کلاس میں ساتھی طالب علم کے احترام کی تین عملی مثالیں دیں۔",
+                "guide": "ہر الگ مثال پر ۱ نمبر۔ گفتگو میں باری دینا، غلطی پر تضحیک نہ کرنا، اور ضرورت میں مناسب تعاون کرنا۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-2-isl-6",
+            "label": "سوال 6 · اسوۂ حسنہ اور معاملات",
+            "marks": 3,
+            "difficulty": "Moderate",
+            "ur": "مشخص مثال لکھیں۔",
+            "prompt": "اسوۂ حسنہ پر عمل سے گھریلو زندگی میں تین مثبت تبدیلیاں لکھیں۔",
+            "guide": "ہر واضح تبدیلی پر ۱ نمبر۔ گفتگو میں نرمی، گھر والوں کے حقوق اور ذمہ داریوں کا خیال، اور اختلاف میں صبر و انصاف۔",
+            "variants": [
+              {
+                "prompt": "ملاوٹ اور دھوکہ دہی کا مفہوم بیان کریں اور خرید و فروخت سے ایک مثال دیں۔",
+                "guide": "۱ نمبر ملاوٹ کی درست وضاحت، ۱ نمبر دھوکہ دہی کی وضاحت، ۱ نمبر مناسب مثال جیسے ناقص چیز کو عمدہ کہہ کر فروخت کرنا۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-2-isl-7",
+            "label": "سوال 7 · زکوٰۃ اور حج",
+            "marks": 3,
+            "difficulty": "Moderate",
+            "ur": "تعریف اور متعلقہ جز کی وضاحت الگ الگ لکھیں۔",
+            "prompt": "مصارفِ زکوٰۃ سے کیا مراد ہے؟ «فی الرقاب» کی وضاحت کریں۔",
+            "guide": "۱ نمبر مصارف سے مستحق مدات مراد لینے پر۔ ۲ نمبر فی الرقاب کو غلامی یا اسیری سے آزادی دلانے کی اصل مد کے طور پر بیان کرنے پر۔",
+            "variants": [
+              {
+                "prompt": "حج کے بنیادی ارکان میں وقوفِ عرفہ کی وضاحت کریں۔",
+                "guide": "۱ نمبر وقوفِ عرفہ کا نام۔ ۱ نمبر اسے میدانِ عرفات میں حاضری سے منسلک کرنے پر۔ ۱ نمبر حج میں اس کی رکنیت اور اہمیت واضح کرنے پر۔"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "حصہ سوم · تفصیلی سوالات",
+        "questions": [
+          {
+            "id": "isl-3-isl-3",
+            "label": "سوال 3 · تفصیلی جواب · اخلاق",
+            "marks": 8,
+            "difficulty": "Challenging",
+            "ur": "واقعہ، سبق اور عملی مثالیں الگ لکھیں۔",
+            "prompt": "نبی اکرم ﷺ کے اہلِ خانہ سے حسنِ سلوک کی ایک مثال بیان کریں، اس سے دو سبق اخذ کریں، اور اپنے گھر میں ان پر عمل کی ایک مثال دیں۔",
+            "guide": "۳ نمبر درست اور متعلقہ مثال کے لیے، مثلاً گھر کے کاموں میں تعاون۔ ۳ نمبر دو واضح اسباق جیسے نرمی اور ذمہ داری بانٹنا۔ ۲ نمبر گھر کے لیے قابلِ عمل مثال پر۔",
+            "variants": [
+              {
+                "prompt": "اجتماعی خیر خواہی اور احترامِ انسانیت کی وضاحت کریں۔ ہر اصول کی ایک عملی مثال دیں۔",
+                "guide": "۴ نمبر خیر خواہی کی وضاحت اور مثال، جیسے ضرورت مند کی باعزت مدد۔ ۴ نمبر انسانی وقار کی وضاحت اور مثال، جیسے اختلاف کے باوجود تضحیک سے گریز۔"
+              }
+            ]
+          },
+          {
+            "id": "isl-3-isl-4",
+            "label": "سوال 4 · تفصیلی جواب · عقیدہ و عبادت",
+            "marks": 8,
+            "difficulty": "Challenging",
+            "ur": "عنوانات دے کر تفصیل لکھیں۔",
+            "prompt": "عقیدۂ توحید کا مفہوم لکھیں اور واضح کریں کہ یہ عبادت، اخلاق اور روزمرہ فیصلوں پر کیسے اثر انداز ہوتا ہے۔",
+            "guide": "۲ نمبر اللہ تعالیٰ کی وحدانیت اور بے شریکی کی وضاحت۔ ۲ نمبر عبادت صرف اللہ کے لیے۔ ۲ نمبر اخلاقی جواب دہی اور دیانت کی وضاحت۔ ۲ نمبر روزمرہ فیصلے کی متعلقہ مثال۔",
+            "variants": [
+              {
+                "prompt": "اسلامی طرزِ زندگی میں نماز کے فلسفے پر نوٹ لکھیں۔ اللہ سے تعلق، نظمِ زندگی اور اخلاقی اثر واضح کریں۔",
+                "guide": "۲ نمبر نماز کا مقصد۔ ۲ نمبر اللہ سے تعلق۔ ۲ نمبر اوقات کی پابندی اور نظم۔ ۲ نمبر اخلاقی اثر کی واضح مثال۔"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "حصہ چہارم · حدیث",
+        "questions": [
+          {
+            "id": "isl-4-isl-5",
+            "label": "سوال 5 · حدیث · ترجمہ اور عمل",
+            "marks": 6,
+            "difficulty": "Toughest",
+            "ur": "ترجمہ اور عملی مثال الگ دیں۔",
+            "prompt": "«اتَّقِ دَعْوَةَ الْمَظْلُومِ، فَإِنَّهَا لَيْسَ بَيْنَهَا وَبَيْنَ اللَّهِ حِجَابٌ» کا ترجمہ کریں اور ایک عملی مثال دیں۔",
+            "guide": "۴ نمبر مکمل مفہوم پر: مظلوم کی دعا سے بچو، کیونکہ اس کے اور اللہ کے درمیان کوئی پردہ نہیں۔ ۲ نمبر متعلقہ مثال پر، جیسے کسی کا حق دبانے سے گریز اور غلطی کی تلافی۔",
+            "variants": [
+              {
+                "prompt": "«مَا شَيْءٌ أَثْقَلُ فِي مِيزَانِ الْمُؤْمِنِ يَوْمَ الْقِيَامَةِ مِنْ خُلُقٍ حَسَنٍ» کا ترجمہ کریں اور عملی مثال دیں۔",
+                "guide": "۴ نمبر مکمل مفہوم پر: قیامت کے دن مومن کے میزان میں حسنِ اخلاق سے زیادہ بھاری کوئی چیز نہیں۔ ۲ نمبر واضح عملی مثال پر، جیسے بحث میں بدزبانی کے بجائے نرمی اختیار کرنا۔"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "grading": "examiner"
+  }
+]
