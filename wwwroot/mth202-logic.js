@@ -391,7 +391,7 @@ if (lateTerm) {
     fullIntro.textContent += ' Retakes rotate through each lecture’s question bank.';
   }
   modeLink.href = location.pathname;
-  if (fullLectures?.length !== 23 || (finalMode && !finalWritten.length)) {
+  if (fullLectures?.length !== 23 || (finalMode && finalWritten.length !== 6)) {
     start.disabled = true;
     fullIntro.textContent = finalMode
       ? 'The final-term mock question bank is unavailable. Try the full-term practice or sample midterm.'
