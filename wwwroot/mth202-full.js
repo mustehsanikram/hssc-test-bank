@@ -1883,6 +1883,30 @@ globalThis.mth202FinalWritten = [
       "The successive x values after subtraction are 10, 6, and 2. The loop stops at (q,x)=(3,2) (1 mark).\n" +
       "The value 4q+x stays equal to 14. Each step adds 4 to 4q and subtracts 4 from x (1 mark).\n" +
       "At termination 0≤x<4, so 14=4·3+2 is the quotient–remainder form (1 mark)."
+    ],
+    [
+      "A simple undirected graph has vertices A,B,C and edges AB and BC. Write its adjacency matrix in order A,B,C and use row B to list B’s neighbors.",
+      "The diagonal entries are zero because there are no loops (1 mark).\n" +
+      "The rows are [0,1,0], [1,0,1], and [0,1,0]. Each edge gives a 1 in both directions (1 mark).\n" +
+      "The 1s in row B are in columns A and C, so its neighbors are A and C (1 mark)."
+    ],
+    [
+      "A triangle has vertices A,B,C and edges e1=AB, e2=BC, e3=CA. Write its incidence matrix with vertices as rows and edges as columns. Explain column e2.",
+      "An entry is 1 when the row vertex is an endpoint of the column edge, and 0 otherwise (1 mark).\n" +
+      "The rows for A,B,C are [1,0,1], [1,1,0], and [0,1,1] (1 mark).\n" +
+      "Column e2 is [0,1,1] from top to bottom because e2 joins B to C (1 mark)."
+    ],
+    [
+      "Graph G has edges AB and BC. Graph H has edges 1–3 and 2–3. Give an isomorphism and explain why the middle vertex of G must map to a specific vertex of H.",
+      "B has degree 2. Only vertex 3 in H has degree 2, so B must map to 3 (1 mark).\n" +
+      "One bijection is A→1, B→3, C→2 (1 mark).\n" +
+      "It sends AB to 1–3 and BC to 3–2, and the nonedge AC to the nonedge 1–2 (1 mark)."
+    ],
+    [
+      "An adjacency matrix of a simple undirected graph has rows [0,1,1], [1,0,0], and [1,0,0] in order P,Q,R. List the edges and find every vertex’s degree.",
+      "The first row joins P to Q and R, and the entry for Q,R is zero (1 mark).\n" +
+      "The edges are PQ and PR. The matching entries below the diagonal describe the same edges (1 mark).\n" +
+      "The row sums yield degree 2 for P and degree 1 each for Q and R (1 mark)."
     ]
   ]],
   [3, "Algorithms, counting, probability and graphs · Lectures 27–45", [
@@ -2002,6 +2026,30 @@ globalThis.mth202FinalWritten = [
       "All entries are negative, so best stays 0, even though the list’s maximum is −2 (1 mark).\n" +
       "Set best to the first entry and scan from the second entry. On this list best goes from −7 to −2 and stays −2 (1 mark).\n" +
       "After any processed prefix, best equals the largest value in that prefix. Each update takes the larger of the old prefix maximum and the new entry, preserving the invariant (1 mark)."
+    ],
+    [
+      "The path A–B–C–D has adjacency matrix M in that vertex order. Find the A-row of M² by listing the two-edge walks that start at A. Can a two-edge walk from A reach D?",
+      "The first step must be from A to B. The second can return to A or go to C (1 mark).\n" +
+      "The two walks are A–B–A and A–B–C, so the A-row of M² is [1,0,1,0] (1 mark).\n" +
+      "No two-edge walk reaches D because the D-entry is zero (1 mark)."
+    ],
+    [
+      "The vertex-by-edge incidence matrix of a simple graph has rows A:[1,0,0], B:[1,1,0], C:[0,1,1], D:[0,0,1]. Recover the edges in column order. Then write row C of its adjacency matrix in order A,B,C,D.",
+      "Column 1 has 1s at A and B, so it represents AB (1 mark).\n" +
+      "Columns 2 and 3 represent BC and CD respectively (1 mark).\n" +
+      "C has neighbors B and D, so its adjacency row is [0,1,0,1] (1 mark)."
+    ],
+    [
+      "Graph G is a six-cycle. Graph H consists of two disjoint triangles. Verify that their degree sequences agree, then decide whether the graphs are isomorphic.",
+      "Every vertex has degree 2 in both graphs, so both degree sequences are six copies of 2 (1 mark).\n" +
+      "G has one connected component and H has two (1 mark).\n" +
+      "An isomorphism preserves paths and therefore connected components. The graphs are not isomorphic (1 mark)."
+    ],
+    [
+      "A path X–Y–Z has an adjacency matrix in order X,Y,Z. Rewrite the matrix in order Z,X,Y. Explain why the same permutation must be applied to rows and columns.",
+      "The new indices refer to Z, X, and Y in both dimensions because each entry describes a pair of vertices (1 mark).\n" +
+      "Z and X are both adjacent to Y, while Z and X are not adjacent to each other (1 mark).\n" +
+      "The reordered rows are [0,0,1], [0,0,1], and [1,1,0] (1 mark)."
     ]
   ]],
   [6, "Induction and other proof methods · Lectures 23–26", [
@@ -2404,7 +2452,10 @@ globalThis.mth202FinalWritten = [
       "The result therefore satisfies 0≤r<d as well as a=dq+r (1 mark).\n" +
       "For −19 and 4, the first loop visits remainders −15, −11, −7, −3, and 1. The second loop does not run, and (q,r)=(−5,1) (1 mark)."
     ]
-  ]],
+  ]]
+];
+
+globalThis.mth202FinalWritten.push(
   [6, "Graph theory and spanning trees · Lectures 39–45", [
     ["An undirected graph has AB=1, BC=2, AC=3, CD=4 and BD=6 as its only weighted edges. Run Kruskal’s algorithm. Give the edges in order, explain the first rejection, and find the total weight.","The weight order is AB, BC, AC, CD, BD (1 mark).\nAccept AB and BC, reject AC because it closes A–B–C–A, then accept CD (3 marks).\nThe three accepted edges reach all four vertices without a cycle (1 mark).\nTotal weight is 1+2+4=7 (1 mark)."],
     ["A graph has weighted edges AB=2, AC=6, BC=3, BD=7, CD=4 and AD=8. Use Prim’s algorithm from A. List the cuts you consider, the edges added, and the total weight.","From {A}, the cheapest outgoing edge is AB of weight 2 (1 mark).\nFrom {A,B}, compare AC=6, AD=8, BC=3 and BD=7: select BC (2 marks).\nFrom {A,B,C}, compare AD=8, BD=7 and CD=4: select CD (2 marks).\nThe resulting spanning tree has weight 2+3+4=9 (1 mark)."],
@@ -2489,6 +2540,64 @@ globalThis.mth202FinalWritten = [
       "Deleting row and column D leaves [[3,−1,−1],[−1,3,−1],[−1,−1,2]] (1 mark).\n" +
       "Expanding along its first row gives 3(6−1)+(−2−1)−(1+3)=15−3−4=8 (2 marks).\n" +
       "The diagonal cofactor equals the number of spanning trees by the matrix-tree theorem, so the graph has eight spanning trees (1 mark)."
+    ],
+    [
+      "A simple graph has edges AB, BC, CA, and BD. Let M be its adjacency matrix in order A,B,C,D. Compute row A of M², and use it to find entries (A,A) and (A,D) of M³. Explain what the entries count.",
+      "A can walk first to B or C. From B a second step can reach A,C,D, and from C it can reach A,B (2 marks).\n" +
+      "Thus row A of M² is [2,1,1,1] (1 mark).\n" +
+      "Column A of M has 1s at B and C, so (M³)AA=1+1=2 (1 mark).\n" +
+      "Column D of M has a 1 only at B, so (M³)AD=1 (1 mark).\n" +
+      "These count three-edge walks. The closed walks are A–B–C–A and A–C–B–A, and the walk to D is A–C–B–D (1 mark)."
+    ],
+    [
+      "A simple undirected graph on A,B,C,D,E has edges AB, BC, CD, DE, EA, AC, and AD. Find all diagonal entries of M³ for its adjacency matrix M and use them to count triangles. Explain the counting factor.",
+      "A closed three-edge walk in a loopless simple graph must trace a triangle through its starting vertex (1 mark).\n" +
+      "The triangles are ABC, ACD, and ADE. Equivalently, at each vertex count pairs of neighbors joined by an edge (2 marks).\n" +
+      "Each incident triangle gives two directed traversals from that vertex, so the diagonal entries are [6,2,4,4,2] (2 marks).\n" +
+      "Their sum is 18. Each triangle contributes two walks at each of three vertices, so there are 18/6=3 triangles (1 mark)."
+    ],
+    [
+      "A multigraph on A,B,C has edges e1 and e2 joining A to B, e3 joining B to C, and e4 a loop at C. Use the incidence convention that an entry is 1 when a vertex touches an edge, including a loop. Write the matrix and show how to recover the degrees and recognize parallel edges.",
+      "With rows A,B,C and columns e1,e2,e3,e4, the rows are [1,1,0,0], [1,1,1,0], and [0,0,1,1] (2 marks).\n" +
+      "The first two columns agree. They are distinct edges joining the same endpoints, so they are parallel (1 mark).\n" +
+      "Column e4 has one 1 at C. A loop contributes twice to degree even though its incidence entry is 1 (1 mark).\n" +
+      "The degrees are therefore 2,3,3. Their sum 8 equals twice the four edges (2 marks)."
+    ],
+    [
+      "A simple graph has the incidence rows A:[1,1,0,0,0], B:[1,0,1,0,0], C:[0,1,0,1,0], D:[0,0,1,1,1], E:[0,0,0,0,1]. Let N be the incidence matrix. Recover the edges, explain how to obtain the adjacency matrix from NNᵀ, and give its rows B and D in order A,B,C,D,E.",
+      "Reading pairs of 1s in each column gives AB, AC, BD, CD, and DE (2 marks).\n" +
+      "A diagonal entry of NNᵀ counts the edges at the row vertex and is its degree (1 mark).\n" +
+      "An off-diagonal entry counts shared incident edges. In a simple graph it is 1 precisely when the two vertices are adjacent, so set the diagonal to zero to get adjacency (1 mark).\n" +
+      "The adjacency rows are B:[1,0,0,1,0] and D:[0,1,1,0,1] (2 marks)."
+    ],
+    [
+      "Graph G has edges AB, BC, CA, AD, DE, and BF. Graph H has edges 2–4, 4–6, 6–2, 4–1, 1–5, and 2–3. Use the triangle and its attachments to give an isomorphism, and verify all edge images.",
+      "The triangle in G is ABC and the triangle in H is 2,4,6 (1 mark).\n" +
+      "The two-edge attachment A–D–E matches 4–1–5, while the one-edge attachment B–F matches 2–3 (2 marks).\n" +
+      "The bijection is A→4, B→2, C→6, D→1, E→5, F→3 (1 mark).\n" +
+      "The images of AB, BC, CA, AD, DE, BF are respectively 4–2, 2–6, 6–4, 4–1, 1–5, and 2–3. These exhaust the edges of H, so the bijection is an isomorphism (2 marks)."
+    ],
+    [
+      "The triangular prism graph has two disjoint triangles with a matching edge joining each vertex on one triangle to its counterpart on the other. Compare it to the complete bipartite graph K₃,₃. Verify that both are connected with the same degree sequence, then give an invariant that rules out isomorphism.",
+      "The matching between the triangles makes the prism connected. Each vertex has two neighbors on its triangle and one matching neighbor, giving degree 3 (2 marks).\n" +
+      "K₃,₃ is connected because every vertex is adjacent to all three vertices in the other part. Its six vertices also all have degree 3 (2 marks).\n" +
+      "The prism contains a triangle, while a bipartite graph has no odd cycles and hence no triangles (1 mark).\n" +
+      "An isomorphism takes triangles to triangles, so the graphs are not isomorphic (1 mark)."
+    ],
+    [
+      "Two trees have the following edges. G: AB, BC, CD, AE, AF, DG, DH. H: AB, AC, CE, AF, BD, DG, BH. Verify that they have the same degree multiset, then use distances between specific vertices to show they are not isomorphic.",
+      "In G, A and D have degree 3, B and C have degree 2, and E,F,G,H have degree 1 (1 mark).\n" +
+      "In H, A and B have degree 3, C and D have degree 2, and E,F,G,H have degree 1, so the degree multisets agree (1 mark).\n" +
+      "The distance between the two degree-3 vertices in G is 3 along A–B–C–D (1 mark).\n" +
+      "In H, the two degree-3 vertices are A and B and they are adjacent, so their distance is 1 (1 mark).\n" +
+      "Any isomorphism must pair degree-3 vertices and preserve their shortest-path distance. Since 3≠1, no isomorphism exists (2 marks)."
+    ],
+    [
+      "Let G be the path A–B–C–D and M its adjacency matrix in that order. Explain why J−I−M is the adjacency matrix of the complement, where J is all ones and I is the identity. List the complement’s edges and exhibit an isomorphism from G to its complement.",
+      "On the diagonal, 1−1−0=0, so there are no loops (1 mark).\n" +
+      "Off the diagonal, the expression is 1−Mij. It gives a 1 exactly where G has no edge (1 mark).\n" +
+      "The complement edges are AC, AD, and BD, forming the path C–A–D–B (2 marks).\n" +
+      "Map A→C, B→A, C→D, D→B. The edges AB, BC, CD map to CA, AD, and DB, respectively, so the bijection preserves adjacency in both directions (2 marks)."
     ]
   ]]
-];
+);
