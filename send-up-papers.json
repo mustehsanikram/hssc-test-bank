@@ -197,16 +197,16 @@
           },
           {
             "id": "cs-send-2",
-            "label": "Q 2 · Operator precedence",
+            "label": "Q 2 · Python operators",
             "marks": 4,
             "difficulty": "Easy",
-            "ur": "قوسین، قوت، پھر صحیح تقسیم اور باقی کی ترتیب رکھیں۔",
-            "prompt": "Evaluate `30 + 3 * (8 - 4)**2 // (5**2 + 15) - 18 % 7`. Show the intermediate values.",
-            "guide": "1 mark for 4²=16 and 25+15=40. 1 for evaluating * and // from left to right: 48//40=1. 1 for 18%7=4. 1 for 30+1−4=27.",
+            "ur": "باقی کے لیے % استعمال کریں۔ بٹ وائز حساب بائنری میں کریں اور منطقی اظہار کا نتیجہ True یا False لکھیں۔",
+            "prompt": "Answer each part in Python. Show one intermediate step where you evaluate an expression.\n(a) Evaluate 30 + 3 * (8 - 4)**2 // (5**2 + 15) - 18 % 7.\n(b) Write a condition using % to test whether a non-negative integer n is divisible by 5.\n(c) Evaluate (12 & 10) ^ 3. Show the intermediate result in binary and give the final result in decimal.\n(d) Evaluate not (5 > 8) and (3 == 4 or 6 != 7). Give True or False.",
+            "guide": "1 mark each.\n(a) 48 // 40 = 1 and 18 % 7 = 4, so 30 + 1 - 4 = 27.\n(b) n % 5 == 0. A remainder of zero means n is divisible by 5.\n(c) 1100 & 1010 = 1000. Then 1000 ^ 0011 = 1011, which is 11.\n(d) not False and (False or True) gives True.",
             "variants": [
               {
-                "prompt": "Evaluate `20 + 5 * (7 - 3)**2 // (4**2 + 4) - 17 % 5`. Show the intermediate values.",
-                "guide": "1 mark for 4²=16 and 16+4=20. 1 for 80//20=4. 1 for 17%5=2. 1 for 20+4−2=22."
+                "prompt": "Answer each part in Python. Show one intermediate step where you evaluate an expression.\n(a) Evaluate 20 + 5 * (7 - 3)**2 // (4**2 + 4) - 17 % 5.\n(b) Write a condition using % to test whether a non-negative integer n is odd.\n(c) Evaluate (9 | 6) >> 1. Show the intermediate result in binary and give the final result in decimal.\n(d) Evaluate not (4 == 4) or (8 < 3 and 6 >= 2). Give True or False.",
+                "guide": "1 mark each.\n(a) 80 // 20 = 4 and 17 % 5 = 2, so 20 + 4 - 2 = 22.\n(b) n % 2 == 1. Accept n % 2 != 0.\n(c) 1001 | 0110 = 1111. Shifting right by one gives 0111, which is 7.\n(d) not True or (False and True) gives False."
               }
             ]
           },
