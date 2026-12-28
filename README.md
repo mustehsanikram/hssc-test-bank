@@ -121,6 +121,18 @@ Choose Physics, Computer Science or Islamiat to take a 50-mark practice paper. E
 
 The printed Islamiat paper gives 20 minutes for objective questions and 135 minutes for written questions. This practice combines them in one timer and selects one prompt per written slot. Physics and Computer Science timings are practice targets based on the content. Worked answers appear after submission. Islamiat objective items score automatically, and examiner feedback explains each written deduction.
 
+## HSSC-I complete source practice
+
+The subject picker includes dedicated English, Computer Science and Mathematics preparation papers. Each attempt shows every supplied prompt, including both sides of the printed OR choices. These papers use extended practice times and totals because students can answer every choice. The separate rotating papers continue to use their existing format.
+
+| Paper | Prompts | Marks | Practice time |
+| --- | ---: | ---: | ---: |
+| English | 51 | 130 | 245 min |
+| Computer Science | 18 | 80 | 155 min |
+| Mathematics | 20 | 104 | 155 min |
+
+Local runs read the private source-practice-papers.json file from the data directory (App_Data by default). On Railway, set HSSC_PREPARATION_PAPERS_GZIP to the gzip-compressed, base64-encoded JSON before deploying the bundled Function. Keep the source bank in the private data directory or service variable. The English paper holds the reading and poetry extracts beside their questions. English objective choices score automatically, and worked answers appear after submission.
+
 ## MTH202 Fall 2026 sample midterm
 
 The separate undergraduate practice page at /mth202-logic covers Lectures 1-22. It uses the Fall 2026 format of 38 marks in 60 minutes. Section A scores the best 22 of 27 MCQs. In Section B, students choose at most two of the three 3-mark questions and two of the three 5-mark questions. Each attempt draws a different question for every slot from a pool of at least three versions. The MCQs include domain and range, inverse functions, injectivity, surjectivity, scalar multiplication and composition. Written variants cover restricted inverses, relation matrices, equivalence proofs, and two- and three-set Venn diagram problems. Set MTH202_RELATIONS_GZIP to the gzip-compressed, base64-encoded contents of wwwroot/mth202-relations.js for the Railway Function. Set MTH202_SETS_GZIP from wwwroot/mth202-sets.js using the same format. The Railway asset command below packages sequences, series, recursion, truth tables, equivalences, argument questions, and switching circuits. The circuit variants range from recognizing series and parallel paths to designing and verifying equivalent circuits. Truth-table variants cover tautologies, contradictions and contingencies with up to three variables. Conditional variants cover converses, inverses, contrapositives and biconditionals. Inference variants cover modus ponens, modus tollens, disjunctive syllogism, and counterexamples for common fallacies. The simplification questions use the De Morgan laws, absorption, distributivity, and other laws of logic. The page scores the selected objective questions and shows worked solutions and a rubric for self-marking the 16 subjective marks.
