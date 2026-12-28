@@ -12,30 +12,16 @@ const data = resolve(process.env.MATH_DATA_DIR || process.env.RAILWAY_VOLUME_MOU
 const legacyStudentId = 'legacy';
 const exam = JSON.parse(readFileSync(join(root, 'exam.json'), 'utf8'));
 const variants = JSON.parse(readFileSync(join(root, 'variants.json'), 'utf8'));
-const collegeFile = join(data, 'college-paper-2026-12-14.json');
-const collegePaper = process.env.MATH_COLLEGE_PAPER_GZIP
-  ? JSON.parse(readPaperArchive(Buffer.from(process.env.MATH_COLLEGE_PAPER_GZIP, 'base64')).toString('utf8'))
-  : readRecord(collegeFile);
-const englishPaper = process.env.ENGLISH_SENDUP_PAPER_GZIP
-  ? JSON.parse(readPaperArchive(Buffer.from(process.env.ENGLISH_SENDUP_PAPER_GZIP, 'base64')).toString('utf8'))
-  : readRecord(join(data, 'english-send-up-2026.json'));
-const computerSciencePaper = process.env.COMPUTER_SCIENCE_PAPER_GZIP
-  ? JSON.parse(readPaperArchive(Buffer.from(process.env.COMPUTER_SCIENCE_PAPER_GZIP, 'base64')).toString('utf8'))
-  : readRecord(join(data, 'computer-science-units-1-3.json'));
-const pythonOrderPaper = process.env.PYTHON_ORDER_PAPER_GZIP
-  ? JSON.parse(readPaperArchive(Buffer.from(process.env.PYTHON_ORDER_PAPER_GZIP, 'base64')).toString('utf8'))
-  : readRecord(join(data, 'python-order-practice.json'));
-const pythonConditionalsPaper = process.env.PYTHON_CONDITIONALS_PAPER_GZIP
-  ? JSON.parse(readPaperArchive(Buffer.from(process.env.PYTHON_CONDITIONALS_PAPER_GZIP, 'base64')).toString('utf8'))
-  : readRecord(join(data, 'python-conditionals-practice.json'));
-const physicsPapers = process.env.PHYSICS_PAPERS_GZIP
-  ? JSON.parse(readPaperArchive(Buffer.from(process.env.PHYSICS_PAPERS_GZIP, 'base64')).toString('utf8'))
-  : readRecord(join(data, 'physics-papers.json')) ?? [];
-const physicsMock = process.env.PHYSICS_MOCK_PAPER_GZIP
-  ? JSON.parse(readPaperArchive(Buffer.from(process.env.PHYSICS_MOCK_PAPER_GZIP, 'base64')).toString('utf8'))
-  : readRecord(join(data, 'physics-full-mock.json'));
+const collegePaper = readPaper('MATH_COLLEGE_PAPER_GZIP', join(data, 'college-paper-2026-12-14.json'));
+const englishPaper = readPaper('ENGLISH_SENDUP_PAPER_GZIP', join(data, 'english-send-up-2026.json'));
+const computerSciencePaper = readPaper('COMPUTER_SCIENCE_PAPER_GZIP', join(data, 'computer-science-units-1-3.json'));
+const pythonOrderPaper = readPaper('PYTHON_ORDER_PAPER_GZIP', join(data, 'python-order-practice.json'));
+const pythonConditionalsPaper = readPaper('PYTHON_CONDITIONALS_PAPER_GZIP', join(data, 'python-conditionals-practice.json'));
+const physicsPapers = readPaper('PHYSICS_PAPERS_GZIP', join(data, 'physics-papers.json')) ?? [];
+const physicsMock = readPaper('PHYSICS_MOCK_PAPER_GZIP', join(data, 'physics-full-mock.json'));
+const sourcePracticePapers = readPaper('HSSC_PREPARATION_PAPERS_GZIP', join(data, 'source-practice-papers.json')) ?? [];
 const sendUpPapers = JSON.parse(readFileSync(join(root, 'send-up-papers.json'), 'utf8'));
-const papers = [collegePaper, englishPaper, computerSciencePaper, pythonOrderPaper, pythonConditionalsPaper, ...physicsPapers, physicsMock, ...sendUpPapers].filter(Boolean);
+const papers = [collegePaper, englishPaper, computerSciencePaper, pythonOrderPaper, pythonConditionalsPaper, ...physicsPapers, physicsMock, ...sendUpPapers, ...sourcePracticePapers].filter(Boolean);
 const questions = exam.flatMap(chapter => chapter.questions);
 const totalMarks = questions.flatMap(question => question.fields).reduce((sum, field) => sum + field.marks, 0);
 const durationMinutes = 90;
@@ -117,6 +103,11 @@ function clientIp(request) {
 
 function readRecord(path) {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
+}
+
+function readPaper(setting, path) {
+  const archive = process.env[setting];
+  return archive ? JSON.parse(readPaperArchive(Buffer.from(archive, 'base64')).toString('utf8')) : readRecord(path);
 }
 
 function writeRecord(path, record) {
@@ -210,8 +201,9 @@ function newAttempt(now, identity, location, previous, selectedPaper, previousWr
   const metadata = selectedPaper ? assessment : undefined;
   const priorPaper = previous && !previous.assessment ? previous.paper ?? exam : null;
   const paper = selectedPaper?.grading === 'examiner' ? chapters.map((chapter, i) => ({
-    title: chapter.title,
+    title: chapter.title, context: chapter.context,
     questions: chapter.questions.map(({ variants, ...question }, j) => {
+      if (!variants?.length) return question;
       const prior = previousWritten?.paper?.[i]?.questions[j]?.prompt;
       const choices = [question, ...variants].filter(option => option.prompt !== prior);
       return { ...question, ...choices[randomInt(choices.length)] };
@@ -286,8 +278,8 @@ function studentView(store, attempt) {
     locationShared: attempt && !hasEnded(attempt) ? Boolean(accessFor(store, attempt)?.location) : undefined,
     answers: attempt && !hasEnded(attempt) ? attempt.answers : undefined,
     photos: attempt && !hasEnded(attempt) && isWritten(attempt) ? Object.keys(attempt.photos ?? {}) : undefined,
-    chapters: attempt && !hasEnded(attempt) ? (attempt.paper ?? exam).map(({ title, questions }) => ({
-      title,
+    chapters: attempt && !hasEnded(attempt) ? (attempt.paper ?? exam).map(({ title, context, questions }) => ({
+      title, context,
       questions: questions.map(({ id, label, marks, alternatives, prompt, options, fields, kind }, slot) => isWritten(attempt)
         ? { id, label, marks, prompt, options, written: true, kind, difficulty: questions[slot].difficulty }
         : alternatives ? {
@@ -333,7 +325,7 @@ function equivalent(given, expected) {
 function writtenReport(attempt, examiner) {
   const hasAnyResponse = writtenQuestions(attempt).some(question => hasResponse(attempt, question.id));
   const reveal = examiner || attempt.assessment.reviewOnSubmit || attempt.markedAt || !hasAnyResponse;
-  const chapters = attempt.paper.map(chapter => ({ title: chapter.title, questions: chapter.questions.map(question => {
+  const chapters = attempt.paper.map(chapter => ({ title: chapter.title, context: chapter.context, questions: chapter.questions.map(question => {
     const { id, label, prompt, marks, guide, ur, difficulty, kind, mistakes, missing, correctOption } = question;
     const responded = hasResponse(attempt, id);
     const autoMarked = typeof correctOption === 'string';

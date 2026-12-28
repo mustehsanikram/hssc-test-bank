@@ -524,6 +524,7 @@ function renderChapter(focus = true) {
           <p id="restore-status" class="notice" role="status"></p>
           <button type="submit" class="primary">Resume saving</button>
         </form>
+        ${chapter.context ? `<div class="panel question written-text">${esc(chapter.context)}</div>` : ''}
         <div class="questions">${chapter.questions.map((question, i) => questionCard(question, first + i + 1)).join('')}</div>
         <div class="pager">
           ${currentChapter > 0 ? `<button class="secondary" data-chapter="${currentChapter - 1}">← Previous chapter</button>` : ''}
@@ -984,6 +985,7 @@ function renderWrittenReport(report, examinerData) {
   const pythonPractice = !examiner && report.assessment.subject === 'computer-science' && session.assessments.find(paper => paper.id === practiceId);
   const canMark = examiner && report.chapters.some(chapter => chapter.questions.some(question => !question.autoMarked && (question.given || question.photo)));
   const questions = report.chapters.map(chapter => `<section class="review-chapter"><div class="chapter-heading"><h2>${esc(chapter.title)}</h2></div>
+    ${chapter.context ? `<div class="panel question written-text">${esc(chapter.context)}</div>` : ''}
     ${chapter.questions.map(question => writtenReviewQuestion(question, report, examinerData)).join('')}</section>`).join('');
   show(`<section class="report-head"><div><p class="eyebrow">${examiner ? 'EXAMINER DASHBOARD' : 'TEST COMPLETE'}</p>
     <h1>${esc(report.assessment.title)}</h1><p>Attempt ${report.number} · ${submittedTime.format(new Date(report.submittedAt))} PKT</p></div>
